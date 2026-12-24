@@ -30,6 +30,11 @@ h1 { margin: 0 0 .3em; font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1.05;
 .pick small { font-size: .88rem; line-height: 1.25; color: var(--soft); display: block; margin-top: 2px; }
 
 .choose { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 10px; }
+.lang { display: flex; flex: none; background: var(--panel); border-radius: 4px; padding: 3px; }
+.lang button { border: 0; background: none; color: var(--cream); min-width: 36px; min-height: 34px; padding: 4px 8px; border-radius: 3px; font-size: .88rem; }
+.lang button[aria-pressed=true] { background: var(--cream); color: var(--ink); font-weight: 600; }
+.bar .lang { background: #16211a; }
+.intro .lang { position: fixed; top: 16px; right: 16px; z-index: 2; }
 .species { display: inline-flex; background: var(--panel); border-radius: 4px; padding: 4px; }
 .species button { border: 0; background: none; color: var(--cream); padding: 8px 16px; min-height: 42px; border-radius: 3px; }
 .species button:hover { background: var(--panel2); }
@@ -112,6 +117,8 @@ h1 { margin: 0 0 .3em; font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1.05;
   .row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 46vw; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 14px; }
   .pick { scroll-snap-align: center; }
   .intro .season { min-height: 5.8em; }
+  .bar .lang { display: none; }
+  .intro .lang { top: 10px; right: 10px; }
   .choose { gap: 8px; }
   .species { display: flex; width: 100%; }
   .species button { flex: 1 1 auto; padding: 8px 4px; font-size: .92rem; white-space: nowrap; }

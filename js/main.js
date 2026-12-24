@@ -1,13 +1,54 @@
 (function () {
   const Sad = globalThis.Sad;
+  const { T } = Sad;
   const $ = (id) => document.getElementById(id);
   const calm = matchMedia('(prefers-reduced-motion: reduce)');
   const small = matchMedia('(max-width: 760px)');
   const newSeed = () => 1 + Math.floor(Math.random() * 99999);
 
+  /* ---------- język ---------- */
+  // teksty wpisane w index.html: zapamiętujemy polskie oryginały i podmieniamy w miejscu
+  const statics = [];
+  (function collect() {
+    const w = document.createTreeWalker(document.body, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+    while (w.nextNode()) {
+      const n = w.currentNode;
+      if (n.nodeType === 3) {
+        const p = n.parentElement;
+        if (/\p{L}/u.test(n.data) && !p.closest('script, .lang')) statics.push([n.data.trim(), (s) => (n.data = s + (n.nextSibling ? ' ' : ''))]);
+      } else {
+        ['aria-label', 'title'].forEach((a) => { if (n.hasAttribute(a) && !n.closest('.lang')) statics.push([n.getAttribute(a), (s) => n.setAttribute(a, s)]); });
+      }
+    }
+    statics.push([document.title, (s) => (document.title = s)]);
+  })();
+  function readLang() {
+    const q = new URLSearchParams(location.search).get('lang');
+    let saved = null;
+    try { saved = localStorage.getItem('lang'); } catch (e) { /* tryb prywatny */ }
+    const l = q || saved || (navigator.language || '').slice(0, 2);
+    return l === 'pl' ? 'pl' : 'en';
+  }
+  function setLang(l) {
+    Sad.lang = l;
+    document.documentElement.lang = l;
+    statics.forEach(([key, put]) => put(T(key)));
+    document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === l));
+    startLabels();
+    if (tree) relabel();
+  }
+  document.querySelectorAll('.lang button').forEach((b) => {
+    b.onclick = () => {
+      try { localStorage.setItem('lang', b.dataset.lang); } catch (e) { /* tryb prywatny */ }
+      // ?lang= z linku ma ustąpić ręcznemu wyborowi, także po odświeżeniu
+      try { if (location.search) history.replaceState(null, '', location.pathname); } catch (e) { /* file:// */ }
+      setLang(b.dataset.lang);
+    };
+  });
+
   /* ---------- sad: wybór drzewka ---------- */
   const bg = new Sad.View($('startBg'));
-  let picks = [], how = 'play';
+  let picks = [], growing = null, how = 'play';
   document.querySelectorAll('#how button').forEach((b) => {
     b.onclick = () => {
       how = b.dataset.how;
@@ -16,30 +57,36 @@
   });
   Sad.SPECIES.forEach((sp) => {
     const b = document.createElement('button');
-    b.textContent = sp.name; b.dataset.id = sp.id;
+    b.dataset.id = sp.id;
     b.onclick = () => { plant(sp); drawStart(); };
     $('species').append(b);
   });
   function plant(sp) {
     const list = Sad.SCENARIOS.filter((s) => s.species === sp.id);
     document.querySelectorAll('#species button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === sp.id));
-    $('season').textContent = sp.intro;
+    growing = sp;
     bg.spring = sp.spring;
     $('row').replaceChildren();
     $('row').style.setProperty('--cols', list.map((s) => s.wide + 'fr').join(' '));
     picks = list.map(addPick);
+    startLabels();
+  }
+  function startLabels() {
+    document.querySelectorAll('#species button').forEach((b, i) => (b.textContent = T(Sad.SPECIES[i].name)));
+    if (growing) $('season').textContent = T(growing.intro);
+    picks.forEach((p) => p.label());
   }
   function addPick(sc) {
     const el = document.createElement('button');
     el.className = 'pick';
     const c = document.createElement('canvas');
     const s = document.createElement('span'), b = document.createElement('b'), m = document.createElement('small');
-    b.textContent = sc.age; m.textContent = sc.name;
+    const label = () => { b.textContent = T(sc.age); m.textContent = T(sc.name); };
     s.append(b, m); el.append(c, s); $('row').append(el);
     const view = new Sad.View(c), seed = newSeed();
     view.setTree(Sad.generate(sc.id, seed));
     el.onclick = () => (how === 'lesson' ? startLesson : open)(sc.id, seed);
-    return { view, el };
+    return { view, el, label };
   }
   function drawStart() {
     bg.resize(); bg.g.setTransform(bg.d, 0, 0, bg.d, 0, 0); bg.background(true);
@@ -65,21 +112,33 @@
     cuts = []; hover = null; falling = []; report = null; mode = 'mine'; sel = null;
     $('start').hidden = true; $('play').hidden = false; $('report').hidden = true;
     $('tools').hidden = $('help').hidden = false;
-    const sc = tree.scenario;
-    $('treeName').textContent = sc.name; $('treeAge').textContent = `${tree.species.name}, ${sc.age}`;
-    $('brief').textContent = sc.brief;
-    $('tips').replaceChildren(...sc.tips.map((t) => { const li = document.createElement('li'); li.textContent = t; return li; }));
-    $('lim').style.left = sc.limit * 100 * GAUGE + '%';
-    $('lim').title = 'Bezpieczna granica na jeden rok';
+    labels();
+    $('lim').style.left = tree.scenario.limit * 100 * GAUGE + '%';
     setHelp(!small.matches);
-    hint(matchMedia('(pointer: coarse)').matches ? 'Dotknij gałęzi, żeby zobaczyć cięcie, i jeszcze raz, żeby ciąć. Jeden palec obraca, dwa przesuwają i przybliżają.' : 'Kliknij gałąź, żeby ciąć. Lewy przycisk obraca, prawy przesuwa widok, kółko przybliża.');
+    hint(matchMedia('(pointer: coarse)').matches ? HINT_TOUCH : HINT_MOUSE);
     view.setTree(tree); view.yaw = 0.4; view.resize();
     refresh();
   }
   const GAUGE = 1.6; // cały pasek = 62% korony
   function setHelp(on) { $('helpToggle').setAttribute('aria-expanded', on); $('helpBody').hidden = !on; }
   $('helpToggle').onclick = () => setHelp($('helpBody').hidden);
-  function hint(t) { $('hint').textContent = t; }
+  const HINT_TOUCH = 'Dotknij gałęzi, żeby zobaczyć cięcie, i jeszcze raz, żeby ciąć. Jeden palec obraca, dwa przesuwają i przybliżają.';
+  const HINT_MOUSE = 'Kliknij gałąź, żeby ciąć. Lewy przycisk obraca, prawy przesuwa widok, kółko przybliża.';
+  let hinted = '';
+  function hint(t) { hinted = t; $('hint').textContent = t && T(t); }
+  function labels() {
+    const sc = tree.scenario;
+    $('treeName').textContent = T(sc.name); $('treeAge').textContent = `${T(tree.species.name)}, ${T(sc.age)}`;
+    $('brief').textContent = T(sc.brief);
+    $('tips').replaceChildren(...sc.tips.map((t) => { const li = document.createElement('li'); li.textContent = T(t); return li; }));
+    $('lim').title = T('Bezpieczna granica na jeden rok');
+  }
+  /* Zmiana języka w trakcie gry: cięcia zostają, podmieniają się tylko teksty. */
+  function relabel() {
+    labels(); hint(hinted); $('tip').hidden = true;
+    if (report) { const keepMode = mode; showReport(); setMode(keepMode); }
+    if (lesson) { lesson.steps = Sad.lesson(tree); showAuto(); step(lesson.i); }
+  }
 
   function inset() {
     if (lesson && small.matches) return { t: 62, r: 10, b: view.h * 0.42 + 6, l: 10 };
@@ -188,12 +247,12 @@
   function describe(h, tip) {
     const b = tree.branches[h.b], d = 2 * Sad.radiusAt(b, h.s);
     const at = Sad.place(tree, cuts.concat(h), h);
-    const where = b.parent < 0 ? `na wysokości ${Math.round(Sad.pointAt(b, h.s).y)} cm`
-      : at.at === 'base' ? (b.kind === 'stem' ? 'przy samej ziemi' : 'przy nasadzie, za obrączką') : at.at === 'lateral' ? 'tuż za odgałęzieniem' : `${Math.max(1, Math.round(h.s - b.collar))} cm od ${b.kind === 'stem' ? 'ziemi' : 'nasady'}`;
-    const lines = [`Cięcie ${where}`, `Średnica ${Sad.cm(d)}, ${d < 2.5 ? 'sekator' : d < 4.5 ? 'nożyce dwuręczne' : 'piła'}`];
-    if (b.kind === 'stem') lines.push(b.age === 1 ? 'Wiek: 1 rok' : `Wiek: ok. ${b.age} lat`.replace(/([234]) lat$/, (m, d) => (b.age > 10 ? m : d + ' lata')));
+    const where = b.parent < 0 ? T('Cięcie na wysokości {0} cm', Math.round(Sad.pointAt(b, h.s).y))
+      : at.at === 'base' ? T(b.kind === 'stem' ? 'Cięcie przy samej ziemi' : 'Cięcie przy nasadzie, za obrączką') : at.at === 'lateral' ? T('Cięcie tuż za odgałęzieniem') : T(b.kind === 'stem' ? 'Cięcie {0} cm od ziemi' : 'Cięcie {0} cm od nasady', Math.max(1, Math.round(h.s - b.collar)));
+    const lines = [where, T('Średnica {0}, {1}', Sad.cm(d), T(d < 2.5 ? 'sekator' : d < 4.5 ? 'nożyce dwuręczne' : 'piła'))];
+    if (b.kind === 'stem') lines.push(b.age === 1 ? T('Wiek: 1 rok') : T(b.age < 5 ? 'Wiek: ok. {0} lata' : 'Wiek: ok. {0} lat', b.age));
     if (b.parent === 0 && b.kind === 'limb' && !tree.isVase) {
-      lines.push(`Grubość: ${Math.round((100 * b.r0) / Sad.radiusAt(tree.branches[0], b.s0))}% przewodnika`);
+      lines.push(T('Grubość: {0}% przewodnika', Math.round((100 * b.r0) / Sad.radiusAt(tree.branches[0], b.s0))));
     }
     const t = document.createElement('b');
     t.textContent = Sad.label(b);
@@ -297,7 +356,7 @@
     if (lesson.auto && lesson.done) step(lesson.i + 1);
   };
   function showAuto() {
-    $('lAuto').textContent = lesson.auto ? 'Pauza' : 'Odtwarzaj';
+    $('lAuto').textContent = T(lesson.auto ? 'Pauza' : 'Odtwarzaj');
     $('lAuto').setAttribute('aria-pressed', lesson.auto);
   }
   function startLesson(newId, s) {
@@ -341,7 +400,7 @@
     L.i = n; L.done = false; L.glow = st.glow || null;
     hover = null; falling = [];
     cuts = L.steps.slice(0, n).flatMap((s) => s.cuts || []);
-    $('lStep').textContent = `Krok ${n + 1} z ${L.steps.length}`;
+    $('lStep').textContent = T('Krok {0} z {1}', n + 1, L.steps.length);
     const h = document.createElement('h2'); h.textContent = st.title;
     $('lBody').replaceChildren(h, ...st.parts.map(para)); $('lBody').scrollTop = 0;
     $('lPrev').disabled = n === 0;
@@ -370,14 +429,16 @@
   }
 
   /* ---------- ocena ---------- */
-  const plural = (n, a, b, c) => n + ' ' + (n === 1 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? b : c);
+  const plural = (n, a, b, c) => n + ' ' + T(n === 1 ? a : Sad.lang === 'en' ? c : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? b : c);
   function grade(r) {
-    if (r.fatal) return 'Tego drzewa już nie ma';
-    if (r.score >= 90) return 'Ręka sadownika';
-    if (r.score >= 75) return 'Dobra robota';
-    if (r.score >= 55) return (tree.isBush ? 'Krzew' : 'Drzewo') + ' na tym skorzysta';
-    if (r.score >= 30) return 'Jest nad czym popracować';
-    return cuts.length ? (tree.isBush ? 'Krzew' : 'Drzewo') + ' odchoruje to cięcie' : 'Sekator został w kieszeni';
+    const bush = tree.isBush;
+    if (r.fatal) return T('Tego drzewa już nie ma');
+    if (r.score >= 90) return T('Ręka sadownika');
+    if (r.score >= 75) return T('Dobra robota');
+    if (r.score >= 55) return T(bush ? 'Krzew na tym skorzysta' : 'Drzewo na tym skorzysta');
+    if (r.score >= 30) return T('Jest nad czym popracować');
+    if (!cuts.length) return T('Sekator został w kieszeni');
+    return T(bush ? 'Krzew odchoruje to cięcie' : 'Drzewo odchoruje to cięcie');
   }
   function item(key, mark, color, title, text) {
     const el = document.createElement('button');
@@ -388,35 +449,36 @@
     el.onclick = () => select(key);
     return el;
   }
-  $('done').onclick = () => {
+  $('done').onclick = showReport;
+  function showReport() {
     report = Sad.judge(tree, cuts);
     idealCuts = Sad.ideal(tree);
     const r = report, out = [];
     hover = null; falling = []; sel = null; $('tip').hidden = true; hint('');
     $('score').textContent = r.score; $('grade').textContent = grade(r);
-    $('summary').textContent = `Rozwiązane problemy: ${r.solved} z ${r.total}. Zdjęte ${Math.round(r.removed * 100)}% korony, bezpieczna granica to ok. ${Math.round(r.limit * 100)}%.`;
+    $('summary').textContent = T('Rozwiązane problemy: {0} z {1}. Zdjęte {2}% korony, bezpieczna granica to ok. {3}%.', r.solved, r.total, Math.round(r.removed * 100), Math.round(r.limit * 100));
     const note = (t, bad) => { const p = document.createElement('p'); p.className = 'note' + (bad ? ' bad' : ''); p.textContent = t; out.push(p); };
-    if (r.over > 0 && !r.fatal) note('Za dużo naraz. Korzenie zostały te same, więc cała ich siła pójdzie w nieliczne pąki i latem wystrzeli las wilków. Resztę lepiej rozłożyć na kolejne lata.', true);
+    if (r.over > 0 && !r.fatal) note(T('Za dużo naraz. Korzenie zostały te same, więc cała ich siła pójdzie w nieliczne pąki i latem wystrzeli las wilków. Resztę lepiej rozłożyć na kolejne lata.'), true);
     const group = (v, head) => {
       const l = r.items.map((i, n) => [i, n]).filter(([i]) => i.verdict === v);
       if (!l.length) return;
       const h = document.createElement('h3'); h.textContent = `${head} (${l.length})`; out.push(h);
       l.forEach(([i, n]) => out.push(item('c' + n, n + 1, `var(--${v})`, i.title, i.text)));
     };
-    group('bad', 'Złe cięcia'); group('soso', 'Ujdzie'); group('good', 'Dobre cięcia');
+    group('bad', T('Złe cięcia')); group('soso', T('Ujdzie')); group('good', T('Dobre cięcia'));
     if (r.missed.length) {
-      const h = document.createElement('h3'); h.textContent = `Przeoczone (${r.missed.length})`; out.push(h);
+      const h = document.createElement('h3'); h.textContent = T('Przeoczone ({0})', r.missed.length); out.push(h);
       r.missed.forEach((m, n) => out.push(item('m' + n, '!', '#7a2b8a', m.title, m.text)));
-    } else if (!r.fatal) note('Nic nie zostało przeoczone.');
-    if (r.short > 0 && r.items.length) note(`Zabrakło odrostów na wymianę: powinny zostać ${tree.scenario.spare.n}. Bez nich nie będzie czym zastąpić starzejących się pędów.`);
-    else if (tree.isBush && r.spared.length && r.items.length) note('Zostawione odrosty to dobry ruch: za kilka lat zastąpią najstarsze pędy.');
-    else if (r.spared.length && r.items.length) note(`Na drzewie: ${plural(r.spared.length, 'zostawiony wilk', 'zostawione wilki', 'zostawionych wilków')}. Przy odmładzaniu to w porządku: da się je przygiąć i zrobić z nich nowe gałęzie.`);
-    if (r.corrected) note(`${plural(r.corrected, 'cięcie poprawione', 'cięcia poprawione', 'cięć poprawionych')} późniejszym, bliżej nasady: liczy się tylko efekt końcowy.`);
+    } else if (!r.fatal) note(T('Nic nie zostało przeoczone.'));
+    if (r.short > 0 && r.items.length) note(T('Zabrakło odrostów na wymianę: powinny zostać {0}. Bez nich nie będzie czym zastąpić starzejących się pędów.', tree.scenario.spare.n));
+    else if (tree.isBush && r.spared.length && r.items.length) note(T('Zostawione odrosty to dobry ruch: za kilka lat zastąpią najstarsze pędy.'));
+    else if (r.spared.length && r.items.length) note(T('Na drzewie: {0}. Przy odmładzaniu to w porządku: da się je przygiąć i zrobić z nich nowe gałęzie.', plural(r.spared.length, 'zostawiony wilk', 'zostawione wilki', 'zostawionych wilków')));
+    if (r.corrected) note(T('{0} późniejszym, bliżej nasady: liczy się tylko efekt końcowy.', plural(r.corrected, 'cięcie poprawione', 'cięcia poprawione', 'cięć poprawionych')));
     $('list').replaceChildren(...out); $('list').scrollTop = 0;
     $('tools').hidden = $('help').hidden = true; $('report').hidden = false;
     stage.classList.remove('aim');
     view.reset(); setMode('mine');
-  };
+  }
   function setMode(m) {
     mode = m;
     document.querySelectorAll('.modes button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === m));
@@ -450,6 +512,7 @@
     view.resize(); paint();
   });
   plant(Sad.SPECIES[0]);
+  setLang(readLang());
   drawStart();
   /* Do podglądu w konsoli i testów w przeglądarce. */
   Sad.debug = () => ({ view, tree, cuts, report, lesson });

@@ -1,0 +1,787 @@
+/* Angielskie tłumaczenia. Klucz to dokładny polski tekst z kodu; test/i18n.test.js pilnuje kompletności. */
+globalThis.Sad.EN = {
+  'Jabłoń':
+    'Apple',
+  'jabłka':
+    'apples',
+  'Koniec lutego, jabłonie jeszcze śpią. Tniemy je przed ruszeniem soków, w dzień bez mrozu.':
+    'Late February, and the apple trees are still asleep. We prune before the sap rises, on a frost-free day.',
+  'Grusza':
+    'Pear',
+  'gruszki':
+    'pears',
+  'Początek marca. Grusza pnie się prosto w górę, więc walczymy głównie ze stromymi gałęziami i wilkami.':
+    'Early March. Pears shoot straight up, so most of the work is dealing with steep branches and water sprouts.',
+  'Śliwa':
+    'Plum',
+  'śliwki':
+    'plums',
+  'Wczesna wiosna, sucho, pąki nabrzmiewają. Śliwy nie tnie się zimą: rany goją się wtedy wolno i wchodzi przez nie srebrzystość liści.':
+    'Early spring, dry weather, buds swelling. Plums are not pruned in winter: wounds heal slowly then and let silver leaf in.',
+  'Leszczyna':
+    'Hazel',
+  'orzechy':
+    'nuts',
+  'Luty, na leszczynie wiszą już kotki. To krzew, nie drzewo: zamiast przewodnika ma kilka pędów z ziemi i to je się stopniowo wymienia.':
+    'February, and the hazel is already hung with catkins. It is a bush, not a tree: instead of a leader it has several stems from the ground, and those are renewed bit by bit.',
+  'Okulant po posadzeniu':
+    'Newly planted maiden tree',
+  '1 rok':
+    '1 year',
+  'Drzewko prosto ze szkółki, świeżo wkopane. Trzeba wybrać, z czego powstanie korona.':
+    'Straight from the nursery and freshly planted. Time to choose what the crown will be built from.',
+  'Czysty pień do ok. 50 cm: niżej nic nie zostaje.':
+    'Clean trunk up to about 50 cm: nothing stays below that.',
+  'Jeden przewodnik, bez pędu, który się z nim ściga.':
+    'One leader, with no shoot competing against it.',
+  'Przewodnik skraca się 30–70 cm nad najwyższym zostawionym pędem bocznym.':
+    'The leader is cut 30–70 cm above the highest side shoot you keep.',
+  'Pędy boczne o szerokim kącie zostają i nie są skracane.':
+    'Wide-angled side shoots stay and are not shortened.',
+  'Młode drzewko':
+    'Young tree',
+  '3 lata':
+    '3 years',
+  'Korona dopiero się układa. Im mniej cięcia, tym szybciej pojawią się jabłka.':
+    'The crown is still taking shape. The less you cut, the sooner the apples come.',
+  'Wytnij to, co psuje kształt, i na tym koniec.':
+    'Remove what spoils the shape, then stop.',
+  'Ostre rozwidlenia łamią się pod owocami.':
+    'Narrow forks break under the weight of fruit.',
+  'Płaskie gałęzie zawiązują pąki kwiatowe, strome idą w drewno.':
+    'Flat branches set flower buds, steep ones just make wood.',
+  'Zdrowych pędów jednorocznych nie skracaj.':
+    'Do not shorten healthy one-year shoots.',
+  'Wrzeciono wchodzące w owocowanie':
+    'Spindle coming into bearing',
+  '6 lat':
+    '6 years',
+  'Drzewo ma już swoją formę. Teraz chodzi o światło i o to, by góra nie przerosła dołu.':
+    'The tree has its shape. Now it is about light, and about keeping the top from outgrowing the bottom.',
+  'Gałąź grubsza niż połowa przewodnika w tym miejscu: do wycięcia.':
+    'A branch thicker than half the leader at that point has to go.',
+  'Korona ma być stożkiem, z najdłuższymi gałęziami na dole.':
+    'The crown should be a cone, with the longest branches at the bottom.',
+  'Wilki wycinaj u nasady, nigdy w połowie.':
+    'Cut water sprouts at the base, never halfway.',
+  'Zapadnięta, brunatna kora z wałkiem dookoła to rak.':
+    'Sunken brown bark with a raised rim around it is canker.',
+  'Drzewo w pełni owocowania':
+    'Tree in full bearing',
+  '15 lat':
+    '15 years',
+  'Rodzi co roku, ale drewno się starzeje. Trzeba je wymieniać na młodsze, kawałek po kawałku.':
+    'It crops every year, but the wood is ageing. Replace it with younger wood, piece by piece.',
+  'Zwisającą, wysłużoną gałąź odmłodź cięciem tuż za młodszym odgałęzieniem.':
+    'Renew a drooping, worn-out branch by cutting just past a younger side branch.',
+  'Szare drewno bez pąków jest martwe.':
+    'Grey wood without buds is dead.',
+  'Zeszłoroczne, zaschnięte owoce to źródło brunatnej zgnilizny.':
+    'Last year\'s shrivelled fruit is a source of brown rot.',
+  'Krótkopędy z grubymi pąkami to przyszłe jabłka: zostają.':
+    'Fruiting spurs with fat buds are future apples: they stay.',
+  'Zaniedbana stara jabłoń':
+    'Neglected old apple tree',
+  'ok. 40 lat':
+    'about 40 years',
+  'Nikt jej nie ciął od lat. Wszystkiego naraz naprawić się nie da: odmładzanie rozkłada się na 2–3 lata.':
+    'Nobody has pruned it for years. You cannot fix everything at once: renovation is spread over 2–3 years.',
+  'Najpierw martwe, chore i złamane, potem krzyżujące się.':
+    'Dead, diseased and broken wood first, then crossing branches.',
+  'Nie więcej niż ok. 1/3 korony w jednym roku.':
+    'No more than about a third of the crown in one year.',
+  'Dwa, trzy wilki mogą zostać: przydadzą się na nowe gałęzie.':
+    'Two or three water sprouts can stay: they will become new branches.',
+  'Koronę obniża się nad boczną gałęzią, nie w dowolnym miejscu.':
+    'Lower the crown just above a side branch, not at a random point.',
+  'Grubych zdrowych konarów nie ruszaj.':
+    'Leave thick, healthy limbs alone.',
+  'Młoda grusza':
+    'Young pear',
+  '4 lata':
+    '4 years',
+  'Grusza z natury rośnie stromo. Teraz decyduje się, czy będzie miała jeden przewodnik i szerokie kąty.':
+    'Pears grow steep by nature. Now is when it either gets one leader and wide angles, or it does not.',
+  'Zostaw jeden wierzchołek.':
+    'Keep a single top.',
+  'Gałęzie rosnące niemal równolegle do pnia wytnij u nasady.':
+    'Cut branches running almost parallel to the trunk at their base.',
+  'Czysty pień do ok. 50 cm.':
+    'Clean trunk up to about 50 cm.',
+  'Mocne cięcie młodej gruszy opóźnia owocowanie, więc nie przesadzaj.':
+    'Hard pruning delays cropping in a young pear, so do not overdo it.',
+  'Owocująca grusza':
+    'Bearing pear',
+  '10 lat':
+    '10 years',
+  'Rodzi, ale ciągle ucieka w górę. Przyjrzyj się też końcówkom gałęzi: coś tu jest nie tak.':
+    'It crops, but keeps escaping upwards. Look at the branch tips too: something is wrong here.',
+  'Czarne, jakby opalone końcówki z zaschniętymi liśćmi to zaraza ogniowa.':
+    'Black, scorched-looking tips with dried leaves mean fire blight.',
+  'Zarazę wycinaj z zapasem ok. 50 cm zdrowego drewna albo z całą gałęzią.':
+    'Cut out blight with about 50 cm of healthy wood to spare, or take the whole branch.',
+  'Gałąź grubsza niż połowa przewodnika: do wycięcia.':
+    'A branch thicker than half the leader has to go.',
+  'Wilki tylko u nasady.':
+    'Water sprouts only at the base.',
+  'Stara, wysoka grusza':
+    'Tall old pear',
+  'ok. 35 lat':
+    'about 35 years',
+  'Wyrosła na sześć metrów i owocuje głównie na czubku. Obniż ją i oczyść, ale nie wszystko naraz.':
+    'It has reached six metres and fruits mostly at the very top. Lower it and clean it up, but not all at once.',
+  'Najpierw chore, martwe i złamane.':
+    'Diseased, dead and broken wood first.',
+  'Wierzchołek obniż tuż nad silną boczną gałęzią.':
+    'Lower the top just above a strong side branch.',
+  'Dwa, trzy wilki mogą zostać na nowe gałęzie.':
+    'Two or three water sprouts can stay as new branches.',
+  'Młoda śliwa':
+    'Young plum',
+  'Drewno śliwy jest kruche, więc kąty rozwidleń są tu ważniejsze niż u jabłoni.':
+    'Plum wood is brittle, so fork angles matter more here than on an apple.',
+  'Ostre rozwidlenia usuń teraz, póki rany są małe.':
+    'Remove narrow forks now, while the wounds are small.',
+  'Odrosty z podkładki wycinaj przy samej ziemi.':
+    'Cut rootstock suckers right at the ground.',
+  'Zdrowych pędów nie skracaj.':
+    'Do not shorten healthy shoots.',
+  'Śliwa w pełni owocowania':
+    'Plum in full bearing',
+  '8 lat':
+    '8 years',
+  'Zostały na niej zeszłoroczne śliwki, a z jednej gałęzi coś wycieka.':
+    'Last year\'s plums are still hanging on it, and something is oozing from one branch.',
+  'Bursztynowa guma na korze to znak chorego drewna: tnij przed nią.':
+    'Amber gum on the bark means diseased wood: cut before it.',
+  'Zaschnięte śliwki zarażają nowe owoce, więc usuń wszystkie.':
+    'Shrivelled plums infect the new fruit, so remove them all.',
+  'Śliwa lubi umiarkowane cięcie.':
+    'Plums like moderate pruning.',
+  'Białe pąki to przyszłe owoce.':
+    'White buds are future fruit.',
+  'Stara śliwa o otwartej koronie':
+    'Old open-centre plum',
+  '20 lat':
+    '20 years',
+  'Nie ma przewodnika, tylko pięć konarów rozłożonych jak miska. Środek ma pozostać pusty i jasny.':
+    'There is no leader, just five limbs spread like a bowl. The middle should stay empty and bright.',
+  'Nie ruszaj pięciu głównych konarów: duże rany śliwa goi bardzo źle.':
+    'Leave the five main limbs alone: plums heal large wounds very badly.',
+  'Wszystko, co wraca do środka, wytnij.':
+    'Cut out everything that turns back into the middle.',
+  'Martwe, gumujące i złamane gałęzie usuń w pierwszej kolejności.':
+    'Remove dead, gumming and broken branches first.',
+  'Poszukaj odrostów przy pniu.':
+    'Look for suckers around the trunk.',
+  'Młody krzew':
+    'Young bush',
+  'Krzew wypuścił więcej pędów, niż potrzebuje. Wybierz szkielet.':
+    'The bush has put out more stems than it needs. Choose the framework.',
+  'Zostaw 6–10 najsilniejszych pędów rozłożonych dookoła.':
+    'Keep the 6–10 strongest stems, spread all around.',
+  'Cienkie i słabe wytnij przy samej ziemi.':
+    'Cut thin, weak ones right at the ground.',
+  'Pęd leżący tuż nad ziemią do niczego się nie przyda.':
+    'A stem lying just above the ground is no use.',
+  'Mocnych pędów nie skracaj.':
+    'Do not shorten strong stems.',
+  'Owocujący krzew':
+    'Bearing bush',
+  'Pierwsze pędy już się starzeją. Czas zacząć ich wymianę na młode.':
+    'The first stems are already ageing. Time to start replacing them with young ones.',
+  'Pędy starsze niż ok. 7–8 lat wytnij przy ziemi. Wiek zobaczysz po najechaniu.':
+    'Cut stems older than about 7–8 years at the ground. Hover to see their age.',
+  'Z cienkich odrostów zostaw dwa na wymianę, resztę wytnij.':
+    'Keep two of the thin suckers as replacements and cut the rest.',
+  'Kuliste, rozdęte pąki to wielkopąkowiec: wytnij taką gałązkę.':
+    'Round, swollen buds mean big bud mite: cut that twig out.',
+  'Środek krzewu ma być widny.':
+    'The middle of the bush should be light.',
+  'Zagęszczony stary krzew':
+    'Overgrown old bush',
+  'Gąszcz: stare grube pędy, las odrostów i ciemny środek. Orzechy zostały tylko na obrzeżach.':
+    'A thicket: thick old stems, a forest of suckers and a dark middle. Nuts are left only on the outside.',
+  'Najstarsze, grube pędy wytnij przy samej ziemi.':
+    'Cut the oldest, thickest stems right at the ground.',
+  'Zostaw trzy odrosty: zastąpią wycięte pędy.':
+    'Keep three suckers: they will replace the stems you cut.',
+  'Usuń to, co martwe, złamane, leżące i rosnące do środka.':
+    'Remove whatever is dead, broken, lying down or growing inwards.',
+  'Kuliste, rozdęte pąki wytnij razem z gałązką.':
+    'Cut out round, swollen buds together with the twig.',
+  'Za długi przewodnik':
+    'Leader too long',
+  'Skrócony przewodnik wybije pędy na właściwej wysokości, a drzewko z przyciętymi korzeniami łatwiej się przyjmie.':
+    'A shortened leader will branch at the right height, and a tree with trimmed roots establishes more easily.',
+  'Nieskrócony po posadzeniu przewodnik ogołaca się: pąki w środkowej części śpią i zostaje pusty odcinek bez gałęzi.':
+    'A leader left uncut after planting goes bare: the buds in its middle stay dormant and leave an empty stretch without branches.',
+  'Za wysoki wierzchołek':
+    'Top too high',
+  'Korona jest niższa, światło dociera do dołu, a boczna gałąź przejmuje rolę wierzchołka, więc nie wybije pęk wilków.':
+    'The crown is lower, light reaches the bottom, and a side branch takes over as the top, so no tuft of water sprouts will appear.',
+  'Wysoki czub zacienia resztę korony, a owoców z tej wysokości i tak nikt wygodnie nie zbierze.':
+    'A tall top shades the rest of the crown, and nobody can comfortably pick fruit from up there anyway.',
+  'Pęd za nisko na pniu':
+    'Shoot too low on the trunk',
+  'Tak nisko owoce leżałyby na ziemi i łapały choroby z rozbryzgów. Pień do ok. 50 cm ma być czysty.':
+    'Fruit this low would lie on the ground and catch diseases from rain splash. The trunk should be clean up to about 50 cm.',
+  'Rośnie za nisko: owoce będą dotykać ziemi, a gałąź przeszkodzi w koszeniu i odchwaszczaniu.':
+    'It grows too low: fruit will touch the ground, and the branch will get in the way of mowing and weeding.',
+  'Odrost z podkładki':
+    'Rootstock sucker',
+  'Wyrasta spod miejsca szczepienia, więc to nie jest Twoja odmiana. Zabierałby tylko wodę i pokarm.':
+    'It grows from below the graft union, so it is not your variety. It would only take water and food.',
+  'To pęd podkładki, nie odmiany. Nieusunięty potrafi z czasem zagłuszyć część szlachetną.':
+    'This is a shoot of the rootstock, not of the variety. Left alone, it can eventually smother the grafted part.',
+  'Konkurent przewodnika':
+    'Competitor of the leader',
+  'Rósł prawie równolegle do przewodnika i ścigał się z nim. Teraz drzewo ma jeden wyraźny wierzchołek.':
+    'It grew almost parallel to the leader and raced against it. Now the tree has one clear top.',
+  'Drzewo będzie miało dwa wierzchołki z ostrym rozwidleniem, które po latach rozedrze się pod ciężarem owoców.':
+    'The tree will have two tops with a narrow fork that will split under the weight of fruit years from now.',
+  'Gałąź pod zbyt ostrym kątem':
+    'Branch at too narrow an angle',
+  'W tak ostrym rozwidleniu kora wrasta między gałąź a pień i połączenie jest słabe. Stroma gałąź rośnie w drewno zamiast owocować.':
+    'In such a narrow fork, bark gets trapped between branch and trunk and the joint is weak. A steep branch makes wood instead of fruit.',
+  'Ostry kąt to słabe zrośnięcie: przy pierwszym dużym plonie gałąź może się odłamać razem z kawałkiem pnia.':
+    'A narrow angle is a weak joint: with the first big crop the branch may tear off along with a piece of the trunk.',
+  'Za gruba gałąź w górze korony':
+    'Branch too thick for the upper crown',
+  'Miała ponad połowę grubości przewodnika. Tak silna gałąź u góry zabiera wzrost przewodnikowi i zacienia dół.':
+    'It was more than half as thick as the leader. A branch that strong at the top steals growth from the leader and shades the bottom.',
+  'Jest grubsza niż połowa przewodnika w tym miejscu. Zdominuje górę, a dolne gałęzie zaczną zamierać z braku światła.':
+    'It is thicker than half the leader at this point. It will dominate the top, and the lower branches will start dying from lack of light.',
+  'Wilk':
+    'Water sprout',
+  'Silny pionowy pęd prawie nie owocuje, a zagęszcza i zacienia koronę.':
+    'A strong vertical shoot hardly fruits at all, but it crowds and shades the crown.',
+  'Pionowy, silny pęd. Za rok będzie dwa razy grubszy i zacieni gałęzie, które naprawdę rodzą.':
+    'A strong vertical shoot. In a year it will be twice as thick and will shade the branches that actually fruit.',
+  'Gałąź krzyżująca się':
+    'Crossing branch',
+  'Ocierała się o sąsiednią gałąź. Takie otarcia to otwarte rany, przez które wchodzi rak i zgorzel.':
+    'It rubbed against a neighbouring branch. Such rubs are open wounds that let canker and rot in.',
+  'Ociera się o sąsiadkę. Na wietrze obie zedrą sobie korę i otworzą drogę chorobom.':
+    'It rubs against its neighbour. In the wind both will strip their bark and open the way to disease.',
+  'Gałąź rosnąca do środka':
+    'Inward-growing branch',
+  'Rosła z powrotem ku pniowi. Środek korony ma być przewiewny, bo wilgoć sprzyja parchowi.':
+    'It grew back towards the trunk. The middle of the crown should be airy, because damp encourages scab.',
+  'Wraca do środka korony: będzie tam ciemno i wilgotno, czyli idealnie dla parcha.':
+    'It turns back into the crown: it will be dark and damp there, which is ideal for scab.',
+  'Martwa gałąź':
+    'Dead branch',
+  'Szare drewno bez pąków już nie ożyje, a jest siedliskiem grzybów i szkodników.':
+    'Grey wood without buds will not come back to life, and it harbours fungi and pests.',
+  'Jest sucha: bez pąków, z odchodzącą korą. Grzyby przejdą z niej na żywe drewno.':
+    'It is dry: no buds, bark peeling off. Fungi will move from it to living wood.',
+  'Gałąź z rakiem':
+    'Branch with canker',
+  'Cięcie wypadło w zdrowym drewnie, przed zrakowaceniem, więc ognisko infekcji zniknęło. Taką gałąź najlepiej spalić.':
+    'The cut landed in healthy wood, before the canker, so the source of infection is gone. A branch like this is best burned.',
+  'Zapadnięta, brunatna rana otoczona wałkiem to rak drzew owocowych. Zarodniki zarażą kolejne gałęzie i mogą dojść do pnia.':
+    'A sunken brown wound with a raised rim is apple canker. Its spores will infect more branches and can reach the trunk.',
+  'Złamana gałąź':
+    'Broken branch',
+  'Postrzępione złamanie się nie zabliźni, a gładkie cięcie w zdrowym drewnie tak.':
+    'A ragged break will not heal, but a clean cut in healthy wood will.',
+  'Złamanie zostało. Poszarpana rana nie zarośnie i zacznie próchnieć.':
+    'The break is still there. The torn wound will not close and will start to rot.',
+  'Zwisająca, wysłużona gałąź':
+    'Drooping, worn-out branch',
+  'Obwisłe, stare drewno daje drobne owoce w cieniu. Usunięte, robi miejsce młodszym przyrostom.':
+    'Old, drooping wood gives small fruit in the shade. Removing it makes room for younger growth.',
+  'Końcówka zwisa i starzeje się: owoce będą drobne i słabo wybarwione. Warto ją odmłodzić.':
+    'The tip droops and ages: the fruit will be small and poorly coloured. It is worth renewing.',
+  'Zmumifikowany owoc':
+    'Mummified fruit',
+  'Zaschnięty owoc przechowuje zarodniki brunatnej zgnilizny. Razem z nim zniknęło źródło infekcji.':
+    'A shrivelled fruit harbours brown rot spores. The source of infection has gone with it.',
+  'Zaschnięty owoc z zeszłego roku wiosną zacznie rozsiewać brunatną zgniliznę.':
+    'Last year\'s shrivelled fruit will start spreading brown rot in spring.',
+  'Gałąź z zarazą ogniową':
+    'Branch with fire blight',
+  'Cięcie wypadło z dużym zapasem zdrowego drewna, więc bakterie zniknęły razem z gałęzią. Spal ją, a sekator odkaź przed następnym cięciem.':
+    'The cut left a wide margin of healthy wood, so the bacteria went with the branch. Burn it, and disinfect the secateurs before the next cut.',
+  'Czarne, jakby opalone końcówki to zaraza ogniowa. Bakterie schodzą w dół gałęzi i potrafią zabić całą gruszę w jeden sezon.':
+    'Black, scorched-looking tips mean fire blight. The bacteria move down the branch and can kill a whole pear tree in a single season.',
+  'zarazą':
+    'fire blight',
+  'Gałąź z gumozą':
+    'Branch with gummosis',
+  'Guma wycieka tam, gdzie drewno pod korą choruje, często od raka bakteryjnego. Cięcie przed tym miejscem usunęło chory odcinek.':
+    'Gum oozes where the wood under the bark is sick, often from bacterial canker. Cutting before that spot removed the diseased part.',
+  'Bursztynowy wyciek gumy oznacza chore drewno pod korą. Gałąź będzie zamierać, a infekcja przejdzie dalej.':
+    'Amber gum means diseased wood under the bark. The branch will die back and the infection will spread.',
+  'wyciekiem gumy':
+    'gum leak',
+  'Za stary pęd':
+    'Stem too old',
+  'Po 7–8 latach pęd leszczyny owocuje coraz słabiej i tylko na końcach. Wycięty przy ziemi robi miejsce i światło dla młodych.':
+    'After 7–8 years a hazel stem crops less and less, and only at its tips. Cut at the ground, it makes room and light for young ones.',
+  'Gruby, stary pęd rodzi już mało, a zacienia młodsze. Co roku wycina się 2–3 najstarsze.':
+    'A thick old stem bears little and shades the younger ones. The 2–3 oldest are cut out every year.',
+  'Nadmiarowy odrost':
+    'Surplus sucker',
+  'Odrosty z ziemi zagęszczają krzew i zabierają wodę. Potrzeba tylko kilku, na wymianę starych pędów.':
+    'Suckers from the ground crowd the bush and take water. Only a few are needed, to replace old stems.',
+  'Za dużo cienkich odrostów. Za dwa lata zrobi się z nich gąszcz bez orzechów.':
+    'Too many thin suckers. In two years they will turn into a thicket without nuts.',
+  'Słaby, cienki pęd':
+    'Weak, thin stem',
+  'Taki pęd nigdy nie dogoni reszty, tylko zagęszcza krzew. Siła pójdzie teraz w mocne pędy szkieletowe.':
+    'A stem like this never catches up, it only crowds the bush. The energy will now go into the strong framework stems.',
+  'Cienki pęd nie nadaje się na szkielet krzewu, a zabiera światło i wodę mocniejszym.':
+    'A thin stem is no good as framework, and it takes light and water from the stronger ones.',
+  'Pokładający się pęd':
+    'Stem lying down',
+  'Leżał tuż nad ziemią: orzechy gniłyby w trawie, a zbiór i koszenie byłyby udręką.':
+    'It lay just above the ground: nuts would rot in the grass, and picking and mowing would be a chore.',
+  'Leży prawie na ziemi. Orzechy będą gnić w trawie, a pęd może się sam ukorzenić i rozsadzić krzew.':
+    'It lies almost on the ground. Nuts will rot in the grass, and the stem may root itself and spread the bush apart.',
+  'Gałązka z wielkopąkowcem':
+    'Twig with big bud mite',
+  'W rozdętych, kulistych pąkach zimują tysiące szpecieli. Wycięte przed wiosną nie rozejdą się po krzewie. Gałązkę spal.':
+    'Thousands of mites overwinter in the swollen, round buds. Cut before spring, they will not spread through the bush. Burn the twig.',
+  'Kuliste, rozdęte pąki są pełne szpecieli. Wiosną wyjdą i zasiedlą kolejne, a z takich pąków nie będzie orzechów.':
+    'Round, swollen buds are full of mites. In spring they will come out and settle in others, and buds like these never give nuts.',
+  'Grusza sama z siebie rośnie stromo, a tak ostre rozwidlenie jest słabe i wrasta w nie kora. Stroma gałąź idzie w drewno zamiast w gruszki.':
+    'Pears grow steep by themselves, and a fork this narrow is weak, with bark trapped inside. A steep branch makes wood instead of pears.',
+  'Drewno śliwy jest kruche i ostre rozwidlenia rozdzierają się pod owocami. Teraz rana jest mała, za kilka lat byłaby groźna.':
+    'Plum wood is brittle and narrow forks tear apart under fruit. The wound is small now; in a few years it would be dangerous.',
+  'Śliwy łamią się wyjątkowo łatwo. To ostre rozwidlenie rozedrze się przy pierwszym obfitym plonie.':
+    'Plums break exceptionally easily. This narrow fork will split with the first heavy crop.',
+  'Śliwy na podkładkach z ałyczy dają mnóstwo odrostów, a to nie jest Twoja odmiana. W ogrodzie najlepiej je wyłamać lub wyciąć przy samym korzeniu.':
+    'Plums on cherry plum rootstock throw lots of suckers, and those are not your variety. In a garden it is best to tear them off or cut them right at the root.',
+  'Rosła z powrotem do środka. Przewiewna, jasna korona szybciej schnie po deszczu, a to najlepsza ochrona przed brunatną zgnilizną.':
+    'It grew back into the middle. An airy, bright crown dries faster after rain, and that is the best protection against brown rot.',
+  'Wraca do środka korony: będzie tam ciemno i wilgotno, czyli idealnie dla brunatnej zgnilizny.':
+    'It turns back into the crown: it will be dark and damp there, which is ideal for brown rot.',
+  'Zaschnięta śliwka przechowuje zarodniki brunatnej zgnilizny. Razem z nią zniknęło źródło infekcji.':
+    'A shrivelled plum harbours brown rot spores. The source of infection has gone with it.',
+  'Szare drewno bez pąków już nie ożyje. U śliwy to także siedlisko grzyba powodującego srebrzystość liści.':
+    'Grey wood without buds will not come back to life. In plums it also harbours the fungus that causes silver leaf.',
+  'Ocierała się o sąsiedni pęd i raniła jego korę. Krzew jest teraz luźniejszy.':
+    'It rubbed against a neighbouring stem and wounded its bark. The bush is more open now.',
+  'Rosła do środka krzewu. Leszczyna zawiązuje orzechy tylko tam, gdzie dochodzi światło.':
+    'It grew into the middle of the bush. Hazel sets nuts only where light gets in.',
+  'Zagęszcza środek krzewu. W cieniu leszczyna nie zawiązuje orzechów.':
+    'It crowds the middle of the bush. In the shade, hazel sets no nuts.',
+  'Martwy pęd':
+    'Dead stem',
+  'Złamany pęd':
+    'Broken stem',
+  'Kora jest szara i matowa, nie ma ani jednego pąka, a gałązki łamią się z trzaskiem.':
+    'The bark is grey and dull, there is not a single bud, and the twigs snap when bent.',
+  'U nasady, tuż za obrączką, czyli zgrubieniem, z którego gałąź wyrasta. Ani równo z pniem, ani z czopem.':
+    'At the base, just outside the branch collar, the swelling the branch grows from. Neither flush with the trunk nor leaving a stub.',
+  'Końcówka jest czarna, jakby ktoś ją opalił, i wiszą na niej zaschnięte liście.':
+    'The tip is black, as if someone had scorched it, with dried leaves hanging on.',
+  'Co najmniej 50 cm przed czarnym odcinkiem. Tu najbezpieczniej wyciąć całą gałąź u nasady.':
+    'At least 50 cm before the black part. Here the safest choice is to take the whole branch off at its base.',
+  'Na korze jest zapadnięta, brunatna rana otoczona zgrubiałym wałkiem.':
+    'There is a sunken brown wound on the bark, surrounded by a thickened rim.',
+  'W zdrowym drewnie, przed raną. Tu u nasady gałęzi.':
+    'In healthy wood, before the wound. Here, at the base of the branch.',
+  'Z kory wypływają bursztynowe krople gumy.':
+    'Amber drops of gum ooze from the bark.',
+  'W zdrowym drewnie, przed wyciekiem. Tu u nasady gałęzi.':
+    'In healthy wood, before the leak. Here, at the base of the branch.',
+  'Gałąź nagle załamuje się w dół, a w miejscu złamania widać jasne, poszarpane drewno.':
+    'The branch suddenly bends down, and pale, torn wood shows at the break.',
+  'W zdrowym drewnie, przed złamaniem. Tu u nasady.':
+    'In healthy wood, before the break. Here, at the base.',
+  'Pąki są kuliste i rozdęte, wyraźnie większe od pozostałych.':
+    'The buds are round and swollen, clearly bigger than the others.',
+  'U nasady całej gałązki.':
+    'At the base of the whole twig.',
+  'Brązowy, pomarszczony owoc z zeszłego roku nadal wisi na gałęzi.':
+    'A brown, wrinkled fruit from last year is still hanging on the branch.',
+  'Razem z krótkopędem, na którym wisi.':
+    'Together with the spur it hangs on.',
+  'Pęd wyrasta z samego dołu pnia, spod miejsca szczepienia, i pnie się prosto w górę.':
+    'The shoot grows from the very bottom of the trunk, below the graft union, and heads straight up.',
+  'Przy samym pniu, najniżej jak się da.':
+    'Right at the trunk, as low as you can.',
+  'Pęd wyrasta z pnia niżej niż ok. 50 cm nad ziemią.':
+    'The shoot leaves the trunk lower than about 50 cm above the ground.',
+  'Pęd leży prawie poziomo, tuż nad trawą.':
+    'The stem lies almost flat, just above the grass.',
+  'Tuż przy ziemi, bez zostawiania kikuta.':
+    'Right at the ground, leaving no stump.',
+  'Tuż pod wierzchołkiem rośnie drugi pęd, prawie równoległy do przewodnika i podobnie długi.':
+    'Just below the top there is a second shoot, almost parallel to the leader and about as long.',
+  'Kąt między gałęzią a pniem jest bardzo ostry, wygląda jak wąska litera V.':
+    'The angle between branch and trunk is very sharp, like a narrow letter V.',
+  'Gałąź w górnej części korony ma ponad połowę grubości przewodnika.':
+    'A branch in the upper crown is more than half as thick as the leader.',
+  'U nasady. Przy tak grubej gałęzi może też zostać krótki, skośny czop.':
+    'At the base. On a branch this thick, a short, slanted stub is also fine.',
+  'Pęd jest wyraźnie grubszy i szary, a boczne gałązki ma tylko na samej górze.':
+    'The stem is clearly thicker and grey, with side twigs only at the very top.',
+  'Gałąź zawraca i rośnie w poprzek środka korony, zamiast na zewnątrz.':
+    'The branch turns back and grows across the middle of the crown instead of outwards.',
+  'Dwie gałęzie stykają się i ocierają o siebie. Wycina się tę, która rośnie w poprzek.':
+    'Two branches touch and rub against each other. Remove the one growing across.',
+  'Gałąź wygina się łukiem w dół, a na jej grzbiecie wyrosło młodsze, wzniesione odgałęzienie.':
+    'The branch arches downwards, and a younger, upright side branch has grown on its back.',
+  'Tuż za młodszym odgałęzieniem: ono przejmie rolę końcówki.':
+    'Just past the younger side branch, which will take over as the tip.',
+  'Pęd jest cienki i o połowę niższy od pozostałych.':
+    'The stem is thin and half the height of the others.',
+  'Cienkie, proste, jednoroczne pędy wyrastające wprost z ziemi.':
+    'Thin, straight one-year shoots coming straight out of the ground.',
+  'Długi, gładki pęd wystrzeliwuje pionowo z grzbietu gałęzi.':
+    'A long, smooth shoot fires straight up from the top of a branch.',
+  'U samej nasady. Skrócony wilk odbije kilkoma nowymi.':
+    'Right at the base. A shortened water sprout comes back as several new ones.',
+  'Czub wyrósł wysoko ponad resztę korony i ją zacienia.':
+    'The top has grown high above the rest of the crown and shades it.',
+  'Tuż nad silną boczną gałęzią, która zostanie nowym wierzchołkiem.':
+    'Just above a strong side branch, which will become the new top.',
+  'Nad najwyższym pędem bocznym sterczy długi, goły odcinek przewodnika.':
+    'A long, bare stretch of leader sticks up above the highest side shoot.',
+  '30–70 cm nad najwyższym zostawionym pędem bocznym.':
+    '30–70 cm above the highest side shoot you keep.',
+  '{0} usunięta':
+    '{0}: removed',
+  '{0} usunięty':
+    '{0}: removed',
+  'Wierzchołek ścięty w przypadkowym miejscu':
+    'Top cut at a random point',
+  'Kierunek dobry, ale bez silnej bocznej gałęzi tuż pod cięciem drzewo odpowie miotłą wilków. Cięcie powinno wypaść zaraz nad gałęzią, która przejmie rolę wierzchołka.':
+    'Right idea, but without a strong side branch just below the cut the tree will answer with a broom of water sprouts. The cut should fall just above a branch that can take over as the top.',
+  'Przewodnik skrócony za wysoko':
+    'Leader cut too high',
+  'Trochę za ostrożnie: do 30–70 cm nad najwyższym pędem bocznym. Powyżej zostanie ogołocony odcinek bez gałęzi.':
+    'A little too cautious: go down to 30–70 cm above the highest side shoot. Above that, a bare stretch without branches will remain.',
+  'Cięcie za {0}':
+    'Cut beyond the {0}',
+  'Chory odcinek został na drzewie i infekcja pójdzie dalej. Trzeba ciąć bliżej nasady, w zdrowym drewnie.':
+    'The diseased part is still on the tree and the infection will spread. Cut closer to the base, in healthy wood.',
+  'Cięcie za rakiem':
+    'Cut beyond the canker',
+  'Cięcie za złamaniem':
+    'Cut beyond the break',
+  'Zrakowaciały odcinek został na drzewie, więc choroba pójdzie dalej. Trzeba ciąć bliżej pnia, w zdrowym drewnie.':
+    'The cankered part is still on the tree, so the disease will spread. Cut closer to the trunk, in healthy wood.',
+  'Złamane miejsce zostało na drzewie. Trzeba ciąć bliżej nasady, przed złamaniem.':
+    'The broken spot is still on the tree. Cut closer to the base, before the break.',
+  'Zaraza ogniowa: za mały zapas':
+    'Fire blight: margin too small',
+  'Bakterie są w drewnie dalej, niż widać z zewnątrz. Cięcie powinno wypaść ok. 50 cm przed czarnym odcinkiem albo u nasady gałęzi.':
+    'The bacteria reach further into the wood than you can see from outside. The cut should fall about 50 cm before the black part, or at the base of the branch.',
+  '{0}: został kikut':
+    '{0}: a stump was left',
+  'Uszkodzona część zniknęła, i to najważniejsze.':
+    'The damaged part is gone, and that matters most.',
+  'Młodsze odgałęzienie przejmie jej miejsce: to wzorcowy sposób.':
+    'The younger side branch will take its place: a textbook solution.',
+  'Zwisająca gałąź wycięta w całości':
+    'Drooping branch removed entirely',
+  'Dopuszczalne, ale kosztowne: rosło na niej młodsze, wzniesione odgałęzienie. Cięcie tuż za nim odmłodziłoby gałąź bez dużej rany na pniu.':
+    'Acceptable but costly: a younger, upright side branch was growing on it. Cutting just past it would have renewed the branch without a large wound on the trunk.',
+  'Zwisająca gałąź skrócona w przypadkowym miejscu':
+    'Drooping branch shortened at a random point',
+  'Skracaj zawsze tuż za odgałęzieniem, które przejmie wzrost. Tu został goły odcinek, który zaschnie albo wybije wilkami.':
+    'Always shorten just past a side branch that can take over the growth. What is left here is a bare stretch that will either die back or break into water sprouts.',
+  'Krótki skośny czop jest przy tak grubych gałęziach celowy: z jego dolnej strony wybije słabszy pęd zastępczy.':
+    'On branches this thick a short, slanted stub is deliberate: a weaker replacement shoot will grow from its underside.',
+  '{0}: został czop':
+    '{0}: a stub was left',
+  'Wybór słuszny, wykonanie gorsze.':
+    'Right choice, poorer execution.',
+  'Z czopu po wilku w jedno lato wybije kilka nowych. Tnij tuż przy nasadzie.':
+    'The stub of a water sprout will push out several new ones in a single summer. Cut right at the base.',
+  'Wilk skrócony zamiast wycięty':
+    'Water sprout shortened instead of removed',
+  'Skrócenie tylko go pobudza: spod cięcia wybije kilka równie silnych pędów i zrobi się miotła. Wilki wycina się u samej nasady.':
+    'Shortening only stimulates it: several equally strong shoots will grow below the cut and form a broom. Water sprouts are cut right at the base.',
+  'Martwa gałąź tylko skrócona':
+    'Dead branch only shortened',
+  'Reszta martwego drewna została na drzewie razem z grzybami. Tnij do żywego, czyli u nasady.':
+    'The rest of the dead wood is still on the tree, fungi included. Cut back to living wood, which means the base.',
+  '{0}: tylko skrócenie':
+    '{0}: only shortened',
+  'Dobrze wypatrzony kłopot, ale samo skrócenie go nie rozwiązuje, a silne cięcie pobudzi gałąź do wzrostu.':
+    'Well spotted, but shortening alone does not solve it, and a hard cut will spur the branch into growth.',
+  'Przewodnik skrócony za nisko':
+    'Leader cut too low',
+  'Poszła też część pędów, z których miała powstać korona, albo zostało nad nimi za mało przewodnika. Cięcie powinno wypaść 30–70 cm nad najwyższym zostawionym pędem bocznym.':
+    'Either some of the shoots meant to form the crown went too, or too little leader is left above them. The cut should fall 30–70 cm above the highest side shoot you keep.',
+  'Ścięty pień':
+    'Trunk cut down',
+  'To koniec tego drzewa w obecnej formie. Korona straciła oś, a z kikuta wybije gąszcz wilków.':
+    'That is the end of this tree in its present form. The crown has lost its axis, and a thicket of water sprouts will grow from the stump.',
+  'Skrócony przewodnik':
+    'Leader shortened',
+  'Wierzchołek hamuje pędy pod sobą. Po jego ścięciu kilka z nich naraz ruszy pionowo i zamiast jednego przewodnika będzie miotła.':
+    'The top holds back the shoots below it. With it gone, several of them will shoot up at once, and instead of one leader you will get a broom.',
+  'Problem usunięty z naddatkiem':
+    'Problem removed, with some extra',
+  'Razem z kłopotliwym pędem poszło trochę zdrowego drewna. Wystarczyło cięcie u nasady samego winowajcy.':
+    'Some healthy wood went along with the troublesome shoot. A cut at the base of the culprit alone would have been enough.',
+  'Z krzyżującej się pary wycięta ta lepsza':
+    'The better one of the crossing pair was cut',
+  'Ocieranie zniknęło, ale zostać miała ta gałąź: rośnie na zewnątrz i zajmuje swoje miejsce w koronie. Winna była ta druga, wciskająca się w poprzek.':
+    'The rubbing is gone, but this was the branch to keep: it grows outwards and fills its own place in the crown. The culprit was the other one, pushing across.',
+  'Zdrowa gałąź poświęcona':
+    'Healthy branch sacrificed',
+  'Był tu problem ({0}), ale wystarczyło usunąć tylko jego. Przy okazji poszło zdrowe drewno, które mogło owocować.':
+    'There was a problem here ({0}), but removing just that would have been enough. Healthy wood that could have fruited went with it.',
+  'Wycięty krótkopęd':
+    'Fruiting spur removed',
+  'Pąki na nim to pąki kwiatowe, czyli przyszłe {0}. Krótkopędów się nie rusza, chyba że drzewo jest nimi przeładowane.':
+    'The buds on it are flower buds, in other words future {0}. Leave fruiting spurs alone unless the tree is overloaded with them.',
+  'Prześwietlenie drobnym cięciem':
+    'Light thinning cut',
+  'Ani błąd, ani konieczność. Ten pęd rósł płasko i za 2–3 lata by owocował. Kilka takich cięć w gęstym miejscu nie szkodzi.':
+    'Neither a mistake nor a necessity. This shoot grew flat and would have fruited in 2–3 years. A few such cuts in a crowded spot do no harm.',
+  'Skrócony pęd jednoroczny':
+    'One-year shoot shortened',
+  'Skracanie zdrowych przyrostów pobudza wzrost i opóźnia owocowanie. Zostaw taki pęd w całości albo wytnij go u nasady.':
+    'Shortening healthy new growth stimulates more growth and delays fruiting. Leave a shoot like this whole, or cut it at the base.',
+  'Skrócenie na odgałęzienie':
+    'Shortened to a side branch',
+  'Technicznie poprawne, bo boczny pęd przejmie wzrost, ale ta gałąź była zdrowa i nie wymagała skracania.':
+    'Technically correct, because the side shoot will take over the growth, but this branch was healthy and did not need shortening.',
+  'Wycięty zdrowy pęd szkieletowy':
+    'Healthy framework stem removed',
+  'Był młody, mocny i rósł na zewnątrz. To takie pędy dają najwięcej orzechów, więc wycina się najstarsze, a nie te.':
+    'It was young, strong and growing outwards. Stems like this bear the most nuts, so cut the oldest ones, not these.',
+  'Wycięty zdrowy konar':
+    'Healthy limb removed',
+  'Wycięta zdrowa gałąź':
+    'Healthy branch removed',
+  'To szkielet drzewa. Tak wielka rana będzie się goić latami, a zanim się zamknie, wejdzie w nią próchnica.':
+    'This is the skeleton of the tree. A wound this large takes years to heal, and rot will get in before it closes.',
+  'Szeroki kąt, dobre miejsce, nic jej nie dolegało. To na takich gałęziach rosną {0}, a po jej stracie zostaje luka w koronie.':
+    'Wide angle, good position, nothing wrong with it. Branches like this are where the {0} grow, and losing it leaves a gap in the crown.',
+  'Zdrowy pęd ucięty w połowie':
+    'Healthy stem cut halfway',
+  'Zdrowa gałąź ucięta w połowie':
+    'Healthy branch cut halfway',
+  'Pęd był zdrowy.':
+    'The stem was healthy.',
+  'Gałąź była zdrowa.':
+    'The branch was healthy.',
+  'Zdrowych gałęzi i pędów nie skraca się w przypadkowym miejscu: pod cięciem wybije kilka silnych nowych, a owocowanie się opóźni.':
+    'Healthy branches and shoots are not shortened at a random point: several strong new ones will grow below the cut, and fruiting will be delayed.',
+  'Przewodnik':
+    'Leader',
+  'Krótkopęd':
+    'Fruiting spur',
+  'Odrost z ziemi':
+    'Sucker from the ground',
+  'Pęd szkieletowy':
+    'Framework stem',
+  'Pęd jednoroczny':
+    'One-year shoot',
+  'Konar':
+    'Limb',
+  'Gałąź':
+    'Branch',
+  'Został czop. Nie zabliźni się, tylko zaschnie, a próchnica zejdzie nim w głąb drzewa. Tnij tuż za obrączką, czyli zgrubieniem u nasady.':
+    'A stub was left. It will not heal but dry out, and rot will travel through it deep into the tree. Cut just outside the branch collar, the swelling at the base.',
+  'Został kikut nad ziemią. Będzie próchniał i wypuści gęstą miotłę słabych pędów. Pędy leszczyny wycina się tuż przy ziemi.':
+    'A stump was left above the ground. It will rot and push out a dense broom of weak shoots. Hazel stems are cut right at the ground.',
+  'Zanim padnie pierwsze cięcie, obejdź roślinę dookoła i poszukaj kłopotów.':
+    'Before the first cut, walk around the plant and look for trouble.',
+  'Te pędy zostają':
+    'These stems stay',
+  'Te gałęzie zostają':
+    'These branches stay',
+  'Młode, mocne pędy rozłożone dookoła i skierowane na zewnątrz. To szkielet krzewu i to one dadzą orzechy.':
+    'Young, strong stems spread all around and pointing outwards. They are the framework of the bush, and they will bear the nuts.',
+  'Pięć głównych konarów rozłożonych jak miska. Środek zostaje pusty, żeby wpadało tam światło.':
+    'Five main limbs spread like a bowl. The middle stays empty so that light can get in.',
+  'Szeroki kąt, rozłożenie dookoła pnia, dół dłuższy niż góra. Na takich gałęziach rosną {0}, więc nie skracaj ich i nie wycinaj.':
+    'Wide angles, spread around the trunk, longer at the bottom than at the top. Branches like these are where the {0} grow, so do not shorten or remove them.',
+  'Po czym poznać':
+    'How to spot it',
+  'Gdzie ciąć':
+    'Where to cut',
+  'Dlaczego':
+    'Why',
+  'Kilka wilków zostaje':
+    'A few water sprouts stay',
+  'Kilka odrostów zostaje':
+    'A few suckers stay',
+  'Przy odmładzaniu nie wycina się wszystkich naraz. Te można przygiąć do poziomu i za kilka lat będą z nich nowe, owocujące gałęzie.':
+    'During renovation you do not remove them all at once. These can be bent down flat, and in a few years they will be new, fruiting branches.',
+  'To następcy. Za kilka lat zastąpią pędy, które się zestarzeją, więc co roku zostawia się dwa, trzy.':
+    'These are the successors. In a few years they will replace the stems that have aged, so two or three are kept every year.',
+  'Gotowe':
+    'Done',
+  'Zdjęte {0}% korony, a bezpieczna granica to ok. {1}%. Zdrowy szkielet został nietknięty.':
+    '{0}% of the crown removed; the safe limit is about {1}%. The healthy framework is untouched.',
+  'Spróbuj teraz przyciąć ten sam krzew samodzielnie.':
+    'Now try pruning the same bush yourself.',
+  'Spróbuj teraz przyciąć to samo drzewko samodzielnie.':
+    'Now try pruning the same tree yourself.',
+  'Bezpieczna granica na jeden rok':
+    'Safe limit for one year',
+  'Cięcie na wysokości {0} cm':
+    'Cut at a height of {0} cm',
+  'Cięcie przy samej ziemi':
+    'Cut right at the ground',
+  'Cięcie przy nasadzie, za obrączką':
+    'Cut at the base, outside the collar',
+  'Cięcie tuż za odgałęzieniem':
+    'Cut just past a side branch',
+  'Cięcie {0} cm od ziemi':
+    'Cut {0} cm above the ground',
+  'Cięcie {0} cm od nasady':
+    'Cut {0} cm from the base',
+  'Średnica {0}, {1}':
+    'Diameter {0}, {1}',
+  'sekator':
+    'secateurs',
+  'nożyce dwuręczne':
+    'loppers',
+  'piła':
+    'saw',
+  'Wiek: 1 rok':
+    'Age: 1 year',
+  'Wiek: ok. {0} lata':
+    'Age: about {0} years',
+  'Wiek: ok. {0} lat':
+    'Age: about {0} years',
+  'Grubość: {0}% przewodnika':
+    'Thickness: {0}% of the leader',
+  'Pauza':
+    'Pause',
+  'Odtwarzaj':
+    'Play',
+  'Krok {0} z {1}':
+    'Step {0} of {1}',
+  'Tego drzewa już nie ma':
+    'This tree is no more',
+  'Ręka sadownika':
+    'An orchardist\'s hand',
+  'Dobra robota':
+    'Good work',
+  'Krzew na tym skorzysta':
+    'The bush will benefit',
+  'Drzewo na tym skorzysta':
+    'The tree will benefit',
+  'Jest nad czym popracować':
+    'There is room for improvement',
+  'Sekator został w kieszeni':
+    'The secateurs stayed in your pocket',
+  'Krzew odchoruje to cięcie':
+    'The bush will suffer from this',
+  'Drzewo odchoruje to cięcie':
+    'The tree will suffer from this',
+  'Rozwiązane problemy: {0} z {1}. Zdjęte {2}% korony, bezpieczna granica to ok. {3}%.':
+    'Problems solved: {0} of {1}. {2}% of the crown removed; the safe limit is about {3}%.',
+  'Za dużo naraz. Korzenie zostały te same, więc cała ich siła pójdzie w nieliczne pąki i latem wystrzeli las wilków. Resztę lepiej rozłożyć na kolejne lata.':
+    'Too much at once. The roots are the same size as before, so all their strength will go into the few remaining buds, and in summer a forest of water sprouts will shoot up. Spread the rest over the coming years.',
+  'Złe cięcia':
+    'Bad cuts',
+  'Ujdzie':
+    'Acceptable',
+  'Dobre cięcia':
+    'Good cuts',
+  'Przeoczone ({0})':
+    'Missed ({0})',
+  'Nic nie zostało przeoczone.':
+    'Nothing was missed.',
+  'Zabrakło odrostów na wymianę: powinny zostać {0}. Bez nich nie będzie czym zastąpić starzejących się pędów.':
+    'Not enough suckers left as replacements: {0} should stay. Without them there will be nothing to replace the ageing stems.',
+  'Zostawione odrosty to dobry ruch: za kilka lat zastąpią najstarsze pędy.':
+    'Leaving some suckers was a good move: in a few years they will replace the oldest stems.',
+  'Na drzewie: {0}. Przy odmładzaniu to w porządku: da się je przygiąć i zrobić z nich nowe gałęzie.':
+    'Still on the tree: {0}. That is fine during renovation: they can be bent down and turned into new branches.',
+  '{0} późniejszym, bliżej nasady: liczy się tylko efekt końcowy.':
+    '{0} by a later one closer to the base: only the final result counts.',
+  'Dotknij gałęzi, żeby zobaczyć cięcie, i jeszcze raz, żeby ciąć. Jeden palec obraca, dwa przesuwają i przybliżają.':
+    'Tap a branch to preview the cut, tap again to make it. One finger rotates, two fingers pan and zoom.',
+  'Kliknij gałąź, żeby ciąć. Lewy przycisk obraca, prawy przesuwa widok, kółko przybliża.':
+    'Click a branch to cut it. Left button rotates, right button pans, wheel zooms.',
+  'zostawiony wilk':
+    'water sprout',
+  'cięcie poprawione':
+    'cut corrected',
+  'zostawione wilki':
+    'water sprouts',
+  'zostawionych wilków':
+    'water sprouts',
+  'cięcia poprawione':
+    'cuts corrected',
+  'cięć poprawionych':
+    'cuts corrected',
+  'Przycinanie drzew owocowych':
+    'Fruit Tree Pruning',
+  'Wybierz gatunek i wiek, przytnij po swojemu, a na koniec zobacz, które cięcia pomogły, a które zaszkodziły.':
+    'Pick a species and an age, prune it your way, then see which cuts helped and which did harm.',
+  'Tnę samodzielnie':
+    'I\'ll do the cutting',
+  'Pokaż mi, jak ciąć':
+    'Show me how',
+  '← Sad':
+    '← Orchard',
+  'Zdjęte z korony':
+    'Crown removed',
+  'Ściąga':
+    'Cheat sheet',
+  'Pokaż krok po kroku':
+    'Show me step by step',
+  'Wstecz':
+    'Back',
+  'Dalej':
+    'Next',
+  'Od nowa':
+    'Restart',
+  'Inna roślina':
+    'Another plant',
+  'Teraz ja':
+    'My turn',
+  'Cofnij':
+    'Undo',
+  'Gotowe, oceń':
+    'Done, rate it',
+  'na 100':
+    'out of 100',
+  'Moje cięcia':
+    'My cuts',
+  'Wzorcowe cięcie':
+    'Model pruning',
+  'To samo drzewko':
+    'Same tree',
+  'Nowe drzewko':
+    'New tree',
+  'Gatunek':
+    'Species',
+  'Tryb':
+    'Mode',
+  'Wybór drzewka':
+    'Choose a tree',
+  'Drzewo do przycięcia':
+    'Tree to prune',
+  'Wróć do sadu':
+    'Back to the orchard',
+  'Pokaz cięcia':
+    'Pruning demonstration',
+  'Obróć w lewo':
+    'Rotate left',
+  'Obróć w prawo':
+    'Rotate right',
+  'Przybliż':
+    'Zoom in',
+  'Oddal':
+    'Zoom out',
+  'Wyśrodkuj widok':
+    'Centre the view',
+  'Ocena cięcia':
+    'Pruning assessment',
+  'Co pokazać na drzewie':
+    'What to show on the tree',
+  'Obniżenie korony nad boczną gałęzią':
+    'Crown lowered to a side branch',
+  'Skrócenie przewodnika':
+    'Leader shortened to the right height',
+  'Za gruba gałąź ścięta na krótki czop':
+    'Overly thick branch cut to a short stub',
+};

@@ -13,6 +13,7 @@
 <main id="start" class="screen">
   <canvas id="startBg" aria-hidden="true"></canvas>
   <header class="intro">
+    <div class="lang" role="group" aria-label="Język / Language"><button data-lang="pl" lang="pl" aria-label="Polski">PL</button><button data-lang="en" lang="en" aria-label="English">EN</button></div>
     <h1>Przycinanie drzew owocowych</h1>
     <p>Wybierz gatunek i wiek, przytnij po swojemu, a na koniec zobacz, które cięcia pomogły, a które zaszkodziły.</p>
     <div class="choose">
@@ -33,6 +34,7 @@
   <div class="bar">
     <button id="back" class="btn quiet" aria-label="Wróć do sadu">← Sad</button>
     <div class="who"><strong id="treeName"></strong><span id="treeAge"></span></div>
+    <div class="lang" role="group" aria-label="Język / Language"><button data-lang="pl" lang="pl" aria-label="Polski">PL</button><button data-lang="en" lang="en" aria-label="English">EN</button></div>
     <div class="gauge" id="gauge">
       <span>Zdjęte z korony <b id="gone">0%</b></span>
       <i><u id="fill"></u><s id="lim"></s></i>
@@ -89,6 +91,8 @@
   </section>
 </main>
 
+<script src="js/i18n.js"></script>
+<script src="js/en.js"></script>
 <script src="js/tree.js"></script>
 <script src="js/judge.js"></script>
 <script src="js/lesson.js"></script>

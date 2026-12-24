@@ -1,6 +1,7 @@
 // node --test
 const test = require('node:test');
 const assert = require('node:assert');
+require('../js/i18n.js');
 require('../js/tree.js');
 require('../js/judge.js');
 const { Sad } = globalThis;

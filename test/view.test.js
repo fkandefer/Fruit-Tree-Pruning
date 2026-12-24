@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-['tree', 'judge', 'render'].forEach((f) => require(`../js/${f}.js`));
+['i18n', 'tree', 'judge', 'render'].forEach((f) => require(`../js/${f}.js`));
 const { Sad } = globalThis;
 
 test('zoom nie spycha drzewa na bok, a oddalenie wraca do pełnego widoku', () => {

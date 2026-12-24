@@ -3,7 +3,7 @@
    a cięcie poprawione późniejszym (bliżej nasady) nie liczy się osobno. */
 (function () {
   const Sad = globalThis.Sad;
-  const { radiusAt } = Sad;
+  const { radiusAt, T } = Sad;
 
   const PROBLEMS = {
     leader: { w: 1, name: 'Za długi przewodnik',
@@ -98,7 +98,12 @@
       broken: { name: 'Złamany pęd' },
     },
   };
-  const info = (tree, type) => Object.assign({}, PROBLEMS[type], (LOCAL[tree.species.id] || {})[type]);
+  const info = (tree, type) => {
+    const p = Object.assign({}, PROBLEMS[type], (LOCAL[tree.species.id] || {})[type]);
+    p.fem = /^(Gałąź|Gałązka)|^\S*[aą] /.test(p.name);
+    ['name', 'why', 'left', 'disease'].forEach((f) => { if (p[f]) p[f] = T(p[f]); });
+    return p;
+  };
 
   /* Masa ulistniona: liczą się cienkie, żywe odcinki, bo to one niosą liście. */
   function mass(b, s) {
@@ -153,9 +158,10 @@
     return { at: b.parent >= 0 && d < Math.max(8, Math.min(16, b.len * 0.15)) ? 'stub' : 'mid' };
   }
 
-  const cm = (x) => (x < 10 ? x.toFixed(1).replace('.', ',') : Math.round(x)) + ' cm';
+  const cm = (x) => (x < 10 ? x.toFixed(1).replace('.', Sad.lang === 'pl' ? ',' : '.') : Math.round(x)) + ' cm';
 
-  function label(b) {
+  const label = (b) => T(rawLabel(b));
+  function rawLabel(b) {
     if (b.kind === 'trunk') return 'Przewodnik';
     if (b.kind === 'spur') return 'Krótkopęd';
     if (b.kind === 'stem') return b.age === 1 ? 'Odrost z ziemi' : 'Pęd szkieletowy';
@@ -169,8 +175,8 @@
 
   function judgeCut(tree, cuts, c, total) {
     const b = tree.branches[c.b];
-    const STUB = b.kind === 'stem' ? STUB_STEM : STUB_COLLAR;
-    const fruit = tree.species.fruit;
+    const STUB = T(b.kind === 'stem' ? STUB_STEM : STUB_COLLAR);
+    const fruit = T(tree.species.fruit);
     const pos = place(tree, cuts, c);
     const k = keep(tree, [c]);
     let healthy = 0, all = 0;
@@ -192,76 +198,76 @@
 
     if (b.tag) {
       const t = b.tag, p = info(tree, t.type);
-      const gone = /^(Gałąź|Gałązka)|^\S*[aą] /.test(p.name) ? ' usunięta' : ' usunięty';
+      const gone = T(p.fem ? '{0} usunięta' : '{0} usunięty', p.name);
       if (t.zone) {
         if (c.s >= t.zone[0] && c.s <= t.zone[1]) {
-          return t.type === 'top' ? good('Obniżenie korony nad boczną gałęzią', p.why) : good('Skrócenie przewodnika', p.why);
+          return t.type === 'top' ? good(T('Obniżenie korony nad boczną gałęzią'), p.why) : good(T('Skrócenie przewodnika'), p.why);
         }
         if (c.s > t.zone[1]) {
           return t.type === 'top'
-            ? soso('Wierzchołek ścięty w przypadkowym miejscu', 'Kierunek dobry, ale bez silnej bocznej gałęzi tuż pod cięciem drzewo odpowie miotłą wilków. Cięcie powinno wypaść zaraz nad gałęzią, która przejmie rolę wierzchołka.')
-            : soso('Przewodnik skrócony za wysoko', 'Trochę za ostrożnie: do 30–70 cm nad najwyższym pędem bocznym. Powyżej zostanie ogołocony odcinek bez gałęzi.', true);
+            ? soso(T('Wierzchołek ścięty w przypadkowym miejscu'), T('Kierunek dobry, ale bez silnej bocznej gałęzi tuż pod cięciem drzewo odpowie miotłą wilków. Cięcie powinno wypaść zaraz nad gałęzią, która przejmie rolę wierzchołka.'))
+            : soso(T('Przewodnik skrócony za wysoko'), T('Trochę za ostrożnie: do 30–70 cm nad najwyższym pędem bocznym. Powyżej zostanie ogołocony odcinek bez gałęzi.'), true);
         }
       } else if (t.site != null) {
         if (c.s >= t.site) {
-          if (p.disease) return bad('Cięcie za ' + p.disease, 'Chory odcinek został na drzewie i infekcja pójdzie dalej. Trzeba ciąć bliżej nasady, w zdrowym drewnie.');
-          return bad(t.type === 'canker' ? 'Cięcie za rakiem' : 'Cięcie za złamaniem',
-            t.type === 'canker' ? 'Zrakowaciały odcinek został na drzewie, więc choroba pójdzie dalej. Trzeba ciąć bliżej pnia, w zdrowym drewnie.' : 'Złamane miejsce zostało na drzewie. Trzeba ciąć bliżej nasady, przed złamaniem.');
+          if (p.disease) return bad(T('Cięcie za {0}', p.disease), T('Chory odcinek został na drzewie i infekcja pójdzie dalej. Trzeba ciąć bliżej nasady, w zdrowym drewnie.'));
+          return bad(t.type === 'canker' ? T('Cięcie za rakiem') : T('Cięcie za złamaniem'),
+            t.type === 'canker' ? T('Zrakowaciały odcinek został na drzewie, więc choroba pójdzie dalej. Trzeba ciąć bliżej pnia, w zdrowym drewnie.') : T('Złamane miejsce zostało na drzewie. Trzeba ciąć bliżej nasady, przed złamaniem.'));
         }
         if (t.type === 'blight' && pos.at !== 'base' && c.s > t.site - 45) {
-          return soso('Zaraza ogniowa: za mały zapas', 'Bakterie są w drewnie dalej, niż widać z zewnątrz. Cięcie powinno wypaść ok. 50 cm przed czarnym odcinkiem albo u nasady gałęzi.');
+          return soso(T('Zaraza ogniowa: za mały zapas'), T('Bakterie są w drewnie dalej, niż widać z zewnątrz. Cięcie powinno wypaść ok. 50 cm przed czarnym odcinkiem albo u nasady gałęzi.'));
         }
-        if (pos.at === 'base' || pos.at === 'lateral') return good(p.name + gone, p.why);
-        return soso(p.name + ': został kikut', 'Uszkodzona część zniknęła, i to najważniejsze. ' + STUB, true);
+        if (pos.at === 'base' || pos.at === 'lateral') return good(gone, p.why);
+        return soso(T('{0}: został kikut', p.name), T('Uszkodzona część zniknęła, i to najważniejsze.') + ' ' + STUB, true);
       } else if (t.type === 'droop') {
-        if (pos.at === 'lateral') return good('Odmłodzenie na młodsze odgałęzienie', p.why + ' Młodsze odgałęzienie przejmie jej miejsce: to wzorcowy sposób.');
-        if (pos.at === 'base') return soso('Zwisająca gałąź wycięta w całości', 'Dopuszczalne, ale kosztowne: rosło na niej młodsze, wzniesione odgałęzienie. Cięcie tuż za nim odmłodziłoby gałąź bez dużej rany na pniu.', true);
-        return soso('Zwisająca gałąź skrócona w przypadkowym miejscu', 'Skracaj zawsze tuż za odgałęzieniem, które przejmie wzrost. Tu został goły odcinek, który zaschnie albo wybije wilkami.');
+        if (pos.at === 'lateral') return good('Odmłodzenie na młodsze odgałęzienie', p.why + ' ' + T('Młodsze odgałęzienie przejmie jej miejsce: to wzorcowy sposób.'));
+        if (pos.at === 'base') return soso(T('Zwisająca gałąź wycięta w całości'), T('Dopuszczalne, ale kosztowne: rosło na niej młodsze, wzniesione odgałęzienie. Cięcie tuż za nim odmłodziłoby gałąź bez dużej rany na pniu.'), true);
+        return soso(T('Zwisająca gałąź skrócona w przypadkowym miejscu'), T('Skracaj zawsze tuż za odgałęzieniem, które przejmie wzrost. Tu został goły odcinek, który zaschnie albo wybije wilkami.'));
       } else if (t.type === 'mummy' || pos.at === 'base') {
-        return good(p.name + gone, p.why);
+        return good(gone, p.why);
       } else if (pos.at === 'stub') {
-        if (t.type === 'thick') return good('Za gruba gałąź ścięta na krótki czop', p.why + ' Krótki skośny czop jest przy tak grubych gałęziach celowy: z jego dolnej strony wybije słabszy pęd zastępczy.');
-        return soso(p.name + ': został czop', 'Wybór słuszny, wykonanie gorsze. ' + (t.type === 'water' ? 'Z czopu po wilku w jedno lato wybije kilka nowych. Tnij tuż przy nasadzie.' : STUB), true);
+        if (t.type === 'thick') return good(T('Za gruba gałąź ścięta na krótki czop'), p.why + ' ' + T('Krótki skośny czop jest przy tak grubych gałęziach celowy: z jego dolnej strony wybije słabszy pęd zastępczy.'));
+        return soso(T('{0}: został czop', p.name), T('Wybór słuszny, wykonanie gorsze.') + ' ' + (t.type === 'water' ? T('Z czopu po wilku w jedno lato wybije kilka nowych. Tnij tuż przy nasadzie.') : STUB), true);
       } else if (t.type === 'water') {
-        return bad('Wilk skrócony zamiast wycięty', 'Skrócenie tylko go pobudza: spod cięcia wybije kilka równie silnych pędów i zrobi się miotła. Wilki wycina się u samej nasady.');
+        return bad(T('Wilk skrócony zamiast wycięty'), T('Skrócenie tylko go pobudza: spod cięcia wybije kilka równie silnych pędów i zrobi się miotła. Wilki wycina się u samej nasady.'));
       } else if (t.type === 'dead') {
-        return bad('Martwa gałąź tylko skrócona', 'Reszta martwego drewna została na drzewie razem z grzybami. Tnij do żywego, czyli u nasady.');
+        return bad(T('Martwa gałąź tylko skrócona'), T('Reszta martwego drewna została na drzewie razem z grzybami. Tnij do żywego, czyli u nasady.'));
       } else {
-        return bad(p.name + ': tylko skrócenie', 'Dobrze wypatrzony kłopot, ale samo skrócenie go nie rozwiązuje, a silne cięcie pobudzi gałąź do wzrostu. ' + p.left);
+        return bad(T('{0}: tylko skrócenie', p.name), T('Dobrze wypatrzony kłopot, ale samo skrócenie go nie rozwiązuje, a silne cięcie pobudzi gałąź do wzrostu.') + ' ' + p.left);
       }
     }
 
     if (b.kind === 'trunk') {
       const f = tree.isVase ? 0 : c.s / b.len;
-      if (b.tag && b.tag.type === 'leader' && f >= 0.4) return bad('Przewodnik skrócony za nisko', 'Poszła też część pędów, z których miała powstać korona, albo zostało nad nimi za mało przewodnika. Cięcie powinno wypaść 30–70 cm nad najwyższym zostawionym pędem bocznym.');
-      if (f < 0.6) return bad('Ścięty pień', 'To koniec tego drzewa w obecnej formie. Korona straciła oś, a z kikuta wybije gąszcz wilków.', { fatal: true });
-      return bad('Skrócony przewodnik', 'Wierzchołek hamuje pędy pod sobą. Po jego ścięciu kilka z nich naraz ruszy pionowo i zamiast jednego przewodnika będzie miotła.');
+      if (b.tag && b.tag.type === 'leader' && f >= 0.4) return bad(T('Przewodnik skrócony za nisko'), T('Poszła też część pędów, z których miała powstać korona, albo zostało nad nimi za mało przewodnika. Cięcie powinno wypaść 30–70 cm nad najwyższym zostawionym pędem bocznym.'));
+      if (f < 0.6) return bad(T('Ścięty pień'), T('To koniec tego drzewa w obecnej formie. Korona straciła oś, a z kikuta wybije gąszcz wilków.'), { fatal: true });
+      return bad(T('Skrócony przewodnik'), T('Wierzchołek hamuje pędy pod sobą. Po jego ścięciu kilka z nich naraz ruszy pionowo i zamiast jednego przewodnika będzie miotła.'));
     }
 
     const cross = tree.branches.find((x) => x.tag && x.tag.partner === b.id && c.s < x.tag.touch);
     if (cross) solved.push(cross.id);
     if (solved.length && healthy < all * 0.35) {
-      return soso('Problem usunięty z naddatkiem', 'Razem z kłopotliwym pędem poszło trochę zdrowego drewna. Wystarczyło cięcie u nasady samego winowajcy.');
+      return soso(T('Problem usunięty z naddatkiem'), T('Razem z kłopotliwym pędem poszło trochę zdrowego drewna. Wystarczyło cięcie u nasady samego winowajcy.'));
     }
-    if (cross) return bad('Z krzyżującej się pary wycięta ta lepsza', 'Ocieranie zniknęło, ale zostać miała ta gałąź: rośnie na zewnątrz i zajmuje swoje miejsce w koronie. Winna była ta druga, wciskająca się w poprzek.');
+    if (cross) return bad(T('Z krzyżującej się pary wycięta ta lepsza'), T('Ocieranie zniknęło, ale zostać miała ta gałąź: rośnie na zewnątrz i zajmuje swoje miejsce w koronie. Winna była ta druga, wciskająca się w poprzek.'));
     if (solved.length) {
       const names = [...new Set(solved.map((i) => info(tree, tree.branches[i].tag.type).name.toLowerCase()))].join(', ');
-      return bad('Zdrowa gałąź poświęcona', `Był tu problem (${names}), ale wystarczyło usunąć tylko jego. Przy okazji poszło zdrowe drewno, które mogło owocować.`);
+      return bad(T('Zdrowa gałąź poświęcona'), T('Był tu problem ({0}), ale wystarczyło usunąć tylko jego. Przy okazji poszło zdrowe drewno, które mogło owocować.', names));
     }
-    if (b.kind === 'spur') return bad('Wycięty krótkopęd', 'Pąki na nim to pąki kwiatowe, czyli przyszłe ' + fruit + '. Krótkopędów się nie rusza, chyba że drzewo jest nimi przeładowane.');
+    if (b.kind === 'spur') return bad(T('Wycięty krótkopęd'), T('Pąki na nim to pąki kwiatowe, czyli przyszłe {0}. Krótkopędów się nie rusza, chyba że drzewo jest nimi przeładowane.', fruit));
     if (b.kind === 'shoot') {
-      if (pos.at === 'base') return res('soso', 'Prześwietlenie drobnym cięciem', 'Ani błąd, ani konieczność. Ten pęd rósł płasko i za 2–3 lata by owocował. Kilka takich cięć w gęstym miejscu nie szkodzi.', { flaw: false });
-      return bad('Skrócony pęd jednoroczny', 'Skracanie zdrowych przyrostów pobudza wzrost i opóźnia owocowanie. Zostaw taki pęd w całości albo wytnij go u nasady.');
+      if (pos.at === 'base') return res('soso', T('Prześwietlenie drobnym cięciem'), T('Ani błąd, ani konieczność. Ten pęd rósł płasko i za 2–3 lata by owocował. Kilka takich cięć w gęstym miejscu nie szkodzi.'), { flaw: false });
+      return bad(T('Skrócony pęd jednoroczny'), T('Skracanie zdrowych przyrostów pobudza wzrost i opóźnia owocowanie. Zostaw taki pęd w całości albo wytnij go u nasady.'));
     }
-    if (pos.at === 'lateral') return res('soso', 'Skrócenie na odgałęzienie', 'Technicznie poprawne, bo boczny pęd przejmie wzrost, ale ta gałąź była zdrowa i nie wymagała skracania.');
+    if (pos.at === 'lateral') return res('soso', T('Skrócenie na odgałęzienie'), T('Technicznie poprawne, bo boczny pęd przejmie wzrost, ale ta gałąź była zdrowa i nie wymagała skracania.'));
     if (pos.at === 'base') {
-      if (b.kind === 'stem') return bad('Wycięty zdrowy pęd szkieletowy', 'Był młody, mocny i rósł na zewnątrz. To takie pędy dają najwięcej orzechów, więc wycina się najstarsze, a nie te.');
-      return bad(label(b) === 'Konar' ? 'Wycięty zdrowy konar' : 'Wycięta zdrowa gałąź',
-        label(b) === 'Konar' ? 'To szkielet drzewa. Tak wielka rana będzie się goić latami, a zanim się zamknie, wejdzie w nią próchnica.'
-          : 'Szeroki kąt, dobre miejsce, nic jej nie dolegało. To na takich gałęziach rosną ' + fruit + ', a po jej stracie zostaje luka w koronie.');
+      if (b.kind === 'stem') return bad(T('Wycięty zdrowy pęd szkieletowy'), T('Był młody, mocny i rósł na zewnątrz. To takie pędy dają najwięcej orzechów, więc wycina się najstarsze, a nie te.'));
+      return bad(rawLabel(b) === 'Konar' ? T('Wycięty zdrowy konar') : T('Wycięta zdrowa gałąź'),
+        rawLabel(b) === 'Konar' ? T('To szkielet drzewa. Tak wielka rana będzie się goić latami, a zanim się zamknie, wejdzie w nią próchnica.')
+          : T('Szeroki kąt, dobre miejsce, nic jej nie dolegało. To na takich gałęziach rosną {0}, a po jej stracie zostaje luka w koronie.', fruit));
     }
-    return bad('Zdrow' + (b.kind === 'stem' ? 'y pęd ucięty' : 'a gałąź ucięta') + ' w połowie', pos.at === 'stub' ? (b.kind === 'stem' ? 'Pęd był zdrowy' : 'Gałąź była zdrowa') + ', a do tego ' + STUB.charAt(0).toLowerCase() + STUB.slice(1)
-      : (b.kind === 'stem' ? 'Zdrowego pędu' : 'Zdrowej gałęzi') + ' nie skraca się w przypadkowym miejscu: pod cięciem wybije kilka silnych pędów, a owocowanie się opóźni.');
+    return bad(b.kind === 'stem' ? T('Zdrowy pęd ucięty w połowie') : T('Zdrowa gałąź ucięta w połowie'), pos.at === 'stub' ? (b.kind === 'stem' ? T('Pęd był zdrowy.') : T('Gałąź była zdrowa.')) + ' ' + STUB
+      : T('Zdrowych gałęzi i pędów nie skraca się w przypadkowym miejscu: pod cięciem wybije kilka silnych nowych, a owocowanie się opóźni.'));
   }
 
   function resolvedSet(tree, cuts, items) {
@@ -329,5 +335,5 @@
     return effective(tree, cuts.filter((c) => !(tree.branches[c.b].tag.type === spareOf.type && spare-- > 0)));
   }
 
-  Object.assign(Sad, { PROBLEMS, info, keep, effective, removedFraction, place, judge, ideal, label, cm });
+  Object.assign(Sad, { PROBLEMS, LOCAL, info, keep, effective, removedFraction, place, judge, ideal, label, cm });
 })();

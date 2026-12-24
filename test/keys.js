@@ -1,0 +1,24 @@
+/* Wszystkie teksty, które wymagają tłumaczenia: tabele, wywołania T() w kodzie i index.html. */
+const fs = require('node:fs'), path = require('node:path');
+module.exports = function keys() {
+  const { Sad } = globalThis, out = new Set(), add = (s) => s && out.add(s);
+  const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
+  Sad.SPECIES.forEach((s) => [s.name, s.fruit, s.intro].forEach(add));
+  Sad.SCENARIOS.forEach((s) => [s.name, s.age, s.brief, ...s.tips].forEach(add));
+  [Sad.PROBLEMS, ...Object.values(Sad.LOCAL)].forEach((t) => Object.values(t).forEach((p) => [p.name, p.why, p.left, p.disease].forEach(add)));
+  Sad.GUIDE.forEach((g) => { add(g[1]); add(g[2]); });
+  // literały w T(...), także z operatorem ?:, oraz stałe i formy liczby mnogiej
+  ['js/judge.js', 'js/lesson.js', 'js/main.js'].forEach((f) => {
+    const src = read(f);
+    for (const m of src.matchAll(/\bT\(((?:'[^'\n]*'|[^'()\n])*)/g)) for (const q of m[1].matchAll(/'([^'\n]*)'/g)) add(q[1]);
+    for (const m of src.matchAll(/(?:const [A-Z_]+ = |return |plural\([^']*|\? |: )'([^'\n]*)'/g)) add(m[1]);
+    for (const m of src.matchAll(/plural\([^']*'([^']*)', '([^']*)', '([^']*)'/g)) [m[1], m[2], m[3]].forEach(add);
+  });
+  const html = read('index.html').replace(/<script[\s\S]*?<\/script>|<div class="lang"[\s\S]*?<\/div>/g, '');
+  const body = html.slice(html.indexOf('<body>'));
+  for (const m of body.matchAll(/>([^<>]+)</g)) if (/\p{L}/u.test(m[1])) add(m[1].trim());
+  for (const m of body.matchAll(/(?:aria-label|title)="([^"]+)"/g)) add(m[1]);
+  add(html.match(/<title>(.*?)<\/title>/)[1]);
+  // odsiewa identyfikatory i wartości techniczne
+  return [...out].filter((s) => s.trim() === s && /[ąćęłńóśźż]|^[A-ZŁŚŻ←]| /i.test(s) && !/^(stem|bad|soso|good|base|lateral|stub|mid|en|pl|spur|shoot|trunk|c|m|auto|smooth|nearest|text|cut|end|mine|ideal|water|sprout)$/.test(s));
+};

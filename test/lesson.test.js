@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-['tree', 'judge', 'lesson'].forEach((f) => require(`../js/${f}.js`));
+['i18n', 'tree', 'judge', 'lesson'].forEach((f) => require(`../js/${f}.js`));
 const { Sad } = globalThis;
 
 test('lekcja obejmuje całe wzorcowe cięcie i daje 100 punktów', () => {

@@ -1,6 +1,7 @@
 /* Tryb pokazowy: z wzorcowego cięcia układa kolejne kroki lekcji. */
 (function () {
   const Sad = globalThis.Sad;
+  const { T } = Sad;
 
   const BASE = 'U nasady, tuż za obrączką, czyli zgrubieniem, z którego gałąź wyrasta. Ani równo z pniem, ani z czopem.';
   const GROUND = 'Tuż przy ziemi, bez zostawiania kikuta.';
@@ -37,16 +38,16 @@
     const cutIds = new Set(cuts.map((c) => c.b));
     const removed = Math.round(Sad.removedFraction(tree, cuts) * 100);
 
-    steps.push({ kind: 'text', title: `${tree.species.name}, ${sc.age}`, parts: [[null, sc.brief], [null, 'Zanim padnie pierwsze cięcie, obejdź roślinę dookoła i poszukaj kłopotów.']] });
+    steps.push({ kind: 'text', title: `${T(tree.species.name)}, ${T(sc.age)}`, parts: [[null, T(sc.brief)], [null, T('Zanim padnie pierwsze cięcie, obejdź roślinę dookoła i poszukaj kłopotów.')]] });
 
     const healthy = tree.branches.filter((b) => b.parent === 0 && !b.tag && (b.kind === 'stem' || b.kind === 'limb'));
     steps.push({
-      kind: 'text', title: tree.isBush ? 'Te pędy zostają' : 'Te gałęzie zostają', glow: healthy.map((b) => b.id),
+      kind: 'text', title: tree.isBush ? T('Te pędy zostają') : T('Te gałęzie zostają'), glow: healthy.map((b) => b.id),
       parts: [[null, tree.isBush
-        ? 'Młode, mocne pędy rozłożone dookoła i skierowane na zewnątrz. To szkielet krzewu i to one dadzą orzechy.'
+        ? T('Młode, mocne pędy rozłożone dookoła i skierowane na zewnątrz. To szkielet krzewu i to one dadzą orzechy.')
         : tree.isVase
-          ? 'Pięć głównych konarów rozłożonych jak miska. Środek zostaje pusty, żeby wpadało tam światło.'
-          : `Szeroki kąt, rozłożenie dookoła pnia, dół dłuższy niż góra. Na takich gałęziach rosną ${tree.species.fruit}, więc nie skracaj ich i nie wycinaj.`]],
+          ? T('Pięć głównych konarów rozłożonych jak miska. Środek zostaje pusty, żeby wpadało tam światło.')
+          : T('Szeroki kąt, rozłożenie dookoła pnia, dół dłuższy niż góra. Na takich gałęziach rosną {0}, więc nie skracaj ich i nie wycinaj.', T(tree.species.fruit))]],
     });
 
     GUIDE.forEach(([type, spot, how]) => {
@@ -55,7 +56,7 @@
       const p = Sad.info(tree, type);
       steps.push({
         kind: 'cut', type, cuts: group, title: p.name + (group.length > 1 ? ` (${group.length})` : ''),
-        parts: [['Po czym poznać', spot], ['Gdzie ciąć', how]], after: ['Dlaczego', p.why],
+        parts: [[T('Po czym poznać'), T(spot)], [T('Gdzie ciąć'), T(how)]], after: [T('Dlaczego'), p.why],
       });
     });
 
@@ -64,16 +65,16 @@
       const keep = Sad.keep(tree, cuts);
       const left = tree.branches.filter((b) => b.tag && b.tag.type === spare.type && !cutIds.has(b.id) && keep[b.id] > 0);
       if (left.length) steps.push({
-        kind: 'text', title: spare.type === 'water' ? 'Kilka wilków zostaje' : 'Kilka odrostów zostaje', glow: left.map((b) => b.id),
+        kind: 'text', title: spare.type === 'water' ? T('Kilka wilków zostaje') : T('Kilka odrostów zostaje'), glow: left.map((b) => b.id),
         parts: [[null, spare.type === 'water'
-          ? 'Przy odmładzaniu nie wycina się wszystkich naraz. Te można przygiąć do poziomu i za kilka lat będą z nich nowe, owocujące gałęzie.'
-          : 'To następcy. Za kilka lat zastąpią pędy, które się zestarzeją, więc co roku zostawia się dwa, trzy.']],
+          ? T('Przy odmładzaniu nie wycina się wszystkich naraz. Te można przygiąć do poziomu i za kilka lat będą z nich nowe, owocujące gałęzie.')
+          : T('To następcy. Za kilka lat zastąpią pędy, które się zestarzeją, więc co roku zostawia się dwa, trzy.')]],
       });
     }
     steps.push({
-      kind: 'end', title: 'Gotowe',
-      parts: [[null, `Zdjęte ${removed}% korony, a bezpieczna granica to ok. ${Math.round(sc.limit * 100)}%. Zdrowy szkielet został nietknięty.`],
-        [null, `Spróbuj teraz przyciąć ${tree.isBush ? 'ten sam krzew' : 'to samo drzewko'} samodzielnie.`]],
+      kind: 'end', title: T('Gotowe'),
+      parts: [[null, T('Zdjęte {0}% korony, a bezpieczna granica to ok. {1}%. Zdrowy szkielet został nietknięty.', removed, Math.round(sc.limit * 100))],
+        [null, tree.isBush ? T('Spróbuj teraz przyciąć ten sam krzew samodzielnie.') : T('Spróbuj teraz przyciąć to samo drzewko samodzielnie.')]],
     });
     return steps;
   }

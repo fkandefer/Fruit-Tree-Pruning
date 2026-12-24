@@ -1,49 +1,54 @@
-# Przycinanie drzew owocowych
+**English** | [Polski](README.pl.md)
 
-Gra przeglądarkowa: wybierasz jabłoń, gruszę, śliwę albo leszczynę w różnym wieku, przycinasz ją,
-a na koniec dowiadujesz się, które cięcia były dobre, które złe i dlaczego.
+# Fruit Tree Pruning
 
-## Uruchomienie
+[![Play in your browser](https://img.shields.io/badge/%E2%96%B6%20Play%20in%20your%20browser-2f7d4a?style=for-the-badge)](https://fkandefer.github.io/przycinanie-jabloni/?lang=en)
 
-Otwórz `index.html` w przeglądarce. Bez instalacji, budowania i zewnętrznych zależności.
+A browser game: pick an apple, pear, plum or hazel of a given age, prune it, and find out
+which cuts were good, which were bad, and why.
 
-GitHub Pages: Settings → Pages → Deploy from a branch → `main`, katalog `/ (root)`.
+## Running it
 
-Tryb „Pokaż mi, jak ciąć” sam wykonuje wzorcowe cięcie krok po kroku i tłumaczy każdy ruch.
+Play [online](https://fkandefer.github.io/przycinanie-jabloni/?lang=en), or download the repo and open `index.html` in a browser. No installation, no build step, no external dependencies.
 
-## Sterowanie
+The interface comes in English and Polish. Switch with the PL/EN toggle.
 
-- klik w gałąź: cięcie (na telefonie pierwsze dotknięcie pokazuje cięcie, drugie tnie)
-- przeciągnięcie albo strzałki: obrót drzewa
-- kółko albo dwa palce: przybliżenie (pień zostaje na środku)
-- przeciągnięcie prawym przyciskiem albo wciśniętym kółkiem, Shift + przeciągnięcie, dwa palce: przesunięcie widoku
-- przycisk ⌖ albo pełne oddalenie: powrót na środek
-- Ctrl/Cmd+Z: cofnięcie
+The "Show me how" mode performs the model pruning step by step and explains every cut.
 
-## Pliki
+## Controls
 
-- `js/tree.js`: generator drzew 3D (każde drzewko jest losowe) i opisy scenariuszy
-- `js/judge.js`: zasady oceny i wyjaśnienia
-- `js/lesson.js`: kroki trybu pokazowego
-- `js/render.js`: rysowanie na canvasie
-- `js/main.js`: interfejs
+- click a branch: cut (on a phone, the first tap previews the cut and the second makes it)
+- drag or arrow keys: rotate the tree
+- wheel or two fingers: zoom (the trunk stays centred)
+- drag with the right button or the pressed wheel, Shift + drag, or two fingers: pan the view
+- the ⌖ button, or zooming all the way out: back to the centre
+- Ctrl/Cmd+Z: undo
 
-Testy generatora i oceny: `node --test test/`
+## Files
 
-## Nowy gatunek
+- `js/tree.js`: 3D tree generator (every tree is random) and scenario descriptions
+- `js/judge.js`: scoring rules and explanations
+- `js/lesson.js`: steps of the demonstration mode
+- `js/render.js`: canvas drawing
+- `js/main.js`: interface
+- `js/i18n.js`, `js/en.js`: language support and the English translation (keyed by the Polish text)
 
-W `js/tree.js` dopisz go do `Sad.SPECIES`, dodaj wpisy w `Sad.SCENARIOS` i funkcje w `make`.
-Odmienne wyjaśnienia trafiają do `LOCAL` w `js/judge.js`, a kolory kory do `BARK` w `js/render.js`.
-Testy same sprawdzą, czy wzorcowe cięcie dostaje 100 punktów i mieści się w limicie.
+Tests: `node --test test/`
 
-## Skąd zasady
+## Adding a species
 
-Gra upraszcza prawdziwe cięcie zimowe; progi liczbowe są przybliżone. Główne źródła:
+In `js/tree.js`, add it to `Sad.SPECIES`, add entries to `Sad.SCENARIOS` and functions to `make`.
+Species-specific explanations go into `LOCAL` in `js/judge.js`, bark colours into `BARK` in `js/render.js`.
+Translate new texts in `js/en.js`. The tests check that nothing is missing, and that the model pruning scores 100 points and stays within the limit.
 
-- [Penn State Extension: Fruit Tree Pruning, a Rules-based Approach](https://extension.psu.edu/fruit-tree-pruning-a-rules-based-approach) (gałąź grubsza niż połowa przewodnika do usunięcia)
-- [UMass: Apple Tree Training and Pruning](https://www.umass.edu/agriculture-food-environment/fruit/fact-sheets/fr-h-2-2020-apple-tree-training-pruning) (skośny czop przy grubych gałęziach)
-- [Murator: cięcie drzewek po posadzeniu](https://muratordom.pl/ogrod/pielegnacja-roslin/jak-przycinac-mlode-drzewka-owocowe-po-posadzeniu-instrukcja-krok-po-kroku-zdjecia-aa-SbdQ-NfxZ-mjWD.html)
-- [Murator: odmładzanie starych drzew owocowych](https://muratordom.pl/ogrod/pielegnacja-roslin/jak-odmlodzic-stare-drzewa-owocowe-zrob-tak-a-znow-beda-obficie-owocowac-aa-Ev9a-nifm-dHub.html) (rozłożenie na 2–3 lata)
-- [Murator: kalendarz cięcia](https://muratordom.pl/ogrod/porady-ogrodnicze/kalendarz-przycinania-drzew-owocowych-i-ozdobnych-kiedy-ciac-jablonie-wisnie-brzoskwinie-i-gatunki-egzotyczne-aa-FH4m-G6Xc-CrmR.html) (śliw nie tnie się zimą)
-- [Murator: zaraza ogniowa](https://muratordom.pl/ogrod/pielegnacja-roslin/zaraza-ogniowa-jak-rozpoznac-i-zwalczac-zaraze-ogniowa-aa-KuvB-m863-ZUBB.html) (ok. 0,5 m zapasu)
-- [Nasze Rośliny: przycinanie leszczyny](https://naszerosliny.pl/porady/przycinanie-leszczyny-kiedy-jak-i-po-co-to-robic/) (6–10 pędów, wymiana pędów starszych niż 7 lat)
+## Where the rules come from
+
+The game simplifies real pruning, and its numeric thresholds are approximate. Main sources:
+
+- [Penn State Extension: Fruit Tree Pruning, a Rules-based Approach](https://extension.psu.edu/fruit-tree-pruning-a-rules-based-approach) (remove branches thicker than half the leader)
+- [UMass: Apple Tree Training and Pruning](https://www.umass.edu/agriculture-food-environment/fruit/fact-sheets/fr-h-2-2020-apple-tree-training-pruning) (bevel cut on thick branches)
+- [Murator: pruning after planting](https://muratordom.pl/ogrod/pielegnacja-roslin/jak-przycinac-mlode-drzewka-owocowe-po-posadzeniu-instrukcja-krok-po-kroku-zdjecia-aa-SbdQ-NfxZ-mjWD.html) (in Polish)
+- [Murator: renovating old fruit trees](https://muratordom.pl/ogrod/pielegnacja-roslin/jak-odmlodzic-stare-drzewa-owocowe-zrob-tak-a-znow-beda-obficie-owocowac-aa-Ev9a-nifm-dHub.html) (spread over 2–3 years, in Polish)
+- [Murator: pruning calendar](https://muratordom.pl/ogrod/porady-ogrodnicze/kalendarz-przycinania-drzew-owocowych-i-ozdobnych-kiedy-ciac-jablonie-wisnie-brzoskwinie-i-gatunki-egzotyczne-aa-FH4m-G6Xc-CrmR.html) (no winter pruning for plums, in Polish)
+- [Murator: fire blight](https://muratordom.pl/ogrod/pielegnacja-roslin/zaraza-ogniowa-jak-rozpoznac-i-zwalczac-zaraze-ogniowa-aa-KuvB-m863-ZUBB.html) (about 0.5 m of margin, in Polish)
+- [Nasze Rośliny: pruning hazel](https://naszerosliny.pl/porady/przycinanie-leszczyny-kiedy-jak-i-po-co-to-robic/) (6–10 stems, replace those older than 7 years, in Polish)
