@@ -25,12 +25,12 @@ test('zdrowe gałęzie nie łamią zasad, których uczy gra', () => {
     if (b.tag || b.kind !== 'limb' || b.parent !== 0) return;
     const ratio = b.r0 / Sad.radiusAt(t.branches[0], b.s0);
     assert.ok(b.s0 >= 50, `${s.id}#${seed} za nisko`);
-    assert.ok(ratio <= 0.61 && (s.id === 'staruszka' || ratio < 0.5), `${s.id}#${seed} za gruba ${ratio}`);
+    assert.ok(ratio <= 0.61 && (['staruszka', 'sliwa20'].includes(s.id) || ratio < 0.5), `${s.id}#${seed} za gruba ${ratio}`);
   }));
 });
 
 test('ścięcie pnia zeruje wynik', () => {
-  each((t) => assert.strictEqual(Sad.judge(t, [{ b: 0, s: 50 }]).fatal || Sad.judge(t, [{ b: 0, s: 50 }]).score === 0, true));
+  each((t) => t.isBush || assert.strictEqual(Sad.judge(t, [{ b: 0, s: 50 }]).fatal || Sad.judge(t, [{ b: 0, s: 50 }]).score === 0, true));
 });
 
 test('skrócony wilk to błąd, a poprawka u nasady go kasuje', () => {
@@ -50,4 +50,20 @@ test('cięcie za rakiem zostawia chorobę', () => {
   const r = Sad.judge(t, [{ b: c.id, s: c.tag.site + 5 }]);
   assert.strictEqual(r.items[0].verdict, 'bad');
   assert.ok(r.missed.some((m) => m.b === c.id));
+});
+
+test('zaraza ogniowa wymaga zapasu zdrowego drewna', () => {
+  const t = Sad.generate('grusza10', 2);
+  const b = t.branches.find((x) => x.tag && x.tag.type === 'blight');
+  assert.strictEqual(Sad.judge(t, [{ b: b.id, s: b.tag.site - 10 }]).items[0].verdict, 'soso');
+  assert.ok(Sad.judge(t, [{ b: b.id, s: b.tag.site - 10 }]).missed.some((m) => m.b === b.id));
+  assert.strictEqual(Sad.judge(t, [{ b: b.id, s: b.collar }]).items[0].verdict, 'good');
+});
+
+test('leszczyna: wycięcie wszystkich odrostów kosztuje punkty', () => {
+  const t = Sad.generate('leszczyna8', 2);
+  const all = t.branches.filter((b) => b.tag).map((b) => ({ b: b.id, s: b.collar }));
+  const r = Sad.judge(t, all);
+  assert.strictEqual(r.short, 2);
+  assert.ok(r.score < 100);
 });

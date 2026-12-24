@@ -13,9 +13,17 @@
   /* Dalsze gałęzie lekko giną w mgle: to daje poczucie głębi. */
   const fog = (rgb, f) => `rgb(${rgb.map((c, i) => Math.round(c + (SKY[i] - c) * f)).join(',')})`;
 
-  function bark(b) {
+  /* Kora: [ciemny, podstawowy, światło] dla przyrostów, młodych gałęzi i starego drewna. */
+  const BARK = {
+    grusza: [[[66, 52, 30], [116, 92, 54], [156, 132, 88]], [[54, 46, 38], [94, 80, 66], [130, 115, 98]], [[42, 37, 33], [80, 72, 64], [114, 105, 95]]],
+    sliwa: [[[66, 30, 40], [112, 58, 68], [152, 98, 104]], [[50, 36, 40], [88, 66, 70], [126, 102, 104]], [[38, 32, 36], [72, 62, 66], [108, 96, 99]]],
+    leszczyna: [[[88, 66, 42], [146, 114, 76], [184, 154, 114]], [[76, 60, 44], [130, 106, 80], [168, 145, 116]], [[62, 56, 48], [108, 99, 86], [146, 136, 121]]],
+  };
+  function bark(b, sp) {
+    if (b.burnt) return [[26, 20, 18], [48, 38, 34], [78, 64, 56]];
     if (b.dead) return [[104, 99, 92], [158, 152, 142], [190, 185, 175]];
     if (b.tag && b.tag.type === 'sucker') return [[62, 62, 34], [112, 112, 62], [147, 146, 92]];
+    if (BARK[sp] && !b.dead) return BARK[sp][b.age === 1 || b.kind === 'shoot' ? 0 : b.age <= (sp === 'leszczyna' ? 7 : 4) ? 1 : 2];
     if (b.kind === 'shoot' || b.age === 1) return [[74, 38, 30], [128, 70, 54], [168, 108, 86]];
     if (b.age <= 4) return [[62, 44, 34], [110, 82, 62], [146, 116, 91]];
     return [[52, 42, 34], [98, 82, 67], [134, 117, 98]];
@@ -99,8 +107,9 @@
         }
         g.stroke();
       }
-      g.fillStyle = COL.grass; g.fillRect(0, hz + 2, w, h);
-      g.fillStyle = COL.grassDark;
+      const spring = this.tree ? this.tree.species.spring : this.spring;
+      g.fillStyle = spring ? '#7f9f56' : COL.grass; g.fillRect(0, hz + 2, w, h);
+      g.fillStyle = spring ? '#6c8c48' : COL.grassDark;
       for (let i = 0; i < 90; i++) {
         const q = (i * 0.61803) % 1, y = hz + 8 + q * q * (h - hz), sp = 1 + q * 2;
         const x = ((((i * 197.3 - off * sp) % (w + 60)) + w + 60) % (w + 60)) - 30;
@@ -112,9 +121,10 @@
       const r = Math.max(26, this.reach * 0.55) * this.k;
       g.fillStyle = COL.soil;
       g.beginPath(); g.ellipse(this.cx, this.gy, r, Math.max(5, r * 0.09), 0, 0, TAU); g.fill();
-      if (this.tree.id === 'okulant' || this.tree.id === 'trzylatek') {
+      const stake = this.tree.scenario.stake;
+      if (stake) {
         // palik
-        const a = this.project({ x: -7, y: 0, z: -6 }), b = this.project({ x: -7, y: this.tree.id === 'okulant' ? 130 : 180, z: -6 });
+        const a = this.project({ x: -7, y: 0, z: -6 }), b = this.project({ x: -7, y: stake, z: -6 });
         g.lineCap = 'butt'; g.lineWidth = 4.5 * this.k; g.strokeStyle = '#a58a5f';
         g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
       }
@@ -122,6 +132,7 @@
 
     /* Kopczyk ziemi zasłaniający dół pnia. */
     mound() {
+      if (this.tree.isBush) return;
       const { g } = this, r = Math.max(5, this.tree.branches[0].r0 * 2.1 * this.k), y = this.gy;
       g.fillStyle = COL.soil; g.beginPath();
       g.moveTo(this.cx - r, y); g.quadraticCurveTo(this.cx, y - r * 0.5, this.cx + r, y);
@@ -147,11 +158,12 @@
       }
     }
     branch(b, s0, s1) {
+      if (b.parent < 0 && this.tree.isBush) return;
       const { g, k } = this;
       const pts = this.path(b, s0, s1);
       const depth = pts.reduce((a, p) => a + p.d, 0) / pts.length / this.reach;
       const f = Math.max(0, Math.min(0.42, 0.16 - depth * 0.26));
-      const [dark, base, light] = bark(b);
+      const [dark, base, light] = bark(b, this.tree.species.id);
       g.lineCap = 'round';
       this.line(pts, fog(dark, f), 1, 1.1, 0, 0);
       const thick = b.r0 * k;
@@ -174,6 +186,9 @@
       this.buds(b, s0, s1, f);
       const t = b.tag;
       if (t && t.type === 'canker' && t.site >= s0 && t.site <= s1) this.canker(b, t.site, f);
+      if (t && t.type === 'gum' && t.site >= s0 && t.site <= s1) this.gum(b, t.site);
+      if (t && t.type === 'blight' && t.site < s1) this.line(this.path(b, Math.max(s0, t.site), s1), '#231a17', 1.02, 1.2, 0, 0);
+      if (b.burnt && b.kind === 'shoot' || (t && t.type === 'blight' && s1 >= b.len)) this.scorched(b, s1);
       if (t && t.type === 'mummy' && s1 >= b.len) {
         const p = pts[pts.length - 1], r = Math.max(2.5, 2.6 * k);
         g.fillStyle = '#3b241c'; g.beginPath(); g.ellipse(p.x, p.y + r * 0.8, r * 0.85, r, 0.2, 0, TAU); g.fill();
@@ -187,9 +202,58 @@
         g.lineTo(p.x + r * 0.6, p.y - r * 1.5); g.lineTo(p.x + r, p.y + r * 0.4); g.fill();
       }
     }
+    gum(b, s) {
+      const { g, k } = this, r = Math.max(2.2, radiusAt(b, s) * k * 0.9);
+      [[-2.5, 0.75], [0, 1.15], [2, 0.65]].forEach(([d, m]) => {
+        const p = this.project(pointAt(b, s + d)), y = p.y + radiusAt(b, s) * k * 0.7;
+        g.fillStyle = '#8a4208'; g.beginPath(); g.ellipse(p.x, y + r * m * 0.5, r * m * 0.8, r * m * 1.15, 0, 0, TAU); g.fill();
+        g.fillStyle = '#e08a1e'; g.beginPath(); g.ellipse(p.x, y + r * m * 0.45, r * m * 0.58, r * m * 0.9, 0, 0, TAU); g.fill();
+        g.fillStyle = '#ffd98a'; g.beginPath(); g.arc(p.x - r * m * 0.2, y + r * m * 0.1, r * m * 0.2, 0, TAU); g.fill();
+      });
+    }
+    /* Zaschnięte, czarne liście wiszące na porażonych końcówkach. */
+    scorched(b, s1) {
+      const { g, k } = this, L = Math.max(4, 5 * k);
+      g.fillStyle = '#2b1c16';
+      [0.7, 0.85, 1].forEach((f, i) => {
+        if (b.len * f > s1) return;
+        const p = this.project(pointAt(b, b.len * f)), o = (i % 2 ? 1 : -1) * L * 0.3;
+        g.beginPath(); g.moveTo(p.x, p.y);
+        g.quadraticCurveTo(p.x + o + L * 0.35, p.y + L * 0.5, p.x + o, p.y + L);
+        g.quadraticCurveTo(p.x + o - L * 0.3, p.y + L * 0.5, p.x, p.y); g.fill();
+      });
+    }
     buds(b, s0, s1, f) {
-      if (b.dead) return;
-      const { g, k } = this;
+      if (b.dead || b.burnt) return;
+      const { g, k } = this, sp = this.tree.species.id;
+      if (sp === 'leszczyna' && b.kind === 'spur') {
+        // kotki
+        if (s1 < b.len) return;
+        const p = this.project(b.pts[b.pts.length - 1]), n = 2 + (b.shape > 0.5);
+        g.lineCap = 'round'; g.strokeStyle = fog([196, 172, 78], f); g.lineWidth = Math.max(1.3, 0.62 * k);
+        g.beginPath();
+        for (let i = 0; i < n; i++) { const x = p.x + (i - (n - 1) / 2) * 1.1 * k; g.moveTo(x, p.y); g.lineTo(x + 0.3 * k, p.y + (4 + ((i + b.shape) % 1) * 2) * k); }
+        g.stroke();
+        return;
+      }
+      const mite = b.tag && b.tag.type === 'bigbud' || (b.parent >= 0 && this.tree.branches[b.parent].tag && this.tree.branches[b.parent].tag.type === 'bigbud');
+      if (mite) {
+        for (let s = b.kind === 'shoot' ? 6 : 14, i = 0; s < s1; s += 8, i++) {
+          const p = this.project(pointAt(b, s)), r = Math.max(2, 1.15 * k), x = p.x + (i % 2 ? 1 : -1) * r * 0.7;
+          g.fillStyle = fog([112, 84, 46], f); g.beginPath(); g.arc(x, p.y - r * 0.5, r, 0, TAU); g.fill();
+          g.fillStyle = fog([176, 164, 98], f); g.beginPath(); g.arc(x - r * 0.15, p.y - r * 0.65, r * 0.68, 0, TAU); g.fill();
+        }
+        return;
+      }
+      if (sp === 'sliwa' && b.kind === 'spur' && !b.tag) {
+        if (s1 < b.len) return;
+        const p = this.project(b.pts[b.pts.length - 1]), r = Math.max(1.3, 0.62 * k);
+        [[-1, 0], [0.9, -0.5], [0, -1.3]].forEach(([x, y]) => {
+          g.fillStyle = fog([246, 243, 232], f * 0.6); g.beginPath(); g.arc(p.x + x * r, p.y + y * r, r, 0, TAU); g.fill();
+        });
+        g.fillStyle = fog([122, 146, 82], f); g.beginPath(); g.arc(p.x, p.y, r * 0.7, 0, TAU); g.fill();
+        return;
+      }
       if (b.kind === 'spur') {
         if (b.tag || s1 < b.len) return;
         const p = this.project(b.pts[b.pts.length - 1]), r = Math.max(1.3, 0.62 * k);
@@ -273,6 +337,7 @@
     pick(x, y, keep, tol) {
       let best = null;
       this.tree.branches.forEach((b) => {
+        if (this.tree.isBush && (b.parent < 0 || b.kind === 'spur')) return;
         const lim = Math.min(keep[b.id], b.len);
         const lo = b.collar * 0.6;
         if (lim <= lo) return;

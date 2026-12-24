@@ -17,10 +17,10 @@ canvas { display: block; }
 /* sad: wybór drzewka */
 #start { display: flex; flex-direction: column; }
 #startBg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.intro { position: relative; padding: clamp(20px, 5vh, 56px) clamp(20px, 5vw, 72px) 0; max-width: 44rem; }
+.intro { position: relative; padding: clamp(18px, 4vh, 48px) clamp(20px, 5vw, 72px) 0; max-width: 66rem; }
 h1 { margin: 0 0 .3em; font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1.05; letter-spacing: -.02em; font-weight: 700; text-wrap: balance; }
-.intro p { margin: 0; font-size: 1.08rem; max-width: 36rem; }
-.row { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: .7fr .9fr 1.05fr 1.2fr 1.6fr; padding: 0 clamp(8px, 3vw, 48px) clamp(12px, 3vh, 32px); }
+.intro p { margin: 0; font-size: 1.08rem; max-width: 52rem; }
+.row { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: var(--cols); padding: 0 clamp(8px, 3vw, 48px) clamp(12px, 3vh, 32px); }
 .pick { background: none; border: 0; padding: 0; display: flex; flex-direction: column; min-width: 0; text-align: center; }
 .pick canvas { flex: 1; min-height: 0; width: 100%; transition: transform .25s; transform-origin: 50% 96%; }
 .pick:hover canvas, .pick:focus-visible canvas { transform: scale(1.04); }
@@ -28,6 +28,12 @@ h1 { margin: 0 0 .3em; font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1.05;
 .pick:hover span, .pick:focus-visible span { border-color: var(--apple); }
 .pick b { display: block; font-size: 1.25rem; line-height: 1.2; }
 .pick small { font-size: .88rem; line-height: 1.25; color: var(--soft); display: block; margin-top: 2px; }
+
+.species { display: inline-flex; margin: 16px 0 10px; background: var(--panel); border-radius: 4px; padding: 4px; }
+.species button { border: 0; background: none; color: var(--cream); padding: 8px 16px; min-height: 42px; border-radius: 3px; }
+.species button:hover { background: var(--panel2); }
+.species button[aria-pressed=true] { background: var(--cream); color: var(--ink); font-weight: 600; }
+.intro .season { font-size: .98rem; min-height: 1.5em; }
 
 /* cięcie */
 #stage { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: none; cursor: grab; }
@@ -87,8 +93,11 @@ h1 { margin: 0 0 .3em; font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1.05;
 .next .btn { flex: 1; }
 
 @media (max-width: 760px) {
-  .row { grid-template-columns: repeat(5, 46vw); overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 14px; }
+  .row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 46vw; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 14px; }
   .pick { scroll-snap-align: center; }
+  .intro .season { min-height: 5.8em; }
+  .species { display: flex; }
+  .species button { flex: 1; padding: 8px 4px; font-size: .92rem; }
   .bar { gap: 10px; padding: 8px 10px; }
   .who strong { font-size: .92rem; }
   .gauge { width: 112px; font-size: .76rem; }

@@ -46,12 +46,59 @@
       why: 'Postrzępione złamanie się nie zabliźni, a gładkie cięcie w zdrowym drewnie tak.',
       left: 'Złamanie zostało. Poszarpana rana nie zarośnie i zacznie próchnieć.' },
     droop: { w: 1.5, name: 'Zwisająca, wysłużona gałąź',
-      why: 'Obwisłe, stare drewno daje drobne jabłka w cieniu. Usunięte, robi miejsce młodszym przyrostom.',
+      why: 'Obwisłe, stare drewno daje drobne owoce w cieniu. Usunięte, robi miejsce młodszym przyrostom.',
       left: 'Końcówka zwisa i starzeje się: owoce będą drobne i słabo wybarwione. Warto ją odmłodzić.' },
     mummy: { w: 0.5, name: 'Zmumifikowany owoc',
-      why: 'Zaschnięte jabłko przechowuje zarodniki brunatnej zgnilizny. Zniknęło razem z nim źródło infekcji.',
+      why: 'Zaschnięty owoc przechowuje zarodniki brunatnej zgnilizny. Razem z nim zniknęło źródło infekcji.',
       left: 'Zaschnięty owoc z zeszłego roku wiosną zacznie rozsiewać brunatną zgniliznę.' },
   };
+
+  Object.assign(PROBLEMS, {
+    blight: { w: 2.5, name: 'Gałąź z zarazą ogniową', disease: 'zarazą',
+      why: 'Cięcie wypadło z dużym zapasem zdrowego drewna, więc bakterie zniknęły razem z gałęzią. Spal ją, a sekator odkaź przed następnym cięciem.',
+      left: 'Czarne, jakby opalone końcówki to zaraza ogniowa. Bakterie schodzą w dół gałęzi i potrafią zabić całą gruszę w jeden sezon.' },
+    gum: { w: 2.5, name: 'Gałąź z gumozą', disease: 'wyciekiem gumy',
+      why: 'Guma wycieka tam, gdzie drewno pod korą choruje, często od raka bakteryjnego. Cięcie przed tym miejscem usunęło chory odcinek.',
+      left: 'Bursztynowy wyciek gumy oznacza chore drewno pod korą. Gałąź będzie zamierać, a infekcja przejdzie dalej.' },
+    old: { w: 2, name: 'Za stary pęd',
+      why: 'Po 7–8 latach pęd leszczyny owocuje coraz słabiej i tylko na końcach. Wycięty przy ziemi robi miejsce i światło dla młodych.',
+      left: 'Gruby, stary pęd rodzi już mało, a zacienia młodsze. Co roku wycina się 2–3 najstarsze.' },
+    sprout: { w: 1, name: 'Nadmiarowy odrost',
+      why: 'Odrosty z ziemi zagęszczają krzew i zabierają wodę. Potrzeba tylko kilku, na wymianę starych pędów.',
+      left: 'Za dużo cienkich odrostów. Za dwa lata zrobi się z nich gąszcz bez orzechów.' },
+    weak: { w: 1, name: 'Słaby, cienki pęd',
+      why: 'Taki pęd nigdy nie dogoni reszty, tylko zagęszcza krzew. Siła pójdzie teraz w mocne pędy szkieletowe.',
+      left: 'Cienki pęd nie nadaje się na szkielet krzewu, a zabiera światło i wodę mocniejszym.' },
+    lean: { w: 1.5, name: 'Pokładający się pęd',
+      why: 'Leżał tuż nad ziemią: orzechy gniłyby w trawie, a zbiór i koszenie byłyby udręką.',
+      left: 'Leży prawie na ziemi. Orzechy będą gnić w trawie, a pęd może się sam ukorzenić i rozsadzić krzew.' },
+    bigbud: { w: 1.5, name: 'Gałązka z wielkopąkowcem',
+      why: 'W rozdętych, kulistych pąkach zimują tysiące szpecieli. Wycięte przed wiosną nie rozejdą się po krzewie. Gałązkę spal.',
+      left: 'Kuliste, rozdęte pąki są pełne szpecieli. Wiosną wyjdą i zasiedlą kolejne, a z takich pąków nie będzie orzechów.' },
+  });
+  /* To, co dany gatunek zmienia w wyjaśnieniach. */
+  const LOCAL = {
+    grusza: {
+      steep: { why: 'Grusza sama z siebie rośnie stromo, a tak ostre rozwidlenie jest słabe i wrasta w nie kora. Stroma gałąź idzie w drewno zamiast w gruszki.' },
+    },
+    sliwa: {
+      steep: { why: 'Drewno śliwy jest kruche i ostre rozwidlenia rozdzierają się pod owocami. Teraz rana jest mała, za kilka lat byłaby groźna.',
+        left: 'Śliwy łamią się wyjątkowo łatwo. To ostre rozwidlenie rozedrze się przy pierwszym obfitym plonie.' },
+      sucker: { why: 'Śliwy na podkładkach z ałyczy dają mnóstwo odrostów, a to nie jest Twoja odmiana. W ogrodzie najlepiej je wyłamać lub wyciąć przy samym korzeniu.' },
+      inward: { why: 'Rosła z powrotem do środka. Przewiewna, jasna korona szybciej schnie po deszczu, a to najlepsza ochrona przed brunatną zgnilizną.',
+        left: 'Wraca do środka korony: będzie tam ciemno i wilgotno, czyli idealnie dla brunatnej zgnilizny.' },
+      mummy: { why: 'Zaschnięta śliwka przechowuje zarodniki brunatnej zgnilizny. Razem z nią zniknęło źródło infekcji.' },
+      dead: { why: 'Szare drewno bez pąków już nie ożyje. U śliwy to także siedlisko grzyba powodującego srebrzystość liści.' },
+    },
+    leszczyna: {
+      cross: { why: 'Ocierała się o sąsiedni pęd i raniła jego korę. Krzew jest teraz luźniejszy.' },
+      inward: { why: 'Rosła do środka krzewu. Leszczyna zawiązuje orzechy tylko tam, gdzie dochodzi światło.',
+        left: 'Zagęszcza środek krzewu. W cieniu leszczyna nie zawiązuje orzechów.' },
+      dead: { name: 'Martwy pęd' },
+      broken: { name: 'Złamany pęd' },
+    },
+  };
+  const info = (tree, type) => Object.assign({}, PROBLEMS[type], (LOCAL[tree.species.id] || {})[type]);
 
   /* Masa ulistniona: liczą się cienkie, żywe odcinki, bo to one niosą liście. */
   function mass(b, s) {
@@ -111,14 +158,19 @@
   function label(b) {
     if (b.kind === 'trunk') return 'Przewodnik';
     if (b.kind === 'spur') return 'Krótkopęd';
+    if (b.kind === 'stem') return b.age === 1 ? 'Odrost z ziemi' : 'Pęd szkieletowy';
     if (b.kind === 'shoot' || b.age === 1) return 'Pęd jednoroczny';
     return b.r0 >= 3.5 ? 'Konar' : 'Gałąź';
   }
 
-  const STUB = 'Został czop. Nie zabliźni się, tylko zaschnie, a próchnica zejdzie nim w głąb drzewa. Tnij tuż za obrączką, czyli zgrubieniem u nasady.';
+  const STUB_COLLAR = 'Został czop. Nie zabliźni się, tylko zaschnie, a próchnica zejdzie nim w głąb drzewa. Tnij tuż za obrączką, czyli zgrubieniem u nasady.';
+
+  const STUB_STEM = 'Został kikut nad ziemią. Będzie próchniał i wypuści gęstą miotłę słabych pędów. Pędy leszczyny wycina się tuż przy ziemi.';
 
   function judgeCut(tree, cuts, c, total) {
     const b = tree.branches[c.b];
+    const STUB = b.kind === 'stem' ? STUB_STEM : STUB_COLLAR;
+    const fruit = tree.species.fruit;
     const pos = place(tree, cuts, c);
     const k = keep(tree, [c]);
     let healthy = 0, all = 0;
@@ -139,7 +191,8 @@
     const bad = (title, text, extra) => res('bad', title, text, extra);
 
     if (b.tag) {
-      const t = b.tag, p = PROBLEMS[t.type];
+      const t = b.tag, p = info(tree, t.type);
+      const gone = /^(Gałąź|Gałązka)|^\S*[aą] /.test(p.name) ? ' usunięta' : ' usunięty';
       if (t.zone) {
         if (c.s >= t.zone[0] && c.s <= t.zone[1]) {
           return t.type === 'top' ? good('Obniżenie korony nad boczną gałęzią', p.why) : good('Skrócenie przewodnika', p.why);
@@ -151,17 +204,21 @@
         }
       } else if (t.site != null) {
         if (c.s >= t.site) {
+          if (p.disease) return bad('Cięcie za ' + p.disease, 'Chory odcinek został na drzewie i infekcja pójdzie dalej. Trzeba ciąć bliżej nasady, w zdrowym drewnie.');
           return bad(t.type === 'canker' ? 'Cięcie za rakiem' : 'Cięcie za złamaniem',
             t.type === 'canker' ? 'Zrakowaciały odcinek został na drzewie, więc choroba pójdzie dalej. Trzeba ciąć bliżej pnia, w zdrowym drewnie.' : 'Złamane miejsce zostało na drzewie. Trzeba ciąć bliżej nasady, przed złamaniem.');
         }
-        if (pos.at === 'base' || pos.at === 'lateral') return good(p.name + ' usunięta', p.why);
+        if (t.type === 'blight' && pos.at !== 'base' && c.s > t.site - 45) {
+          return soso('Zaraza ogniowa: za mały zapas', 'Bakterie są w drewnie dalej, niż widać z zewnątrz. Cięcie powinno wypaść ok. 50 cm przed czarnym odcinkiem albo u nasady gałęzi.');
+        }
+        if (pos.at === 'base' || pos.at === 'lateral') return good(p.name + gone, p.why);
         return soso(p.name + ': został kikut', 'Uszkodzona część zniknęła, i to najważniejsze. ' + STUB, true);
       } else if (t.type === 'droop') {
         if (pos.at === 'lateral') return good('Odmłodzenie na młodsze odgałęzienie', p.why + ' Młodsze odgałęzienie przejmie jej miejsce: to wzorcowy sposób.');
         if (pos.at === 'base') return soso('Zwisająca gałąź wycięta w całości', 'Dopuszczalne, ale kosztowne: rosło na niej młodsze, wzniesione odgałęzienie. Cięcie tuż za nim odmłodziłoby gałąź bez dużej rany na pniu.', true);
         return soso('Zwisająca gałąź skrócona w przypadkowym miejscu', 'Skracaj zawsze tuż za odgałęzieniem, które przejmie wzrost. Tu został goły odcinek, który zaschnie albo wybije wilkami.');
       } else if (t.type === 'mummy' || pos.at === 'base') {
-        return good(p.name + (/[aą]$/.test(p.name.split(' ')[0]) ? ' usunięta' : ' usunięty'), p.why);
+        return good(p.name + gone, p.why);
       } else if (pos.at === 'stub') {
         if (t.type === 'thick') return good('Za gruba gałąź ścięta na krótki czop', p.why + ' Krótki skośny czop jest przy tak grubych gałęziach celowy: z jego dolnej strony wybije słabszy pęd zastępczy.');
         return soso(p.name + ': został czop', 'Wybór słuszny, wykonanie gorsze. ' + (t.type === 'water' ? 'Z czopu po wilku w jedno lato wybije kilka nowych. Tnij tuż przy nasadzie.' : STUB), true);
@@ -175,9 +232,9 @@
     }
 
     if (b.kind === 'trunk') {
-      const f = c.s / b.len;
+      const f = tree.isVase ? 0 : c.s / b.len;
       if (b.tag && b.tag.type === 'leader' && f >= 0.4) return bad('Przewodnik skrócony za nisko', 'Poszła też część pędów, z których miała powstać korona, albo zostało nad nimi za mało przewodnika. Cięcie powinno wypaść 30–70 cm nad najwyższym zostawionym pędem bocznym.');
-      if (f < 0.6) return bad('Ścięty przewodnik', 'To koniec tego drzewa w obecnej formie. Bez przewodnika korona nie ma osi, a z kikuta wybije gąszcz wilków.', { fatal: true });
+      if (f < 0.6) return bad('Ścięty pień', 'To koniec tego drzewa w obecnej formie. Korona straciła oś, a z kikuta wybije gąszcz wilków.', { fatal: true });
       return bad('Skrócony przewodnik', 'Wierzchołek hamuje pędy pod sobą. Po jego ścięciu kilka z nich naraz ruszy pionowo i zamiast jednego przewodnika będzie miotła.');
     }
 
@@ -188,22 +245,23 @@
     }
     if (cross) return bad('Z krzyżującej się pary wycięta ta lepsza', 'Ocieranie zniknęło, ale zostać miała ta gałąź: rośnie na zewnątrz i zajmuje swoje miejsce w koronie. Winna była ta druga, wciskająca się w poprzek.');
     if (solved.length) {
-      const names = [...new Set(solved.map((i) => PROBLEMS[tree.branches[i].tag.type].name.toLowerCase()))].join(', ');
+      const names = [...new Set(solved.map((i) => info(tree, tree.branches[i].tag.type).name.toLowerCase()))].join(', ');
       return bad('Zdrowa gałąź poświęcona', `Był tu problem (${names}), ale wystarczyło usunąć tylko jego. Przy okazji poszło zdrowe drewno, które mogło owocować.`);
     }
-    if (b.kind === 'spur') return bad('Wycięty krótkopęd', 'Gruby pąk na końcu to pąk kwiatowy, czyli przyszłe jabłka. Krótkopędów się nie rusza, chyba że drzewo jest nimi przeładowane.');
+    if (b.kind === 'spur') return bad('Wycięty krótkopęd', 'Pąki na nim to pąki kwiatowe, czyli przyszłe ' + fruit + '. Krótkopędów się nie rusza, chyba że drzewo jest nimi przeładowane.');
     if (b.kind === 'shoot') {
       if (pos.at === 'base') return res('soso', 'Prześwietlenie drobnym cięciem', 'Ani błąd, ani konieczność. Ten pęd rósł płasko i za 2–3 lata by owocował. Kilka takich cięć w gęstym miejscu nie szkodzi.', { flaw: false });
       return bad('Skrócony pęd jednoroczny', 'Skracanie zdrowych przyrostów pobudza wzrost i opóźnia owocowanie. Zostaw taki pęd w całości albo wytnij go u nasady.');
     }
     if (pos.at === 'lateral') return res('soso', 'Skrócenie na odgałęzienie', 'Technicznie poprawne, bo boczny pęd przejmie wzrost, ale ta gałąź była zdrowa i nie wymagała skracania.');
     if (pos.at === 'base') {
+      if (b.kind === 'stem') return bad('Wycięty zdrowy pęd szkieletowy', 'Był młody, mocny i rósł na zewnątrz. To takie pędy dają najwięcej orzechów, więc wycina się najstarsze, a nie te.');
       return bad(label(b) === 'Konar' ? 'Wycięty zdrowy konar' : 'Wycięta zdrowa gałąź',
         label(b) === 'Konar' ? 'To szkielet drzewa. Tak wielka rana będzie się goić latami, a zanim się zamknie, wejdzie w nią próchnica.'
-          : 'Szeroki kąt, dobre miejsce, nic jej nie dolegało. To na takich gałęziach rosną jabłka, a po jej stracie zostaje luka w koronie.');
+          : 'Szeroki kąt, dobre miejsce, nic jej nie dolegało. To na takich gałęziach rosną ' + fruit + ', a po jej stracie zostaje luka w koronie.');
     }
-    return bad('Zdrowa gałąź ucięta w połowie', pos.at === 'stub' ? 'Gałąź była zdrowa, a do tego ' + STUB.charAt(0).toLowerCase() + STUB.slice(1)
-      : 'Zdrowej gałęzi nie skraca się w przypadkowym miejscu: pod cięciem wybije kilka silnych pędów, a owocowanie się opóźni.');
+    return bad('Zdrow' + (b.kind === 'stem' ? 'y pęd ucięty' : 'a gałąź ucięta') + ' w połowie', pos.at === 'stub' ? (b.kind === 'stem' ? 'Pęd był zdrowy' : 'Gałąź była zdrowa') + ', a do tego ' + STUB.charAt(0).toLowerCase() + STUB.slice(1)
+      : (b.kind === 'stem' ? 'Zdrowego pędu' : 'Zdrowej gałęzi') + ' nie skraca się w przypadkowym miejscu: pod cięciem wybije kilka silnych pędów, a owocowanie się opóźni.');
   }
 
   function resolvedSet(tree, cuts, items) {
@@ -228,8 +286,9 @@
     const touched = new Set(cuts.map((c) => c.b));
 
     let missed = problems.filter((b) => !done.has(b.id));
-    let spare = tree.scenario.waterSpare || 0;
-    const spared = missed.filter((b) => b.tag.type === 'water' && !touched.has(b.id) && spare-- > 0);
+    const spareOf = tree.scenario.spare || { type: '', n: 0 };
+    let spare = spareOf.n;
+    const spared = missed.filter((b) => b.tag.type === spareOf.type && !touched.has(b.id) && spare-- > 0);
     missed = missed.filter((b) => !spared.includes(b));
 
     const sumW = (l) => l.reduce((a, b) => a + PROBLEMS[b.tag.type].w, 0);
@@ -240,6 +299,9 @@
       if (i.verdict === 'bad') score -= 4 + Math.min(30, i.healthy * 120);
       else if (i.verdict === 'soso' && i.flaw) score -= 2;
     });
+    // leszczyna: bez kilku młodych odrostów nie ma czym zastąpić starych pędów
+    const short = spareOf.must ? spareOf.n - spared.length : 0;
+    score -= short * 4;
     const over = Math.max(0, removed - limit);
     score -= over * 250;
     const fatal = items.some((i) => i.fatal);
@@ -247,10 +309,10 @@
     score = Math.max(0, Math.min(100, Math.round(score)));
 
     return {
-      items, score, removed, limit, over, fatal, spared,
+      items, score, removed, limit, over, fatal, spared, short,
       corrected: allCuts.length - cuts.length,
       total: problems.length - spared.length, solved: problems.length - spared.length - missed.length,
-      missed: missed.map((b) => ({ b: b.id, title: PROBLEMS[b.tag.type].name, text: PROBLEMS[b.tag.type].left })),
+      missed: missed.map((b) => ({ b: b.id, title: info(tree, b.tag.type).name, text: info(tree, b.tag.type).left })),
     };
   }
 
@@ -262,8 +324,9 @@
       if (t.type === 'droop') { const r = tree.branches[t.rep]; return { b: b.id, s: r.s0 + r.r0 + 0.5 }; }
       return { b: b.id, s: b.collar };
     });
-    let spare = tree.scenario.waterSpare || 0;
-    return effective(tree, cuts.filter((c) => !(tree.branches[c.b].tag.type === 'water' && spare-- > 0)));
+    const spareOf = tree.scenario.spare || { type: '', n: 0 };
+    let spare = spareOf.n;
+    return effective(tree, cuts.filter((c) => !(tree.branches[c.b].tag.type === spareOf.type && spare-- > 0)));
   }
 
   Object.assign(Sad, { PROBLEMS, keep, effective, removedFraction, place, judge, ideal, label, cm });

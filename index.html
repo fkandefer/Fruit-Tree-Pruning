@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Przycinanie jabłoni</title>
-<meta name="description" content="Gra przeglądarkowa: przytnij jabłoń i dowiedz się, które cięcia były dobre, a które złe i dlaczego.">
+<title>Przycinanie drzew owocowych</title>
+<meta name="description" content="Gra przeglądarkowa: przytnij jabłoń, gruszę, śliwę albo leszczynę i dowiedz się, które cięcia były dobre, a które złe i dlaczego.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='19' r='11' fill='%23c23a26'/><path d='M16 10V3' stroke='%2362442f' stroke-width='3'/><path d='M17 7q6-5 10-2-4 5-10 2' fill='%232f7d4a'/></svg>">
 <link rel="stylesheet" href="css/style.css">
 </head>
@@ -13,8 +13,10 @@
 <main id="start" class="screen">
   <canvas id="startBg" aria-hidden="true"></canvas>
   <header class="intro">
-    <h1>Przycinanie jabłoni</h1>
-    <p>Koniec lutego, drzewa jeszcze śpią. Wybierz jabłoń, przytnij ją po swojemu, a na koniec zobacz, które cięcia jej pomogły, a które zaszkodziły.</p>
+    <h1>Przycinanie drzew owocowych</h1>
+    <p>Wybierz gatunek i wiek, przytnij po swojemu, a na koniec zobacz, które cięcia pomogły, a które zaszkodziły.</p>
+    <div id="species" class="species" role="group" aria-label="Gatunek"></div>
+    <p id="season" class="season" aria-live="polite"></p>
   </header>
   <div id="row" class="row" role="group" aria-label="Wybór drzewka"></div>
 </main>

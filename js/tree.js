@@ -69,7 +69,7 @@
       const rp = p ? radiusAt(p, s0) : 0;
       const len = o.len + rp;
       const n = o.n || Math.max(3, Math.min(9, Math.round(len / 14)));
-      let pos = p ? pointAt(p, s0) : { x: 0, y: 0, z: 0 };
+      let pos = o.at ? o.at : p ? pointAt(p, s0) : { x: 0, y: 0, z: 0 };
       let dir = o.dir || dirOf(o.az || 0, o.angle || 0);
       const pts = [pos];
       const w = o.wobble == null ? 0.1 : o.wobble;
@@ -94,7 +94,6 @@
 
     trunk(o) {
       this.top = this.add(null, 0, Object.assign({ kind: 'trunk', n: 48, wobble: 0.012, az: 0, angle: 0 }, o));
-      this.height = pointAt(this.top, this.top.len).y;
       return this.top;
     }
 
@@ -114,7 +113,7 @@
         const f = from + (0.92 - from) * ((i + R.r(0.2, 0.8)) / shoots);
         side = -side;
         this.add(b, b.len * f, {
-          kind: 'shoot', az: b.az + side * R.r(0.7, 1.15), angle: R.r(62, 92), len: R.r(14, 30) * (1.1 - f * 0.5),
+          kind: 'shoot', az: b.az + side * R.r(0.7, 1.15), angle: R.r(...(o.fork || [62, 92])), len: R.r(14, 30) * (o.long || 1) * (1.1 - f * 0.5),
           r: Math.min(0.32, radiusAt(b, b.len * f) * 0.7), up: 0.2, age: 1,
         });
       }
@@ -196,6 +195,29 @@
       b.tag = { type: 'dead' };
     }
     canker(b) { b.tag = { type: 'canker', site: b.len * this.rand.r(0.32, 0.45) }; }
+    gum(b) { b.tag = { type: 'gum', site: b.len * this.rand.r(0.34, 0.48) }; }
+    blight(b) { b.tag = { type: 'blight', site: b.len * 0.62 }; }
+    /* Krzew: niewidoczna karpa, z której pędy wyrastają wprost z ziemi. */
+    bush() {
+      this.isBush = true;
+      this.top = this.add(null, 0, { kind: 'trunk', len: 6, n: 3, r: 1, r1: 1, wobble: 0, angle: 0 });
+    }
+    stem(az, ring, o) {
+      const b = this.add(this.top, 1, Object.assign({
+        kind: 'stem', az, at: { x: Math.cos(az) * ring, y: 0, z: Math.sin(az) * ring }, wobble: 0.035, up: -0.12,
+      }, o));
+      this.dress(b, Object.assign({ fork: [32, 58], long: 1.5, from: 0.3 }, o));
+      return b;
+    }
+    /* Boczna gałązka z pąkami rozdętymi przez wielkopąkowca. */
+    bigbud(host) {
+      const f = this.rand.r(0.4, 0.55);
+      const b = this.add(host, host.len * f, {
+        kind: 'limb', az: host.az + this.rand.r(-1, 1), angle: 48, len: 62, r: 0.6, age: 2, up: 0.2, tag: { type: 'bigbud' },
+      });
+      this.dress(b, { shoots: 3, fork: [35, 60] });
+      return b;
+    }
     snap(b) {
       const site = b.len * 0.5;
       this.strip(b, (c) => c.s0 > site * 0.9);
@@ -235,6 +257,12 @@
         if (b.tag && b.tag.rep != null) b.tag.rep = map.get(b.tag.rep);
       });
       this.branches = kept;
+      this.height = Math.max(...kept.map((b) => Math.max(...b.pts.map((p) => p.y))));
+      // wszystko za ogniskiem zarazy jest już porażone
+      kept.forEach((b) => {
+        const p = kept[b.parent];
+        b.burnt = !!p && (p.burnt || (!!p.tag && p.tag.type === 'blight' && b.s0 > p.tag.site));
+      });
       kept.forEach((b) => (b.collar = collar(this, b)));
       return this;
     }
@@ -360,29 +388,227 @@
     },
   };
 
+  /* ---------- grusza ---------- */
+  Object.assign(make, {
+    grusza4(t) {
+      const R = t.rand;
+      t.trunk({ len: 310, r: 2.6, r1: 0.35, age: 4 });
+      t.top.graft = 13;
+      const limbs = whorl(t, 11, 62, 215, { len: [84, 40], r: [0.95, 0.5], angle: [56, 70], age: 4, shoots: 3, spurs: 2, up: 0.3 });
+      whorl(t, 4, 232, 268, { len: [26, 16], r: [0.35, 0.3], angle: [52, 66], age: 1, shoots: 0, spurs: 0 });
+      t.add(t.top, 250, { kind: 'limb', az: R.r(0, 6.28), angle: 13, len: 62, r: 0.55, up: 0.2, wobble: 0.04, age: 1, tag: { type: 'competitor' } });
+      let az = R.r(0, 6.28);
+      for (let i = 0; i < 2; i++) {
+        t.limb(t.top, 92 + i * 52 + R.r(-8, 8), { az, angle: 20, len: 105 - i * 20, r: 0.95 - i * 0.2, up: 0.25, age: 2, shoots: 2, spurs: 0 }).tag = { type: 'steep' };
+        az += R.r(2.2, 3.6);
+      }
+      t.limb(t.top, R.r(28, 40), { az: R.r(0, 6.28), angle: 66, len: 50, r: 0.6, age: 2, shoots: 2 }).tag = { type: 'low' };
+      t.sucker();
+      t.cross(limbs);
+    },
+    grusza10(t) {
+      const R = t.rand;
+      t.trunk({ len: 400, r: 5.2, r1: 0.5, age: 10 });
+      const limbs = whorl(t, 17, 72, 325, { len: [138, 50], r: [1.9, 0.7], angle: [58, 74], age: 8, shoots: 4, spurs: 8, up: 0.25 });
+      whorl(t, 4, 342, 374, { len: [32, 20], r: [0.4, 0.3], angle: [54, 68], age: 1, shoots: 0, spurs: 0 });
+      const s = R.r(248, 272);
+      t.limb(t.top, s, { az: R.r(0, 6.28), angle: 48, len: 105, r: radiusAt(t.top, s) * 0.7, age: 6, shoots: 4, spurs: 3 }).tag = { type: 'thick' };
+      t.blight(R.pick(mid(limbs, 0, 0.35)));
+      t.cross(mid(limbs, 0, 0.8));
+      t.inward(R.pick(mid(limbs, 0.1, 0.5)));
+      const hosts = mid(limbs, 0, 0.7);
+      for (let i = 0; i < 5; i++) t.water(hosts[(i * 2 + 1) % hosts.length], R.r(0.2, 0.5));
+      t.add(t.top, 356, { kind: 'limb', az: R.r(0, 6.28), angle: 14, len: 58, r: 0.55, up: 0.2, wobble: 0.04, age: 1, tag: { type: 'competitor' } });
+      t.mummy(R.pick(mid(limbs, 0, 0.7)));
+    },
+    grusza35(t) {
+      const R = t.rand;
+      t.trunk({ len: 600, r: 13, r1: 0.9, age: 35, wobble: 0.015 });
+      const limbs = whorl(t, 19, 120, 470, { len: [205, 95], r: [4.6, 1.5], angle: [46, 60], age: 28, shoots: 6, spurs: 10, up: 0.3, cap: 0.48 });
+      whorl(t, 5, 498, 570, { len: [60, 30], r: [0.8, 0.4], angle: [42, 58], age: 6, shoots: 2, spurs: 2 });
+      limbs.slice(0, 9).forEach((k) => [0.4, 0.58, 0.74].forEach((f, i) => t.limb(k, k.len * f, {
+        az: k.az + (i % 2 ? -1 : 1) * R.r(0.7, 1.05), angle: R.r(54, 72), len: R.r(58, 76), r: radiusAt(k, k.len * f) * 0.45, age: 9, shoots: 2, spurs: 5, up: 0.15,
+      })));
+      const last = limbs[limbs.length - 1].s0;
+      t.top.tag = { type: 'top', zone: [last, last + 14], ideal: last + 3.5 };
+      const take = (a, b) => R.pick(mid(limbs, a, b));
+      t.kill(take(0.1, 0.5)); t.kill(take(0.4, 0.8));
+      t.blight(take(0, 0.5));
+      t.droop(t.top, R.r(150, 190), { az: R.r(0, 6.28), angle: 66, len: 150, r: 2.6, age: 22 });
+      t.snap(take(0.4, 0.9));
+      t.cross(mid(limbs, 0, 0.7)); t.inward(take(0.1, 0.5));
+      const hosts = mid(limbs, 0, 0.6);
+      for (let i = 0; i < 8; i++) t.water(hosts[i % hosts.length], R.r(0.2, 0.6), 1.1);
+      for (let i = 0; i < 3; i++) t.mummy(take(0, 0.8));
+    },
+
+    /* ---------- śliwa ---------- */
+    sliwa3(t) {
+      const R = t.rand;
+      t.trunk({ len: 250, r: 2.1, r1: 0.35, age: 3 });
+      t.top.graft = 13;
+      const limbs = whorl(t, 9, 60, 170, { len: [84, 44], r: [0.85, 0.5], angle: [58, 74], age: 3, shoots: 3, spurs: 3 });
+      whorl(t, 4, 184, 214, { len: [26, 16], r: [0.35, 0.3], angle: [54, 70], age: 1, shoots: 0, spurs: 0 });
+      t.add(t.top, 198, { kind: 'limb', az: R.r(0, 6.28), angle: 15, len: 54, r: 0.52, up: 0.2, wobble: 0.04, age: 1, tag: { type: 'competitor' } });
+      t.limb(t.top, R.r(92, 118), { az: R.r(0, 6.28), angle: 21, len: 98, r: 0.95, up: 0.25, age: 2, shoots: 3, spurs: 0 }).tag = { type: 'steep' };
+      t.limb(t.top, R.r(28, 40), { az: R.r(0, 6.28), angle: 68, len: 48, r: 0.58, age: 2, shoots: 2 }).tag = { type: 'low' };
+      t.sucker(); t.sucker();
+      t.cross(limbs);
+    },
+    sliwa8(t) {
+      const R = t.rand;
+      t.trunk({ len: 330, r: 4.6, r1: 0.45, age: 8 });
+      const limbs = whorl(t, 14, 68, 262, { len: [132, 54], r: [1.7, 0.7], angle: [58, 76], age: 7, shoots: 4, spurs: 9, up: 0.15 });
+      whorl(t, 4, 276, 306, { len: [30, 18], r: [0.38, 0.3], angle: [54, 70], age: 1, shoots: 0, spurs: 1 });
+      const s = R.r(195, 218);
+      t.limb(t.top, s, { az: R.r(0, 6.28), angle: 50, len: 98, r: radiusAt(t.top, s) * 0.7, age: 5, shoots: 4, spurs: 3 }).tag = { type: 'thick' };
+      t.gum(R.pick(mid(limbs, 0.1, 0.5)));
+      t.cross(mid(limbs, 0, 0.8));
+      t.inward(R.pick(mid(limbs, 0.1, 0.5)));
+      const hosts = mid(limbs, 0, 0.7);
+      for (let i = 0; i < 3; i++) t.water(hosts[(i * 2 + 1) % hosts.length], R.r(0.2, 0.5), 0.9);
+      for (let i = 0; i < 3; i++) t.mummy(R.pick(mid(limbs, 0, 0.8)));
+      t.sucker(); t.sucker();
+    },
+    sliwa20(t) {
+      const R = t.rand;
+      t.isVase = true;
+      t.trunk({ len: 112, r: 9, r1: 7, age: 20, wobble: 0.02 });
+      const big = whorl(t, 5, 74, 106, { len: [235, 215], r: [4.4, 4], angle: [40, 50], age: 18, shoots: 0, spurs: 5, up: 0.2, cap: 0.6 });
+      const subs = [];
+      big.forEach((k) => {
+        let side = R() < 0.5 ? 1 : -1;
+        for (let i = 0; i < 5; i++) {
+          const f = 0.3 + i * 0.145 + R.r(-0.02, 0.02);
+          side = -side;
+          subs.push(t.limb(k, k.len * f, {
+            az: k.az + side * R.r(0.7, 1.1), angle: R.r(58, 78), len: R.r(74, 96) * (1.12 - f * 0.4),
+            r: radiusAt(k, k.len * f) * 0.45, age: 9, shoots: 4, spurs: 6, up: 0.05,
+          }));
+        }
+      });
+      const inner = subs.filter((b, i) => i % 5 < 3), out = subs.filter((b, i) => i % 5 >= 3);
+      const take = (arr) => R.pick(arr.filter((b) => !b.tag));
+      t.kill(take(inner)); t.kill(take(out));
+      t.gum(take(inner)); t.snap(take(out));
+      t.cross(subs); t.cross(subs);
+      t.inward(take(inner));
+      for (let i = 0; i < 7; i++) t.water(big[i % 5], R.r(0.22, 0.65), 1.05);
+      for (let i = 0; i < 5; i++) t.mummy(take(subs));
+      t.sucker(); t.sucker(); t.sucker();
+    },
+
+    /* ---------- leszczyna ---------- */
+    leszczyna3(t) {
+      const R = t.rand, n = 7;
+      t.bush();
+      let az = R.r(0, 6.28);
+      const good = [];
+      for (let i = 0; i < n; i++) {
+        good.push(t.stem(az, R.r(8, 13), { angle: R.r(14, 25), len: R.r(150, 185), r: R.r(1, 1.2), age: 3, shoots: 5, spurs: 2 }));
+        az += 6.283 / n + R.r(-0.12, 0.12);
+      }
+      for (let i = 0; i < 4; i++) t.stem(R.r(0, 6.28), R.r(2, 9), { angle: R.r(4, 24), len: R.r(55, 82), r: 0.42, age: 1, tag: { type: 'weak' } });
+      t.stem(az + 0.4, 12, { angle: 74, up: 0.12, len: 120, r: 0.9, age: 2, shoots: 2, tag: { type: 'lean' } });
+      t.cross(good);
+      t.snap(R.pick(good.filter((b) => !b.tag)));
+    },
+    leszczyna8(t) {
+      const R = t.rand, n = 8;
+      t.bush();
+      let az = R.r(0, 6.28);
+      const good = [];
+      for (let i = 0; i < n; i++) {
+        good.push(t.stem(az, R.r(12, 20), { angle: R.r(13, 25), len: R.r(255, 310), r: R.r(1.7, 2.2), age: 4 + (i % 3), shoots: 9, spurs: 9 }));
+        az += 6.283 / n + R.r(-0.1, 0.1);
+      }
+      for (let i = 0; i < 2; i++) t.stem(R.r(0, 6.28), R.r(4, 9), { angle: R.r(5, 11), len: 330, r: 3.9, age: 10, shoots: 4, spurs: 5, from: 0.6, tag: { type: 'old' } });
+      for (let i = 0; i < 6; i++) t.stem(R.r(0, 6.28), R.r(14, 26), { angle: R.r(6, 24), len: R.r(85, 130), r: 0.5, age: 1, tag: { type: 'sprout' } });
+      t.stem(az + 0.4, 18, { angle: 73, up: 0.1, len: 170, r: 1.3, age: 4, shoots: 3, spurs: 2, tag: { type: 'lean' } });
+      t.cross(good); t.inward(R.pick(good));
+      t.bigbud(R.pick(good));
+    },
+    leszczyna20(t) {
+      const R = t.rand, n = 9;
+      t.bush();
+      let az = R.r(0, 6.28);
+      const good = [];
+      for (let i = 0; i < n; i++) {
+        good.push(t.stem(az, R.r(18, 30), { angle: R.r(12, 25), len: R.r(300, 370), r: R.r(2, 2.7), age: 4 + (i % 4), shoots: 14, spurs: 11 }));
+        az += 6.283 / n + R.r(-0.1, 0.1);
+      }
+      for (let i = 0; i < 3; i++) t.stem(R.r(0, 6.28), R.r(4, 14), { angle: R.r(5, 14), len: R.r(400, 450), r: R.r(5.2, 6.4), age: 14 + i * 2, shoots: 5, spurs: 7, from: 0.62, tag: { type: 'old' } });
+      t.kill(t.stem(R.r(0, 6.28), 12, { angle: 10, len: 290, r: 2.6, age: 12, shoots: 6 }));
+      for (let i = 0; i < 8; i++) t.stem(R.r(0, 6.28), R.r(18, 36), { angle: R.r(5, 22), len: R.r(85, 130), r: 0.55, age: 1, tag: { type: 'sprout' } });
+      t.stem(az + 0.4, 24, { angle: 74, up: 0.1, len: 210, r: 1.7, age: 6, shoots: 4, spurs: 3, tag: { type: 'lean' } });
+      t.cross(good); t.cross(good);
+      t.inward(R.pick(good)); t.inward(R.pick(good));
+      t.bigbud(R.pick(good)); t.bigbud(R.pick(good));
+      t.snap(R.pick(good.filter((b) => !b.tag)));
+    },
+  });
+
+  Sad.SPECIES = [
+    { id: 'jablon', name: 'Jabłoń', fruit: 'jabłka', intro: 'Koniec lutego, jabłonie jeszcze śpią. Tniemy je przed ruszeniem soków, w dzień bez mrozu.' },
+    { id: 'grusza', name: 'Grusza', fruit: 'gruszki', intro: 'Początek marca. Grusza pnie się prosto w górę, więc walczymy głównie ze stromymi gałęziami i wilkami.' },
+    { id: 'sliwa', name: 'Śliwa', fruit: 'śliwki', spring: true, intro: 'Wczesna wiosna, sucho, pąki nabrzmiewają. Śliwy nie tnie się zimą: rany goją się wtedy wolno i wchodzi przez nie srebrzystość liści.' },
+    { id: 'leszczyna', name: 'Leszczyna', fruit: 'orzechy', intro: 'Luty, na leszczynie wiszą już kotki. To krzew, nie drzewo: zamiast przewodnika ma kilka pędów z ziemi i to je się stopniowo wymienia.' },
+  ];
+
   /* limit: jaką część żywej korony można bezpiecznie zdjąć w jednym roku. */
   Sad.SCENARIOS = [
-    { id: 'okulant', name: 'Okulant po posadzeniu', age: '1 rok', limit: 0.5,
+    { id: 'okulant', species: 'jablon', wide: 0.7, stake: 130, name: 'Okulant po posadzeniu', age: '1 rok', limit: 0.5,
       brief: 'Drzewko prosto ze szkółki, świeżo wkopane. Trzeba wybrać, z czego powstanie korona.',
       tips: ['Czysty pień do ok. 50 cm: niżej nic nie zostaje.', 'Jeden przewodnik, bez pędu, który się z nim ściga.', 'Przewodnik skraca się 30–70 cm nad najwyższym zostawionym pędem bocznym.', 'Pędy boczne o szerokim kącie zostają i nie są skracane.'] },
-    { id: 'trzylatek', name: 'Młode drzewko', age: '3 lata', limit: 0.35,
+    { id: 'trzylatek', species: 'jablon', wide: 0.9, stake: 180, name: 'Młode drzewko', age: '3 lata', limit: 0.35,
       brief: 'Korona dopiero się układa. Im mniej cięcia, tym szybciej pojawią się jabłka.',
       tips: ['Wytnij to, co psuje kształt, i na tym koniec.', 'Ostre rozwidlenia łamią się pod owocami.', 'Płaskie gałęzie zawiązują pąki kwiatowe, strome idą w drewno.', 'Zdrowych pędów jednorocznych nie skracaj.'] },
-    { id: 'szesciolatek', name: 'Wrzeciono wchodzące w owocowanie', age: '6 lat', limit: 0.3,
+    { id: 'szesciolatek', species: 'jablon', wide: 1.05, name: 'Wrzeciono wchodzące w owocowanie', age: '6 lat', limit: 0.3,
       brief: 'Drzewo ma już swoją formę. Teraz chodzi o światło i o to, by góra nie przerosła dołu.',
       tips: ['Gałąź grubsza niż połowa przewodnika w tym miejscu: do wycięcia.', 'Korona ma być stożkiem, z najdłuższymi gałęziami na dole.', 'Wilki wycinaj u nasady, nigdy w połowie.', 'Zapadnięta, brunatna kora z wałkiem dookoła to rak.'] },
-    { id: 'pietnastolatek', name: 'Drzewo w pełni owocowania', age: '15 lat', limit: 0.33,
+    { id: 'pietnastolatek', species: 'jablon', wide: 1.2, name: 'Drzewo w pełni owocowania', age: '15 lat', limit: 0.33,
       brief: 'Rodzi co roku, ale drewno się starzeje. Trzeba je wymieniać na młodsze, kawałek po kawałku.',
       tips: ['Zwisającą, wysłużoną gałąź odmłodź cięciem tuż za młodszym odgałęzieniem.', 'Szare drewno bez pąków jest martwe.', 'Zeszłoroczne, zaschnięte owoce to źródło brunatnej zgnilizny.', 'Krótkopędy z grubymi pąkami to przyszłe jabłka: zostają.'] },
-    { id: 'staruszka', name: 'Zaniedbana stara jabłoń', age: 'ok. 40 lat', limit: 0.33, waterSpare: 3,
+    { id: 'staruszka', species: 'jablon', wide: 1.6, name: 'Zaniedbana stara jabłoń', age: 'ok. 40 lat', limit: 0.33, spare: { type: 'water', n: 3 },
       brief: 'Nikt jej nie ciął od lat. Wszystkiego naraz naprawić się nie da: odmładzanie rozkłada się na 2–3 lata.',
       tips: ['Najpierw martwe, chore i złamane, potem krzyżujące się.', 'Nie więcej niż ok. 1/3 korony w jednym roku.', 'Dwa, trzy wilki mogą zostać: przydadzą się na nowe gałęzie.', 'Koronę obniża się nad boczną gałęzią, nie w dowolnym miejscu.', 'Grubych zdrowych konarów nie ruszaj.'] },
+
+    { id: 'grusza4', species: 'grusza', name: 'Młoda grusza', age: '4 lata', limit: 0.36, wide: 0.9, stake: 190,
+      brief: 'Grusza z natury rośnie stromo. Teraz decyduje się, czy będzie miała jeden przewodnik i szerokie kąty.',
+      tips: ['Zostaw jeden wierzchołek.', 'Gałęzie rosnące niemal równolegle do pnia wytnij u nasady.', 'Czysty pień do ok. 50 cm.', 'Mocne cięcie młodej gruszy opóźnia owocowanie, więc nie przesadzaj.'] },
+    { id: 'grusza10', species: 'grusza', name: 'Owocująca grusza', age: '10 lat', limit: 0.33, wide: 1.1,
+      brief: 'Rodzi, ale ciągle ucieka w górę. Przyjrzyj się też końcówkom gałęzi: coś tu jest nie tak.',
+      tips: ['Czarne, jakby opalone końcówki z zaschniętymi liśćmi to zaraza ogniowa.', 'Zarazę wycinaj z zapasem ok. 50 cm zdrowego drewna albo z całą gałęzią.', 'Gałąź grubsza niż połowa przewodnika: do wycięcia.', 'Wilki tylko u nasady.'] },
+    { id: 'grusza35', species: 'grusza', name: 'Stara, wysoka grusza', age: 'ok. 35 lat', limit: 0.34, wide: 1.4, spare: { type: 'water', n: 3 },
+      brief: 'Wyrosła na sześć metrów i owocuje głównie na czubku. Obniż ją i oczyść, ale nie wszystko naraz.',
+      tips: ['Najpierw chore, martwe i złamane.', 'Wierzchołek obniż tuż nad silną boczną gałęzią.', 'Nie więcej niż ok. 1/3 korony w jednym roku.', 'Dwa, trzy wilki mogą zostać na nowe gałęzie.'] },
+
+    { id: 'sliwa3', species: 'sliwa', name: 'Młoda śliwa', age: '3 lata', limit: 0.36, wide: 0.9, stake: 170,
+      brief: 'Drewno śliwy jest kruche, więc kąty rozwidleń są tu ważniejsze niż u jabłoni.',
+      tips: ['Ostre rozwidlenia usuń teraz, póki rany są małe.', 'Odrosty z podkładki wycinaj przy samej ziemi.', 'Czysty pień do ok. 50 cm.', 'Zdrowych pędów nie skracaj.'] },
+    { id: 'sliwa8', species: 'sliwa', name: 'Śliwa w pełni owocowania', age: '8 lat', limit: 0.33, wide: 1.1,
+      brief: 'Zostały na niej zeszłoroczne śliwki, a z jednej gałęzi coś wycieka.',
+      tips: ['Bursztynowa guma na korze to znak chorego drewna: tnij przed nią.', 'Zaschnięte śliwki zarażają nowe owoce, więc usuń wszystkie.', 'Śliwa lubi umiarkowane cięcie.', 'Białe pąki to przyszłe owoce.'] },
+    { id: 'sliwa20', species: 'sliwa', name: 'Stara śliwa o otwartej koronie', age: '20 lat', limit: 0.33, wide: 1.4, spare: { type: 'water', n: 2 },
+      brief: 'Nie ma przewodnika, tylko pięć konarów rozłożonych jak miska. Środek ma pozostać pusty i jasny.',
+      tips: ['Nie ruszaj pięciu głównych konarów: duże rany śliwa goi bardzo źle.', 'Wszystko, co wraca do środka, wytnij.', 'Martwe, gumujące i złamane gałęzie usuń w pierwszej kolejności.', 'Poszukaj odrostów przy pniu.'] },
+
+    { id: 'leszczyna3', species: 'leszczyna', name: 'Młody krzew', age: '3 lata', limit: 0.36, wide: 0.9,
+      brief: 'Krzew wypuścił więcej pędów, niż potrzebuje. Wybierz szkielet.',
+      tips: ['Zostaw 6–10 najsilniejszych pędów rozłożonych dookoła.', 'Cienkie i słabe wytnij przy samej ziemi.', 'Pęd leżący tuż nad ziemią do niczego się nie przyda.', 'Mocnych pędów nie skracaj.'] },
+    { id: 'leszczyna8', species: 'leszczyna', name: 'Owocujący krzew', age: '8 lat', limit: 0.36, wide: 1.1, spare: { type: 'sprout', n: 2, must: true },
+      brief: 'Pierwsze pędy już się starzeją. Czas zacząć ich wymianę na młode.',
+      tips: ['Pędy starsze niż ok. 7–8 lat wytnij przy ziemi. Wiek zobaczysz po najechaniu.', 'Z cienkich odrostów zostaw dwa na wymianę, resztę wytnij.', 'Kuliste, rozdęte pąki to wielkopąkowiec: wytnij taką gałązkę.', 'Środek krzewu ma być widny.'] },
+    { id: 'leszczyna20', species: 'leszczyna', name: 'Zagęszczony stary krzew', age: '20 lat', limit: 0.38, wide: 1.4, spare: { type: 'sprout', n: 3, must: true },
+      brief: 'Gąszcz: stare grube pędy, las odrostów i ciemny środek. Orzechy zostały tylko na obrzeżach.',
+      tips: ['Najstarsze, grube pędy wytnij przy samej ziemi.', 'Zostaw trzy odrosty: zastąpią wycięte pędy.', 'Usuń to, co martwe, złamane, leżące i rosnące do środka.', 'Kuliste, rozdęte pąki wytnij razem z gałązką.'] },
   ];
 
   Sad.generate = function (id, seed) {
     const t = new Tree(id, seed);
     make[id](t);
     t.scenario = Sad.SCENARIOS.find((s) => s.id === id);
+    t.species = Sad.SPECIES.find((s) => s.id === t.scenario.species);
     return t.finish();
   };
   Object.assign(Sad, { pointAt, dirAt, radiusAt });

@@ -7,7 +7,23 @@
 
   /* ---------- sad: wybór drzewka ---------- */
   const bg = new Sad.View($('startBg'));
-  const picks = Sad.SCENARIOS.map((sc) => {
+  let picks = [];
+  Sad.SPECIES.forEach((sp) => {
+    const b = document.createElement('button');
+    b.textContent = sp.name; b.dataset.id = sp.id;
+    b.onclick = () => { plant(sp); drawStart(); };
+    $('species').append(b);
+  });
+  function plant(sp) {
+    const list = Sad.SCENARIOS.filter((s) => s.species === sp.id);
+    document.querySelectorAll('#species button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === sp.id));
+    $('season').textContent = sp.intro;
+    bg.spring = sp.spring;
+    $('row').replaceChildren();
+    $('row').style.setProperty('--cols', list.map((s) => s.wide + 'fr').join(' '));
+    picks = list.map(addPick);
+  }
+  function addPick(sc) {
     const el = document.createElement('button');
     el.className = 'pick';
     const c = document.createElement('canvas');
@@ -18,7 +34,7 @@
     view.setTree(Sad.generate(sc.id, seed));
     el.onclick = () => open(sc.id, seed);
     return { view, el };
-  });
+  }
   function drawStart() {
     bg.resize(); bg.g.setTransform(bg.d, 0, 0, bg.d, 0, 0); bg.background(true);
     // wspólna skala dla wszystkich drzew, z lekkim podbiciem najmniejszych
@@ -43,7 +59,7 @@
     $('start').hidden = true; $('play').hidden = false; $('report').hidden = true;
     $('tools').hidden = $('help').hidden = false;
     const sc = tree.scenario;
-    $('treeName').textContent = sc.name; $('treeAge').textContent = sc.age;
+    $('treeName').textContent = sc.name; $('treeAge').textContent = `${tree.species.name}, ${sc.age}`;
     $('brief').textContent = sc.brief;
     $('tips').replaceChildren(...sc.tips.map((t) => { const li = document.createElement('li'); li.textContent = t; return li; }));
     $('lim').style.left = sc.limit * 100 * GAUGE + '%';
@@ -154,9 +170,10 @@
     const b = tree.branches[h.b], d = 2 * Sad.radiusAt(b, h.s);
     const at = Sad.place(tree, cuts.concat(h), h);
     const where = b.parent < 0 ? `na wysokości ${Math.round(Sad.pointAt(b, h.s).y)} cm`
-      : at.at === 'base' ? 'przy nasadzie, za obrączką' : at.at === 'lateral' ? 'tuż za odgałęzieniem' : `${Math.max(1, Math.round(h.s - b.collar))} cm od nasady`;
+      : at.at === 'base' ? (b.kind === 'stem' ? 'przy samej ziemi' : 'przy nasadzie, za obrączką') : at.at === 'lateral' ? 'tuż za odgałęzieniem' : `${Math.max(1, Math.round(h.s - b.collar))} cm od ${b.kind === 'stem' ? 'ziemi' : 'nasady'}`;
     const lines = [`Cięcie ${where}`, `Średnica ${Sad.cm(d)}, ${d < 2.5 ? 'sekator' : d < 4.5 ? 'nożyce dwuręczne' : 'piła'}`];
-    if (b.parent === 0 && b.kind === 'limb') {
+    if (b.kind === 'stem') lines.push(b.age === 1 ? 'Wiek: 1 rok' : `Wiek: ok. ${b.age} lat`.replace(/([234]) lat$/, (m, d) => (b.age > 10 ? m : d + ' lata')));
+    if (b.parent === 0 && b.kind === 'limb' && !tree.isVase) {
       lines.push(`Grubość: ${Math.round((100 * b.r0) / Sad.radiusAt(tree.branches[0], b.s0))}% przewodnika`);
     }
     const t = document.createElement('b');
@@ -244,9 +261,9 @@
     if (r.fatal) return 'Tego drzewa już nie ma';
     if (r.score >= 90) return 'Ręka sadownika';
     if (r.score >= 75) return 'Dobra robota';
-    if (r.score >= 55) return 'Drzewo będzie zadowolone';
+    if (r.score >= 55) return (tree.isBush ? 'Krzew' : 'Drzewo') + ' na tym skorzysta';
     if (r.score >= 30) return 'Jest nad czym popracować';
-    return cuts.length ? 'Drzewo odchoruje to cięcie' : 'Sekator został w kieszeni';
+    return cuts.length ? (tree.isBush ? 'Krzew' : 'Drzewo') + ' odchoruje to cięcie' : 'Sekator został w kieszeni';
   }
   function item(key, mark, color, title, text) {
     const el = document.createElement('button');
@@ -277,7 +294,9 @@
       const h = document.createElement('h3'); h.textContent = `Przeoczone (${r.missed.length})`; out.push(h);
       r.missed.forEach((m, n) => out.push(item('m' + n, '!', '#7a2b8a', m.title, m.text)));
     } else if (!r.fatal) note('Nic nie zostało przeoczone.');
-    if (r.spared.length && r.items.length) note(`Na drzewie: ${plural(r.spared.length, 'zostawiony wilk', 'zostawione wilki', 'zostawionych wilków')}. Przy odmładzaniu to w porządku: da się je przygiąć i zrobić z nich nowe gałęzie.`);
+    if (r.short > 0 && r.items.length) note(`Zabrakło odrostów na wymianę: powinny zostać ${tree.scenario.spare.n}. Bez nich nie będzie czym zastąpić starzejących się pędów.`);
+    else if (tree.isBush && r.spared.length && r.items.length) note('Zostawione odrosty to dobry ruch: za kilka lat zastąpią najstarsze pędy.');
+    else if (r.spared.length && r.items.length) note(`Na drzewie: ${plural(r.spared.length, 'zostawiony wilk', 'zostawione wilki', 'zostawionych wilków')}. Przy odmładzaniu to w porządku: da się je przygiąć i zrobić z nich nowe gałęzie.`);
     if (r.corrected) note(`${plural(r.corrected, 'cięcie poprawione', 'cięcia poprawione', 'cięć poprawionych')} późniejszym, bliżej nasady: liczy się tylko efekt końcowy.`);
     $('list').replaceChildren(...out); $('list').scrollTop = 0;
     $('tools').hidden = $('help').hidden = true; $('report').hidden = false;
@@ -316,6 +335,7 @@
     if ($('play').hidden) return drawStart();
     view.resize(); paint();
   });
+  plant(Sad.SPECIES[0]);
   drawStart();
   /* Do podglądu w konsoli i testów w przeglądarce. */
   Sad.debug = () => ({ view, tree, cuts, report });
