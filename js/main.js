@@ -60,7 +60,9 @@
 
   function inset() {
     if (report) return small.matches ? { t: 62, r: 0, b: view.h * 0.54, l: 0 } : { t: 64, r: Math.min(430, view.w * 0.44), b: 10, l: 0 };
-    return { t: 66, r: 10, b: 104, l: small.matches ? 10 : Math.min(290, view.w * 0.2) };
+    // równe marginesy: drzewo stoi na środku ekranu, a ściąga go nie zasłania
+    const side = small.matches ? 10 : Math.min(290, view.w * 0.2);
+    return { t: 66, r: side, b: 104, l: side };
   }
   function refresh() {
     const f = Sad.removedFraction(tree, cuts);
@@ -186,7 +188,7 @@
     pointers.set(e.pointerId, p);
     if (pointers.size === 2) {
       const [a, b] = [...pointers.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (pinch) view.zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, d / pinch);
+      if (pinch) view.zoomAt((a.y + b.y) / 2, d / pinch);
       pinch = d; view.px += dx / 2; view.py += dy / 2;
     }
     paint();
@@ -211,7 +213,8 @@
   stage.addEventListener('wheel', (e) => {
     e.preventDefault();
     const p = pos(e);
-    view.zoomAt(p.x, p.y, Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * 0.006));
+    if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) view.px -= e.deltaX;
+    else view.zoomAt(p.y, Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * 0.006));
     aim(p, 9);
   }, { passive: false });
 
@@ -221,7 +224,7 @@
     if (calm.matches) view.yaw = to; else spin = { from: view.yaw, to, t0: performance.now() };
     paint();
   }
-  const zoomBtn = (f) => { hover = null; $('tip').hidden = true; view.zoomAt(view.w / 2, view.h / 2, f); paint(); };
+  const zoomBtn = (f) => { hover = null; $('tip').hidden = true; view.zoomAt(view.h / 2, f); paint(); };
   $('left').onclick = () => turn((spin ? spin.to : view.yaw) - 0.7);
   $('right').onclick = () => turn((spin ? spin.to : view.yaw) + 0.7);
   $('zin').onclick = () => zoomBtn(1.4);

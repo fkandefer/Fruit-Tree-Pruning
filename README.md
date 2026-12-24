@@ -13,7 +13,8 @@ GitHub Pages: Settings → Pages → Deploy from a branch → `main`, katalog `/
 
 - klik w gałąź: cięcie (na telefonie pierwsze dotknięcie pokazuje cięcie, drugie tnie)
 - przeciągnięcie albo strzałki: obrót drzewa
-- kółko albo dwa palce: przybliżenie
+- kółko albo dwa palce: przybliżenie (pień zostaje na środku)
+- Shift + przeciągnięcie: przesunięcie na boki przy przybliżeniu
 - Ctrl/Cmd+Z: cofnięcie
 
 ## Pliki

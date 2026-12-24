@@ -46,6 +46,10 @@
       const w = Math.max(80, this.w - inset.l - inset.r), h = Math.max(80, this.h - inset.t - inset.b);
       const base = Math.min((h * 0.86) / this.tree.height, (w * 0.94) / (this.reach * 2));
       this.k = base * this.zoom;
+      // przesunięcie tylko w granicach drzewa; przy oddalaniu samo wraca do środka
+      const grow = this.k - base, side = this.reach * grow;
+      this.px = Math.max(-side, Math.min(side, this.px));
+      this.py = Math.max(0, Math.min(this.tree.height * grow, this.py));
       this.cx = inset.l + w / 2 + this.px;
       this.gy = inset.t + h * 0.93 + this.py;
     }
@@ -53,11 +57,12 @@
       const c = Math.cos(this.yaw), s = Math.sin(this.yaw);
       return { x: this.cx + (p.x * c + p.z * s) * this.k, y: this.gy - p.y * this.k, d: p.z * c - p.x * s };
     }
-    zoomAt(x, y, f) {
+    /* W pionie zoom podąża za kursorem, w poziomie pień trzyma się środka. */
+    zoomAt(y, f) {
       const z = Math.max(1, Math.min(9, this.zoom * f));
       f = z / this.zoom;
       this.zoom = z;
-      this.px += (this.cx - x) * (f - 1);
+      this.px *= f;
       this.py += (this.gy - y) * (f - 1);
       if (z === 1) this.reset();
       this.layout();
