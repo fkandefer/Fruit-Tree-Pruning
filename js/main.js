@@ -335,7 +335,8 @@
     const h = document.createElement('h2'); h.textContent = st.title;
     $('lBody').replaceChildren(h, ...st.parts.map(para)); $('lBody').scrollTop = 0;
     $('lPrev').disabled = n === 0;
-    $('lNav').hidden = st.kind === 'end'; $('lEnd').hidden = st.kind !== 'end';
+    // nawigacja stoi zawsze w tym samym miejscu; na końcu tylko gaśnie
+    $('lNext').disabled = $('lAuto').disabled = st.kind === 'end'; $('lEnd').hidden = st.kind !== 'end';
     refresh();
     let read = st.parts.reduce((a, p) => a + p[1].length, 0) * 45;
     if (st.kind === 'cut') {
