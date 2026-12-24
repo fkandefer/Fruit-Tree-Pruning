@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Przycinanie jabłoni</title>
+<meta name="description" content="Gra przeglądarkowa: przytnij jabłoń i dowiedz się, które cięcia były dobre, a które złe i dlaczego.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='19' r='11' fill='%23c23a26'/><path d='M16 10V3' stroke='%2362442f' stroke-width='3'/><path d='M17 7q6-5 10-2-4 5-10 2' fill='%232f7d4a'/></svg>">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<main id="start" class="screen">
+  <canvas id="startBg" aria-hidden="true"></canvas>
+  <header class="intro">
+    <h1>Przycinanie jabłoni</h1>
+    <p>Koniec lutego, drzewa jeszcze śpią. Wybierz jabłoń, przytnij ją po swojemu, a na koniec zobacz, które cięcia jej pomogły, a które zaszkodziły.</p>
+  </header>
+  <div id="row" class="row" role="group" aria-label="Wybór drzewka"></div>
+</main>
+
+<main id="play" class="screen" hidden>
+  <canvas id="stage" aria-label="Drzewo do przycięcia"></canvas>
+
+  <div class="bar">
+    <button id="back" class="btn quiet" aria-label="Wróć do sadu">← Sad</button>
+    <div class="who"><strong id="treeName"></strong><span id="treeAge"></span></div>
+    <div class="gauge" id="gauge">
+      <span>Zdjęte z korony <b id="gone">0%</b></span>
+      <i><u id="fill"></u><s id="lim"></s></i>
+    </div>
+  </div>
+
+  <aside id="help" class="help">
+    <button id="helpToggle" aria-expanded="true" aria-controls="helpBody">Ściąga</button>
+    <div id="helpBody"><p id="brief"></p><ul id="tips"></ul></div>
+  </aside>
+
+  <div id="tip" class="tip" hidden></div>
+  <p id="hint" class="hint"></p>
+
+  <div class="tools" id="tools">
+    <button id="left" class="btn quiet" aria-label="Obróć w lewo">⟲</button>
+    <button id="right" class="btn quiet" aria-label="Obróć w prawo">⟳</button>
+    <button id="zin" class="btn quiet" aria-label="Przybliż">+</button>
+    <button id="zout" class="btn quiet" aria-label="Oddal">−</button>
+    <button id="undo" class="btn quiet" disabled>Cofnij</button>
+    <button id="done" class="btn main">Gotowe, oceń</button>
+  </div>
+
+  <section id="report" class="report" aria-label="Ocena cięcia" hidden>
+    <div class="sum">
+      <div class="score"><b id="score"></b><span>na 100</span></div>
+      <div><h2 id="grade"></h2><p id="summary"></p></div>
+    </div>
+    <div class="modes" role="group" aria-label="Co pokazać na drzewie">
+      <button data-mode="mine" aria-pressed="true">Moje cięcia</button>
+      <button data-mode="ideal" aria-pressed="false">Wzorcowe cięcie</button>
+    </div>
+    <div id="list" class="list"></div>
+    <div class="next">
+      <button id="retry" class="btn quiet">To samo drzewko</button>
+      <button id="another" class="btn main">Nowe drzewko</button>
+    </div>
+  </section>
+</main>
+
+<script src="js/tree.js"></script>
+<script src="js/judge.js"></script>
+<script src="js/render.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

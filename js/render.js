@@ -1,0 +1,304 @@
+/* Rysowanie sadu i drzewa na canvasie: szkielet 3D rzutowany prostopadle, obracany wokół pnia. */
+(function () {
+  const Sad = globalThis.Sad;
+  const { radiusAt, pointAt } = Sad;
+  const TAU = Math.PI * 2;
+
+  const COL = {
+    sky: '#c3cfd0', far: '#9fafa8', mid: '#84968a', grass: '#8c9660', grassDark: '#7a8551', soil: '#7d6a50',
+    good: '#2f7d4a', soso: '#c98a12', bad: '#c23a26', cut: '#d8361f', wood: '#ecd3a2',
+  };
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const SKY = hex(COL.sky);
+  /* Dalsze gałęzie lekko giną w mgle: to daje poczucie głębi. */
+  const fog = (rgb, f) => `rgb(${rgb.map((c, i) => Math.round(c + (SKY[i] - c) * f)).join(',')})`;
+
+  function bark(b) {
+    if (b.dead) return [[104, 99, 92], [158, 152, 142], [190, 185, 175]];
+    if (b.tag && b.tag.type === 'sucker') return [[62, 62, 34], [112, 112, 62], [147, 146, 92]];
+    if (b.kind === 'shoot' || b.age === 1) return [[74, 38, 30], [128, 70, 54], [168, 108, 86]];
+    if (b.age <= 4) return [[62, 44, 34], [110, 82, 62], [146, 116, 91]];
+    return [[52, 42, 34], [98, 82, 67], [134, 117, 98]];
+  }
+
+  class View {
+    constructor(canvas) {
+      this.canvas = canvas;
+      this.g = canvas.getContext('2d');
+      this.yaw = 0.4;
+      this.reset();
+    }
+    reset() { this.zoom = 1; this.px = 0; this.py = 0; }
+    setTree(tree) {
+      this.tree = tree;
+      this.reach = 40;
+      tree.branches.forEach((b) => b.pts.forEach((p) => { this.reach = Math.max(this.reach, Math.hypot(p.x, p.z)); }));
+      this.reset();
+    }
+    resize() {
+      const r = this.canvas.getBoundingClientRect(), d = Math.min(2, globalThis.devicePixelRatio || 1);
+      this.w = r.width; this.h = r.height; this.d = d;
+      this.canvas.width = Math.round(r.width * d); this.canvas.height = Math.round(r.height * d);
+    }
+    /* inset: miejsce zajęte przez panele { t, r, b, l } */
+    layout(inset) {
+      this.inset = inset = inset || this.inset || { t: 0, r: 0, b: 0, l: 0 };
+      const w = Math.max(80, this.w - inset.l - inset.r), h = Math.max(80, this.h - inset.t - inset.b);
+      const base = Math.min((h * 0.86) / this.tree.height, (w * 0.94) / (this.reach * 2));
+      this.k = base * this.zoom;
+      this.cx = inset.l + w / 2 + this.px;
+      this.gy = inset.t + h * 0.93 + this.py;
+    }
+    project(p) {
+      const c = Math.cos(this.yaw), s = Math.sin(this.yaw);
+      return { x: this.cx + (p.x * c + p.z * s) * this.k, y: this.gy - p.y * this.k, d: p.z * c - p.x * s };
+    }
+    zoomAt(x, y, f) {
+      const z = Math.max(1, Math.min(9, this.zoom * f));
+      f = z / this.zoom;
+      this.zoom = z;
+      this.px += (this.cx - x) * (f - 1);
+      this.py += (this.gy - y) * (f - 1);
+      if (z === 1) this.reset();
+      this.layout();
+    }
+
+    background(plain) {
+      const { g, w, h } = this;
+      const hz = plain ? h * 0.66 : this.gy - 26 - 34 * Math.min(2, this.zoom);
+      g.fillStyle = COL.sky; g.fillRect(0, 0, w, h);
+      const off = (this.yaw / TAU) * 1600;
+      const ridge = (col, y, amp, sp, f) => {
+        g.fillStyle = col; g.beginPath(); g.moveTo(0, h);
+        for (let x = 0; x <= w + 12; x += 12) {
+          const u = ((x + off * sp) / 1600) * TAU;
+          g.lineTo(x, y - amp * (0.5 + 0.3 * Math.sin(u * f) + 0.2 * Math.sin(u * f * 2 + 1.7)));
+        }
+        g.lineTo(w, h); g.fill();
+      };
+      ridge('#b3c1bf', hz, 74, 1, 1);
+      ridge(COL.far, hz, 34, 1, 3);
+      // odległe rzędy sadu
+      g.strokeStyle = COL.mid; g.lineCap = 'round';
+      for (let row = 0; row < 2; row++) {
+        const step = 40 + row * 40, H = 24 + row * 22, yy = hz + 3 + row * 9;
+        g.lineWidth = 1.2 + row * 0.8;
+        const m = ((off * (row + 1)) % step + step) % step;
+        g.beginPath();
+        for (let x = -m; x < w + step; x += step) {
+          g.moveTo(x, yy); g.lineTo(x, yy - H);
+          for (let j = 0; j < 4; j++) {
+            const y = yy - H * (0.32 + j * 0.17), l = H * (0.42 - j * 0.08);
+            g.moveTo(x - l, y - l * 0.45); g.lineTo(x, y); g.lineTo(x + l, y - l * 0.4);
+          }
+        }
+        g.stroke();
+      }
+      g.fillStyle = COL.grass; g.fillRect(0, hz + 2, w, h);
+      g.fillStyle = COL.grassDark;
+      for (let i = 0; i < 90; i++) {
+        const q = (i * 0.61803) % 1, y = hz + 8 + q * q * (h - hz), sp = 1 + q * 2;
+        const x = ((((i * 197.3 - off * sp) % (w + 60)) + w + 60) % (w + 60)) - 30;
+        g.fillRect(x, y, 8 + q * 22, 1 + q * 1.5);
+      }
+    }
+    ground() {
+      const { g } = this;
+      const r = Math.max(26, this.reach * 0.55) * this.k;
+      g.fillStyle = COL.soil;
+      g.beginPath(); g.ellipse(this.cx, this.gy, r, Math.max(5, r * 0.09), 0, 0, TAU); g.fill();
+      if (this.tree.id === 'okulant' || this.tree.id === 'trzylatek') {
+        // palik
+        const a = this.project({ x: -7, y: 0, z: -6 }), b = this.project({ x: -7, y: this.tree.id === 'okulant' ? 130 : 180, z: -6 });
+        g.lineCap = 'butt'; g.lineWidth = 4.5 * this.k; g.strokeStyle = '#a58a5f';
+        g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+      }
+    }
+
+    /* Kopczyk ziemi zasłaniający dół pnia. */
+    mound() {
+      const { g } = this, r = Math.max(5, this.tree.branches[0].r0 * 2.1 * this.k), y = this.gy;
+      g.fillStyle = COL.soil; g.beginPath();
+      g.moveTo(this.cx - r, y); g.quadraticCurveTo(this.cx, y - r * 0.5, this.cx + r, y);
+      g.quadraticCurveTo(this.cx, y + r * 1.1, this.cx - r, y); g.fill();
+    }
+
+    /* Odcinek gałęzi od s0 do s1 jako lista rzutowanych punktów z promieniem. */
+    path(b, s0, s1) {
+      const n = b.pts.length - 1, out = [];
+      const put = (s) => { const p = this.project(pointAt(b, s)); p.r = radiusAt(b, s) * this.k; p.s = s; out.push(p); };
+      put(s0);
+      for (let i = 1; i < n; i++) { const s = (i / n) * b.len; if (s > s0 + 0.01 && s < s1 - 0.01) put(s); }
+      put(Math.min(s1, b.len));
+      return out;
+    }
+    line(pts, style, wf, min, dx, dy) {
+      const { g } = this;
+      g.strokeStyle = style;
+      for (let i = 1; i < pts.length; i++) {
+        const a = pts[i - 1], b = pts[i];
+        g.lineWidth = Math.max(min, (a.r + b.r) * wf);
+        g.beginPath(); g.moveTo(a.x + dx * a.r, a.y + dy * a.r); g.lineTo(b.x + dx * b.r, b.y + dy * b.r); g.stroke();
+      }
+    }
+    branch(b, s0, s1) {
+      const { g, k } = this;
+      const pts = this.path(b, s0, s1);
+      const depth = pts.reduce((a, p) => a + p.d, 0) / pts.length / this.reach;
+      const f = Math.max(0, Math.min(0.42, 0.16 - depth * 0.26));
+      const [dark, base, light] = bark(b);
+      g.lineCap = 'round';
+      this.line(pts, fog(dark, f), 1, 1.1, 0, 0);
+      const thick = b.r0 * k;
+      if (thick > 1.1) {
+        this.line(pts, fog(base, f), 0.74, 0.7, -0.12, -0.12);
+        if (thick > 2) this.line(pts, fog(light, f), 0.26, 0.5, -0.38, -0.26);
+      }
+      if (thick > 7 && b.kind !== 'shoot') {
+        // spękania kory
+        g.strokeStyle = fog(dark, f); g.lineWidth = Math.max(0.6, 0.18 * k); g.globalAlpha = 0.5; g.beginPath();
+        for (let s = Math.max(s0, 3), i = 0; s < s1; s += 5.5, i++) {
+          const r = radiusAt(b, s); if (r * k < 5) break;
+          const p = this.project(pointAt(b, s)), q = this.project(pointAt(b, Math.min(b.len, s + 4)));
+          const o = (((i * 0.618 + b.shape) % 1) - 0.5) * 1.3 * r * k;
+          const L = Math.hypot(q.x - p.x, q.y - p.y) || 1, nx = -(q.y - p.y) / L, ny = (q.x - p.x) / L;
+          g.moveTo(p.x + nx * o, p.y + ny * o); g.lineTo(q.x + nx * o * 0.8, q.y + ny * o * 0.8);
+        }
+        g.stroke(); g.globalAlpha = 1;
+      }
+      this.buds(b, s0, s1, f);
+      const t = b.tag;
+      if (t && t.type === 'canker' && t.site >= s0 && t.site <= s1) this.canker(b, t.site, f);
+      if (t && t.type === 'mummy' && s1 >= b.len) {
+        const p = pts[pts.length - 1], r = Math.max(2.5, 2.6 * k);
+        g.fillStyle = '#3b241c'; g.beginPath(); g.ellipse(p.x, p.y + r * 0.8, r * 0.85, r, 0.2, 0, TAU); g.fill();
+        g.fillStyle = '#7a5442';
+        [[-0.3, 0.5], [0.25, 0.9], [-0.1, 1.2]].forEach(([x, y]) => { g.beginPath(); g.arc(p.x + x * r, p.y + y * r, r * 0.16, 0, TAU); g.fill(); });
+      }
+      if (t && t.type === 'broken' && t.site > s0 && t.site < s1) {
+        const p = this.project(pointAt(b, t.site)), r = Math.max(2, radiusAt(b, t.site) * k * 1.5);
+        g.fillStyle = COL.wood; g.beginPath();
+        g.moveTo(p.x - r, p.y + r * 0.4); g.lineTo(p.x - r * 0.5, p.y - r * 1.3); g.lineTo(p.x, p.y - r * 0.3);
+        g.lineTo(p.x + r * 0.6, p.y - r * 1.5); g.lineTo(p.x + r, p.y + r * 0.4); g.fill();
+      }
+    }
+    buds(b, s0, s1, f) {
+      if (b.dead) return;
+      const { g, k } = this;
+      if (b.kind === 'spur') {
+        if (b.tag || s1 < b.len) return;
+        const p = this.project(b.pts[b.pts.length - 1]), r = Math.max(1.3, 0.62 * k);
+        g.fillStyle = fog([150, 104, 84], f); g.beginPath(); g.arc(p.x, p.y, r, 0, TAU); g.fill();
+        if (k > 2.5) { g.fillStyle = fog([205, 176, 152], f); g.beginPath(); g.arc(p.x - r * 0.3, p.y - r * 0.3, r * 0.4, 0, TAU); g.fill(); }
+      } else if ((b.kind === 'shoot' || b.age === 1) && k > 1.6) {
+        g.fillStyle = fog([92, 48, 38], f);
+        for (let s = Math.max(s0, 5), i = 0; s < s1; s += 4.5, i++) {
+          const p = this.project(pointAt(b, s)), r = radiusAt(b, s) * k + 0.4, o = i % 2 ? 1 : -1;
+          g.beginPath(); g.arc(p.x + o * r, p.y - r * 0.4, Math.max(0.7, 0.26 * k), 0, TAU); g.fill();
+        }
+      }
+    }
+    canker(b, s, f) {
+      const { g, k } = this;
+      const p = this.project(pointAt(b, s)), q = this.project(pointAt(b, s + 3)), r = Math.max(3, radiusAt(b, s) * k * 1.7);
+      g.save(); g.translate(p.x, p.y); g.rotate(Math.atan2(q.y - p.y, q.x - p.x));
+      const e = (rx, ry, c) => { g.fillStyle = c; g.beginPath(); g.ellipse(0, 0, rx, ry, 0, 0, TAU); g.fill(); };
+      e(r * 1.9, r, fog([134, 98, 74], f)); e(r * 1.45, r * 0.7, fog([92, 32, 22], f)); e(r * 0.8, r * 0.34, '#24100c');
+      g.restore();
+    }
+    wound(b, s) {
+      const { g } = this;
+      const p = this.project(pointAt(b, s)), q = this.project(pointAt(b, Math.max(0, s - 2)));
+      const r = Math.max(1.8, radiusAt(b, s) * this.k * 1.05);
+      g.save(); g.translate(p.x, p.y); g.rotate(Math.atan2(p.y - q.y, p.x - q.x));
+      g.fillStyle = '#6b4a2c'; g.beginPath(); g.ellipse(0, 0, r * 0.62, r, 0, 0, TAU); g.fill();
+      g.fillStyle = COL.wood; g.beginPath(); g.ellipse(0, 0, r * 0.46, r * 0.8, 0, 0, TAU); g.fill();
+      g.restore();
+    }
+
+    order() {
+      const c = Math.cos(this.yaw), s = Math.sin(this.yaw);
+      return this.tree.branches.map((b) => {
+        const m = b.pts[b.pts.length >> 1];
+        return { b, z: b.parent < 0 ? 0 : m.z * c - m.x * s };
+      }).sort((a, b) => a.z - b.z);
+    }
+    drawTree(keep, cuts) {
+      const at = new Map((cuts || []).map((c) => [c.b, c.s]));
+      this.order().forEach(({ b }) => {
+        const k = keep ? keep[b.id] : b.len + 1;
+        if (k <= 0) return;
+        this.branch(b, 0, Math.min(k, b.len));
+        if (k < b.len && at.has(b.id)) this.wound(b, k);
+      });
+      this.mound();
+    }
+    /* Wszystko, co odpada przy danym cięciu, jednym kolorem. */
+    overlay(cut, keepNow, style, alpha) {
+      const { g } = this;
+      const k = Sad.keep(this.tree, [cut]);
+      g.save(); g.globalAlpha = alpha; g.lineCap = 'round';
+      this.tree.branches.forEach((b) => {
+        const lim = keepNow ? Math.min(keepNow[b.id], b.len) : b.len;
+        if (k[b.id] >= lim) return;
+        this.line(this.path(b, k[b.id], lim), style, 1, 1.4, 0, 0);
+      });
+      g.restore();
+    }
+    blade(b, s, color) {
+      const { g } = this;
+      const p = this.project(pointAt(b, s)), q = this.project(pointAt(b, Math.max(0, s - 2))), e = this.project(pointAt(b, s + 2));
+      const L = Math.hypot(e.x - q.x, e.y - q.y) || 1, nx = -(e.y - q.y) / L, ny = (e.x - q.x) / L;
+      const r = radiusAt(b, s) * this.k + 9;
+      g.lineCap = 'butt';
+      [['#fffaf0', 5], [color, 2.5]].forEach(([c, w]) => {
+        g.strokeStyle = c; g.lineWidth = w;
+        g.beginPath(); g.moveTo(p.x - nx * r, p.y - ny * r); g.lineTo(p.x + nx * r, p.y + ny * r); g.stroke();
+      });
+    }
+    marker(p, text, color, on) {
+      const { g } = this, r = on ? 15 : 11;
+      g.beginPath(); g.arc(p.x, p.y, r, 0, TAU); g.fillStyle = color; g.fill();
+      g.lineWidth = on ? 3 : 2; g.strokeStyle = '#fffaf0'; g.stroke();
+      g.fillStyle = '#fff'; g.font = `700 ${on ? 14 : 11}px system-ui, sans-serif`;
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, p.x, p.y + 0.5);
+    }
+
+    /* Najbliższa widoczna gałąź pod kursorem i miejsce cięcia (z przyciąganiem). */
+    pick(x, y, keep, tol) {
+      let best = null;
+      this.tree.branches.forEach((b) => {
+        const lim = Math.min(keep[b.id], b.len);
+        const lo = b.collar * 0.6;
+        if (lim <= lo) return;
+        const pts = this.path(b, lo, lim);
+        for (let i = 1; i < pts.length; i++) {
+          const a = pts[i - 1], c = pts[i], dx = c.x - a.x, dy = c.y - a.y;
+          const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+          const r = a.r + (c.r - a.r) * t, d = Math.hypot(a.x + dx * t - x, a.y + dy * t - y) - r;
+          if (d > tol) continue;
+          const score = d > 0 ? d : -1 + r * 0.01 - (a.d / this.reach) * 0.3;
+          if (!best || score < best.score) best = { score, b, s: a.s + (c.s - a.s) * t };
+        }
+      });
+      if (!best) return null;
+      const b = best.b;
+      let s = Math.max(b.parent < 0 ? 4 : b.collar, best.s), near = 11;
+      const here = this.project(pointAt(b, s));
+      const snaps = b.parent < 0 ? [] : [b.collar];
+      b.kids.forEach((id) => {
+        const c = this.tree.branches[id];
+        if (c.kind !== 'spur' && c.len > 8 && keep[id] > c.len * 0.5) snaps.push(c.s0 + c.r0 + 0.5);
+      });
+      snaps.forEach((v) => {
+        if (v >= Math.min(keep[b.id], b.len)) return;
+        const p = this.project(pointAt(b, v)), d = Math.hypot(p.x - here.x, p.y - here.y);
+        if (d < near) { near = d; s = v; }
+      });
+      if (s >= Math.min(keep[b.id], b.len) - 0.3) return null;
+      return { b: b.id, s };
+    }
+  }
+
+  Object.assign(Sad, { View, COL });
+})();

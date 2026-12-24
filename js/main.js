@@ -1,0 +1,319 @@
+(function () {
+  const Sad = globalThis.Sad;
+  const $ = (id) => document.getElementById(id);
+  const calm = matchMedia('(prefers-reduced-motion: reduce)');
+  const small = matchMedia('(max-width: 760px)');
+  const newSeed = () => 1 + Math.floor(Math.random() * 99999);
+
+  /* ---------- sad: wybór drzewka ---------- */
+  const bg = new Sad.View($('startBg'));
+  const picks = Sad.SCENARIOS.map((sc) => {
+    const el = document.createElement('button');
+    el.className = 'pick';
+    const c = document.createElement('canvas');
+    const s = document.createElement('span'), b = document.createElement('b'), m = document.createElement('small');
+    b.textContent = sc.age; m.textContent = sc.name;
+    s.append(b, m); el.append(c, s); $('row').append(el);
+    const view = new Sad.View(c), seed = newSeed();
+    view.setTree(Sad.generate(sc.id, seed));
+    el.onclick = () => open(sc.id, seed);
+    return { view, el };
+  });
+  function drawStart() {
+    bg.resize(); bg.g.setTransform(bg.d, 0, 0, bg.d, 0, 0); bg.background(true);
+    // wspólna skala dla wszystkich drzew, z lekkim podbiciem najmniejszych
+    picks.forEach(({ view: v }) => {
+      v.resize(); v.layout({ t: 0, r: 0, b: 0, l: 0 });
+      const grow = Math.pow(v.tree.height / 530, -0.45);
+      v.k = Math.min(v.k, ((v.h * 0.9) / 530) * grow);
+      v.gy = v.h - 12;
+      v.g.setTransform(v.d, 0, 0, v.d, 0, 0); v.g.clearRect(0, 0, v.w, v.h);
+      v.ground(); v.drawTree();
+    });
+  }
+
+  /* ---------- cięcie ---------- */
+  const view = new Sad.View($('stage'));
+  let tree, id, seed, cuts, hover, falling, report, mode, sel, idealCuts;
+
+  function open(newId, newSeedValue) {
+    id = newId; seed = newSeedValue;
+    tree = Sad.generate(id, seed);
+    cuts = []; hover = null; falling = []; report = null; mode = 'mine'; sel = null;
+    $('start').hidden = true; $('play').hidden = false; $('report').hidden = true;
+    $('tools').hidden = $('help').hidden = false;
+    const sc = tree.scenario;
+    $('treeName').textContent = sc.name; $('treeAge').textContent = sc.age;
+    $('brief').textContent = sc.brief;
+    $('tips').replaceChildren(...sc.tips.map((t) => { const li = document.createElement('li'); li.textContent = t; return li; }));
+    $('lim').style.left = sc.limit * 100 * GAUGE + '%';
+    $('lim').title = 'Bezpieczna granica na jeden rok';
+    setHelp(!small.matches);
+    hint(matchMedia('(pointer: coarse)').matches ? 'Dotknij gałęzi, żeby zobaczyć cięcie. Dotknij jeszcze raz, żeby ciąć.' : 'Kliknij gałąź, żeby ciąć. Przeciągnij, żeby obrócić drzewo. Kółkiem przybliżysz.');
+    view.setTree(tree); view.yaw = 0.4; view.resize();
+    refresh();
+  }
+  const GAUGE = 1.6; // cały pasek = 62% korony
+  function setHelp(on) { $('helpToggle').setAttribute('aria-expanded', on); $('helpBody').hidden = !on; }
+  $('helpToggle').onclick = () => setHelp($('helpBody').hidden);
+  function hint(t) { $('hint').textContent = t; }
+
+  function inset() {
+    if (report) return small.matches ? { t: 62, r: 0, b: view.h * 0.54, l: 0 } : { t: 64, r: Math.min(430, view.w * 0.44), b: 10, l: 0 };
+    return { t: 66, r: 10, b: 104, l: small.matches ? 10 : Math.min(290, view.w * 0.2) };
+  }
+  function refresh() {
+    const f = Sad.removedFraction(tree, cuts);
+    $('gone').textContent = Math.round(f * 100) + '%';
+    $('fill').style.width = Math.min(100, f * 100 * GAUGE) + '%';
+    $('gauge').classList.toggle('over', f > tree.scenario.limit);
+    $('undo').disabled = !cuts.length;
+    paint();
+  }
+
+  let queued = false;
+  function paint() { if (!queued) { queued = true; requestAnimationFrame(draw); } }
+  function draw(now) {
+    queued = false;
+    if (!tree || $('play').hidden) return;
+    const v = view, g = v.g;
+    if (spin) {
+      const t = Math.min(1, (now - spin.t0) / 450), e = 1 - Math.pow(1 - t, 3);
+      v.yaw = spin.from + (spin.to - spin.from) * e;
+      if (t >= 1) spin = null;
+    }
+    v.layout(inset());
+    g.setTransform(v.d, 0, 0, v.d, 0, 0);
+    v.background(); v.ground();
+    const shown = report && mode === 'ideal' ? idealCuts : report ? Sad.effective(tree, cuts) : cuts;
+    const keep = Sad.keep(tree, shown);
+    if (report && mode === 'mine') report.items.forEach((i, n) => v.overlay(i.cut, null, Sad.COL[i.verdict], sel === 'c' + n ? 0.85 : 0.3));
+    v.drawTree(keep, shown);
+    if (report && mode === 'mine') drawReport(keep);
+    if (!report && hover) {
+      v.overlay(hover, keep, Sad.COL.cut, 0.72);
+      v.blade(tree.branches[hover.b], hover.s, Sad.COL.cut);
+    }
+    falling = falling.filter((f) => now - f.t0 < 650);
+    falling.forEach((f) => {
+      const t = Math.max(0, now - f.t0) / 650;
+      g.save(); g.translate(0, t * t * v.h * 0.5);
+      v.overlay(f.cut, f.keep, '#5b4334', 1 - t); g.restore();
+    });
+    if (falling.length || spin) paint();
+  }
+  function drawReport(keep) {
+    const v = view;
+    report.missed.forEach((m, n) => {
+      const b = tree.branches[m.b], on = sel === 'm' + n;
+      const from = b.tag.zone ? b.tag.zone[1] : b.tag.site != null ? Math.min(b.tag.site, keep[b.id]) : 0;
+      v.g.save(); v.g.setLineDash([7, 6]); v.g.lineCap = 'butt'; v.g.globalAlpha = on ? 1 : 0.75; v.g.strokeStyle = '#7a2b8a'; v.g.lineWidth = on ? 5 : 3;
+      const lim = Math.min(keep[b.id], b.len);
+      if (lim > from) { v.g.beginPath(); v.path(b, from, lim).forEach((p, i) => (i ? v.g.lineTo(p.x, p.y) : v.g.moveTo(p.x, p.y))); v.g.stroke(); }
+      v.g.restore();
+    });
+    const marks = markers();
+    marks.filter((m) => m.key !== sel).forEach((m) => v.marker(m.p, m.t, m.c));
+    marks.filter((m) => m.key === sel).forEach((m) => v.marker(m.p, m.t, m.c, true));
+  }
+  function anchor(key) {
+    const n = +key.slice(1);
+    if (key[0] === 'c') { const c = report.items[n].cut; return Sad.pointAt(tree.branches[c.b], c.s); }
+    const b = tree.branches[report.missed[n].b], t = b.tag;
+    return Sad.pointAt(b, t.zone ? t.ideal : t.site != null ? t.site : b.len * 0.55);
+  }
+  function markers() {
+    return report.items.map((i, n) => ({ key: 'c' + n, t: String(n + 1), c: Sad.COL[i.verdict] }))
+      .concat(report.missed.map((m, n) => ({ key: 'm' + n, t: '!', c: '#7a2b8a' })))
+      .map((m) => Object.assign(m, { p: view.project(anchor(m.key)) }));
+  }
+
+  /* ---------- wskaźnik: celowanie, obrót, zoom ---------- */
+  const stage = $('stage'), pointers = new Map();
+  let moved = 0, pinch = 0, touchAim = null;
+  const pos = (e) => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+
+  function aim(p, tol) {
+    view.layout(inset());
+    const h = report ? null : view.pick(p.x, p.y, Sad.keep(tree, cuts), tol);
+    hover = h;
+    stage.classList.toggle('aim', !!h);
+    const tip = $('tip');
+    tip.hidden = !h;
+    if (h) {
+      describe(h, tip);
+      const w = tip.offsetWidth, hh = tip.offsetHeight;
+      tip.style.transform = `translate(${p.x + 18 + w > view.w ? Math.max(4, p.x - w - 18) : p.x + 18}px, ${Math.max(62, Math.min(view.h - hh - 8, p.y - hh - 14))}px)`;
+    }
+    paint();
+  }
+  /* Tylko fakty, które widać przy drzewie: ocena przychodzi dopiero na końcu. */
+  function describe(h, tip) {
+    const b = tree.branches[h.b], d = 2 * Sad.radiusAt(b, h.s);
+    const at = Sad.place(tree, cuts.concat(h), h);
+    const where = b.parent < 0 ? `na wysokości ${Math.round(Sad.pointAt(b, h.s).y)} cm`
+      : at.at === 'base' ? 'przy nasadzie, za obrączką' : at.at === 'lateral' ? 'tuż za odgałęzieniem' : `${Math.max(1, Math.round(h.s - b.collar))} cm od nasady`;
+    const lines = [`Cięcie ${where}`, `Średnica ${Sad.cm(d)}, ${d < 2.5 ? 'sekator' : d < 4.5 ? 'nożyce dwuręczne' : 'piła'}`];
+    if (b.parent === 0 && b.kind === 'limb') {
+      lines.push(`Grubość: ${Math.round((100 * b.r0) / Sad.radiusAt(tree.branches[0], b.s0))}% przewodnika`);
+    }
+    const t = document.createElement('b');
+    t.textContent = Sad.label(b);
+    tip.replaceChildren(t, ...lines.flatMap((l, i) => (i ? [document.createElement('br'), l] : [l])));
+  }
+  function doCut(h) {
+    if (!calm.matches) falling.push({ cut: h, keep: Sad.keep(tree, cuts), t0: performance.now() });
+    cuts.push(h); hover = null; touchAim = null; $('tip').hidden = true; hint('');
+    refresh();
+  }
+
+  stage.addEventListener('pointerdown', (e) => {
+    stage.setPointerCapture(e.pointerId);
+    pointers.set(e.pointerId, pos(e));
+    if (pointers.size === 1) moved = 0; else { moved = 99; pinch = 0; }
+  });
+  stage.addEventListener('pointermove', (e) => {
+    const p = pos(e), old = pointers.get(e.pointerId);
+    if (!old) { if (e.pointerType === 'mouse') aim(p, 9); return; }
+    const dx = p.x - old.x, dy = p.y - old.y;
+    if (pointers.size === 1) {
+      moved += Math.hypot(dx, dy);
+      if (moved < 6) return;
+      hover = null; touchAim = null; $('tip').hidden = true; spin = null;
+      if (e.shiftKey) view.px += dx; else view.yaw += dx * 0.008;
+      if (view.zoom > 1) view.py += dy;
+    }
+    pointers.set(e.pointerId, p);
+    if (pointers.size === 2) {
+      const [a, b] = [...pointers.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+      if (pinch) view.zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, d / pinch);
+      pinch = d; view.px += dx / 2; view.py += dy / 2;
+    }
+    paint();
+  });
+  stage.addEventListener('pointerup', (e) => {
+    const p = pos(e), tap = pointers.size === 1 && moved < 6;
+    pointers.delete(e.pointerId); pinch = 0;
+    if (!tap) return;
+    if (report) {
+      if (mode !== 'mine') return;
+      const near = markers().map((m) => ({ m, d: Math.hypot(m.p.x - p.x, m.p.y - p.y) })).sort((a, b) => a.d - b.d)[0];
+      if (near && near.d < 22) select(near.m.key, true);
+      return;
+    }
+    if (e.pointerType === 'mouse') { aim(p, 9); if (hover) doCut(hover); return; }
+    // dotyk: pierwsze dotknięcie pokazuje, drugie w pobliżu tnie
+    if (touchAim && hover && Math.hypot(p.x - touchAim.x, p.y - touchAim.y) < 32) { doCut(hover); return; }
+    aim(p, 20); touchAim = hover ? p : null;
+  });
+  stage.addEventListener('pointercancel', (e) => { pointers.delete(e.pointerId); pinch = 0; });
+  stage.addEventListener('pointerleave', () => { if (!touchAim) { hover = null; $('tip').hidden = true; paint(); } });
+  stage.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    const p = pos(e);
+    view.zoomAt(p.x, p.y, Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * 0.006));
+    aim(p, 9);
+  }, { passive: false });
+
+  let spin = null;
+  function turn(to) {
+    hover = null; touchAim = null; $('tip').hidden = true;
+    if (calm.matches) view.yaw = to; else spin = { from: view.yaw, to, t0: performance.now() };
+    paint();
+  }
+  const zoomBtn = (f) => { hover = null; $('tip').hidden = true; view.zoomAt(view.w / 2, view.h / 2, f); paint(); };
+  $('left').onclick = () => turn((spin ? spin.to : view.yaw) - 0.7);
+  $('right').onclick = () => turn((spin ? spin.to : view.yaw) + 0.7);
+  $('zin').onclick = () => zoomBtn(1.4);
+  $('zout').onclick = () => zoomBtn(1 / 1.4);
+  $('undo').onclick = undo;
+  function undo() { if (report || !cuts.length) return; cuts.pop(); falling = []; hover = null; refresh(); }
+  addEventListener('keydown', (e) => {
+    if ($('play').hidden) return;
+    if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(); }
+    else if (e.key === 'ArrowLeft') turn((spin ? spin.to : view.yaw) - 0.35);
+    else if (e.key === 'ArrowRight') turn((spin ? spin.to : view.yaw) + 0.35);
+  });
+
+  /* ---------- ocena ---------- */
+  const plural = (n, a, b, c) => n + ' ' + (n === 1 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? b : c);
+  function grade(r) {
+    if (r.fatal) return 'Tego drzewa już nie ma';
+    if (r.score >= 90) return 'Ręka sadownika';
+    if (r.score >= 75) return 'Dobra robota';
+    if (r.score >= 55) return 'Drzewo będzie zadowolone';
+    if (r.score >= 30) return 'Jest nad czym popracować';
+    return cuts.length ? 'Drzewo odchoruje to cięcie' : 'Sekator został w kieszeni';
+  }
+  function item(key, mark, color, title, text) {
+    const el = document.createElement('button');
+    el.className = 'item'; el.dataset.key = key; el.style.setProperty('--c', color);
+    const i = document.createElement('i'), d = document.createElement('div'), b = document.createElement('b'), s = document.createElement('span');
+    i.textContent = mark; b.textContent = title; s.textContent = text;
+    d.append(b, s); el.append(i, d);
+    el.onclick = () => select(key);
+    return el;
+  }
+  $('done').onclick = () => {
+    report = Sad.judge(tree, cuts);
+    idealCuts = Sad.ideal(tree);
+    const r = report, out = [];
+    hover = null; falling = []; sel = null; $('tip').hidden = true; hint('');
+    $('score').textContent = r.score; $('grade').textContent = grade(r);
+    $('summary').textContent = `Rozwiązane problemy: ${r.solved} z ${r.total}. Zdjęte ${Math.round(r.removed * 100)}% korony, bezpieczna granica to ok. ${Math.round(r.limit * 100)}%.`;
+    const note = (t, bad) => { const p = document.createElement('p'); p.className = 'note' + (bad ? ' bad' : ''); p.textContent = t; out.push(p); };
+    if (r.over > 0 && !r.fatal) note('Za dużo naraz. Korzenie zostały te same, więc cała ich siła pójdzie w nieliczne pąki i latem wystrzeli las wilków. Resztę lepiej rozłożyć na kolejne lata.', true);
+    const group = (v, head) => {
+      const l = r.items.map((i, n) => [i, n]).filter(([i]) => i.verdict === v);
+      if (!l.length) return;
+      const h = document.createElement('h3'); h.textContent = `${head} (${l.length})`; out.push(h);
+      l.forEach(([i, n]) => out.push(item('c' + n, n + 1, `var(--${v})`, i.title, i.text)));
+    };
+    group('bad', 'Złe cięcia'); group('soso', 'Ujdzie'); group('good', 'Dobre cięcia');
+    if (r.missed.length) {
+      const h = document.createElement('h3'); h.textContent = `Przeoczone (${r.missed.length})`; out.push(h);
+      r.missed.forEach((m, n) => out.push(item('m' + n, '!', '#7a2b8a', m.title, m.text)));
+    } else if (!r.fatal) note('Nic nie zostało przeoczone.');
+    if (r.spared.length && r.items.length) note(`Na drzewie: ${plural(r.spared.length, 'zostawiony wilk', 'zostawione wilki', 'zostawionych wilków')}. Przy odmładzaniu to w porządku: da się je przygiąć i zrobić z nich nowe gałęzie.`);
+    if (r.corrected) note(`${plural(r.corrected, 'cięcie poprawione', 'cięcia poprawione', 'cięć poprawionych')} późniejszym, bliżej nasady: liczy się tylko efekt końcowy.`);
+    $('list').replaceChildren(...out); $('list').scrollTop = 0;
+    $('tools').hidden = $('help').hidden = true; $('report').hidden = false;
+    stage.classList.remove('aim');
+    view.reset(); setMode('mine');
+  };
+  function setMode(m) {
+    mode = m;
+    document.querySelectorAll('.modes button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === m));
+    paint();
+  }
+  document.querySelectorAll('.modes button').forEach((b) => (b.onclick = () => setMode(b.dataset.mode)));
+  /* Wybór z listy obraca drzewo tak, by miejsce cięcia było z przodu i z boku pnia. */
+  function select(key, fromTree) {
+    sel = key;
+    document.querySelectorAll('.item').forEach((e) => {
+      const on = e.dataset.key === key;
+      e.classList.toggle('on', on);
+      if (on && fromTree) e.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
+    });
+    if (mode !== 'mine') setMode('mine');
+    if (fromTree) return paint();
+    const b = tree.branches[key[0] === 'c' ? report.items[+key.slice(1)].cut.b : report.missed[+key.slice(1)].b];
+    const a = b.pts[b.pts.length - 1];
+    if (Math.hypot(a.x, a.z) < 5) return paint();
+    // yaw, przy którym czubek gałęzi patrzy w prawo i lekko do widza
+    const want = Math.atan2(a.z, a.x) - 0.5;
+    const diff = Math.atan2(Math.sin(want - view.yaw), Math.cos(want - view.yaw));
+    turn(view.yaw + diff);
+  }
+  $('retry').onclick = () => open(id, seed);
+  $('another').onclick = () => open(id, newSeed());
+  $('back').onclick = () => { $('play').hidden = true; $('start').hidden = false; tree = null; drawStart(); };
+
+  addEventListener('resize', () => {
+    if ($('play').hidden) return drawStart();
+    view.resize(); paint();
+  });
+  drawStart();
+  /* Do podglądu w konsoli i testów w przeglądarce. */
+  Sad.debug = () => ({ view, tree, cuts, report });
+})();
