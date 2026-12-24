@@ -72,7 +72,7 @@
     $('lim').style.left = sc.limit * 100 * GAUGE + '%';
     $('lim').title = 'Bezpieczna granica na jeden rok';
     setHelp(!small.matches);
-    hint(matchMedia('(pointer: coarse)').matches ? 'Dotknij gałęzi, żeby zobaczyć cięcie. Dotknij jeszcze raz, żeby ciąć.' : 'Kliknij gałąź, żeby ciąć. Przeciągnij, żeby obrócić drzewo. Kółkiem przybliżysz.');
+    hint(matchMedia('(pointer: coarse)').matches ? 'Dotknij gałęzi, żeby zobaczyć cięcie, i jeszcze raz, żeby ciąć. Jeden palec obraca, dwa przesuwają i przybliżają.' : 'Kliknij gałąź, żeby ciąć. Lewy przycisk obraca, prawy przesuwa widok, kółko przybliża.');
     view.setTree(tree); view.yaw = 0.4; view.resize();
     refresh();
   }
@@ -164,7 +164,7 @@
 
   /* ---------- wskaźnik: celowanie, obrót, zoom ---------- */
   const stage = $('stage'), pointers = new Map();
-  let moved = 0, pinch = 0, touchAim = null;
+  let button = 0, moved = 0, pinch = 0, touchAim = null;
   const pos = (e) => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
 
   /* W trybie pokazowym cięcie wskazuje lekcja, więc obrót i zoom go nie gaszą. */
@@ -208,6 +208,7 @@
   stage.addEventListener('pointerdown', (e) => {
     stage.setPointerCapture(e.pointerId);
     pointers.set(e.pointerId, pos(e));
+    button = e.button;
     if (pointers.size === 1) moved = 0; else { moved = 99; pinch = 0; }
   });
   stage.addEventListener('pointermove', (e) => {
@@ -218,13 +219,16 @@
       moved += Math.hypot(dx, dy);
       if (moved < 6) return;
       unaim(); spin = null;
-      if (e.shiftKey) view.px += dx; else view.yaw += dx * 0.008;
+      // prawy przycisk, wciśnięte kółko albo Shift: przesuwanie; lewy: obrót
+      const pan = button !== 0 || e.shiftKey;
+      stage.classList.toggle('pan', pan);
+      if (pan) view.px += dx; else view.yaw += dx * 0.008;
       if (view.zoom > 1) view.py += dy;
     }
     pointers.set(e.pointerId, p);
     if (pointers.size === 2) {
       const [a, b] = [...pointers.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
-      if (pinch) view.zoomAt((a.y + b.y) / 2, d / pinch);
+      if (pinch) view.zoomAt((a.y + b.y) / 2, d / pinch, true);
       pinch = d; view.px += dx / 2; view.py += dy / 2;
     }
     paint();
@@ -232,7 +236,8 @@
   stage.addEventListener('pointerup', (e) => {
     const p = pos(e), tap = pointers.size === 1 && moved < 6;
     pointers.delete(e.pointerId); pinch = 0;
-    if (!tap || lesson) return;
+    stage.classList.remove('pan');
+    if (!tap || lesson || button !== 0) return;
     if (report) {
       if (mode !== 'mine') return;
       const near = markers().map((m) => ({ m, d: Math.hypot(m.p.x - p.x, m.p.y - p.y) })).sort((a, b) => a.d - b.d)[0];
@@ -244,7 +249,10 @@
     if (touchAim && hover && Math.hypot(p.x - touchAim.x, p.y - touchAim.y) < 32) { doCut(hover); return; }
     aim(p, 20); touchAim = hover ? p : null;
   });
-  stage.addEventListener('pointercancel', (e) => { pointers.delete(e.pointerId); pinch = 0; });
+  stage.addEventListener('pointercancel', (e) => { pointers.delete(e.pointerId); pinch = 0; stage.classList.remove('pan'); });
+  stage.addEventListener('contextmenu', (e) => e.preventDefault());
+  // bez tego wciśnięte kółko włącza w przeglądarce autoprzewijanie
+  stage.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); });
   stage.addEventListener('pointerleave', () => { if (!touchAim) { unaim(); paint(); } });
   stage.addEventListener('wheel', (e) => {
     e.preventDefault(); spin = null;
@@ -265,11 +273,13 @@
   $('right').onclick = () => turn((spin ? spin.to : view.yaw) + 0.7);
   $('zin').onclick = () => zoomBtn(1.4);
   $('zout').onclick = () => zoomBtn(1 / 1.4);
+  $('center').onclick = () => { unaim(); spin = null; view.reset(); paint(); };
   $('undo').onclick = undo;
   function undo() { if (report || lesson || !cuts.length) return; cuts.pop(); falling = []; hover = null; refresh(); }
   addEventListener('keydown', (e) => {
     if ($('play').hidden) return;
     if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(); }
+    else if (e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { unaim(); spin = null; view.px += e.key === 'ArrowLeft' ? 60 : -60; paint(); }
     else if (e.key === 'ArrowLeft') turn((spin ? spin.to : view.yaw) - 0.35);
     else if (e.key === 'ArrowRight') turn((spin ? spin.to : view.yaw) + 0.35);
   });

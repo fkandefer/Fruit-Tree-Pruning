@@ -16,7 +16,8 @@ Tryb „Pokaż mi, jak ciąć” sam wykonuje wzorcowe cięcie krok po kroku i t
 - klik w gałąź: cięcie (na telefonie pierwsze dotknięcie pokazuje cięcie, drugie tnie)
 - przeciągnięcie albo strzałki: obrót drzewa
 - kółko albo dwa palce: przybliżenie (pień zostaje na środku)
-- Shift + przeciągnięcie: przesunięcie na boki przy przybliżeniu
+- przeciągnięcie prawym przyciskiem albo wciśniętym kółkiem, Shift + przeciągnięcie, dwa palce: przesunięcie widoku
+- przycisk ⌖ albo pełne oddalenie: powrót na środek
 - Ctrl/Cmd+Z: cofnięcie
 
 ## Pliki
