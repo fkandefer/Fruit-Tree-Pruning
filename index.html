@@ -15,7 +15,13 @@
   <header class="intro">
     <h1>Przycinanie drzew owocowych</h1>
     <p>Wybierz gatunek i wiek, przytnij po swojemu, a na koniec zobacz, które cięcia pomogły, a które zaszkodziły.</p>
-    <div id="species" class="species" role="group" aria-label="Gatunek"></div>
+    <div class="choose">
+      <div id="species" class="species" role="group" aria-label="Gatunek"></div>
+      <div id="how" class="species" role="group" aria-label="Tryb">
+        <button data-how="play" aria-pressed="true">Tnę samodzielnie</button>
+        <button data-how="lesson" aria-pressed="false">Pokaż mi, jak ciąć</button>
+      </div>
+    </div>
     <p id="season" class="season" aria-live="polite"></p>
   </header>
   <div id="row" class="row" role="group" aria-label="Wybór drzewka"></div>
@@ -35,8 +41,23 @@
 
   <aside id="help" class="help">
     <button id="helpToggle" aria-expanded="true" aria-controls="helpBody">Ściąga</button>
-    <div id="helpBody"><p id="brief"></p><ul id="tips"></ul></div>
+    <div id="helpBody"><p id="brief"></p><ul id="tips"></ul><button id="showMe" class="btn">Pokaż krok po kroku</button></div>
   </aside>
+
+  <section id="lesson" class="lesson" aria-label="Pokaz cięcia" hidden>
+    <p id="lStep" class="lstep"></p>
+    <div id="lBody" class="lbody" aria-live="polite"></div>
+    <div id="lNav" class="lnav">
+      <button id="lPrev" class="btn quiet">Wstecz</button>
+      <button id="lAuto" class="btn quiet" aria-pressed="true">Pauza</button>
+      <button id="lNext" class="btn main">Dalej</button>
+    </div>
+    <div id="lEnd" class="lnav" hidden>
+      <button id="lAgain" class="btn quiet">Od nowa</button>
+      <button id="lOther" class="btn quiet">Inna roślina</button>
+      <button id="lTry" class="btn main">Teraz ja</button>
+    </div>
+  </section>
 
   <div id="tip" class="tip" hidden></div>
   <p id="hint" class="hint"></p>
@@ -69,6 +90,7 @@
 
 <script src="js/tree.js"></script>
 <script src="js/judge.js"></script>
+<script src="js/lesson.js"></script>
 <script src="js/render.js"></script>
 <script src="js/main.js"></script>
 </body>

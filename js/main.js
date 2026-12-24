@@ -7,7 +7,13 @@
 
   /* ---------- sad: wybór drzewka ---------- */
   const bg = new Sad.View($('startBg'));
-  let picks = [];
+  let picks = [], how = 'play';
+  document.querySelectorAll('#how button').forEach((b) => {
+    b.onclick = () => {
+      how = b.dataset.how;
+      document.querySelectorAll('#how button').forEach((x) => x.setAttribute('aria-pressed', x === b));
+    };
+  });
   Sad.SPECIES.forEach((sp) => {
     const b = document.createElement('button');
     b.textContent = sp.name; b.dataset.id = sp.id;
@@ -32,7 +38,7 @@
     s.append(b, m); el.append(c, s); $('row').append(el);
     const view = new Sad.View(c), seed = newSeed();
     view.setTree(Sad.generate(sc.id, seed));
-    el.onclick = () => open(sc.id, seed);
+    el.onclick = () => (how === 'lesson' ? startLesson : open)(sc.id, seed);
     return { view, el };
   }
   function drawStart() {
@@ -50,10 +56,11 @@
 
   /* ---------- cięcie ---------- */
   const view = new Sad.View($('stage'));
-  let tree, id, seed, cuts, hover, falling, report, mode, sel, idealCuts;
+  let tree, id, seed, cuts, hover, falling, report, mode, sel, idealCuts, lesson = null, run = 0;
 
   function open(newId, newSeedValue) {
-    id = newId; seed = newSeedValue;
+    id = newId; seed = newSeedValue; run++; lesson = null; spin = null;
+    $('lesson').hidden = true; $('play').classList.remove('learning');
     tree = Sad.generate(id, seed);
     cuts = []; hover = null; falling = []; report = null; mode = 'mine'; sel = null;
     $('start').hidden = true; $('play').hidden = false; $('report').hidden = true;
@@ -75,9 +82,10 @@
   function hint(t) { $('hint').textContent = t; }
 
   function inset() {
+    if (lesson && small.matches) return { t: 62, r: 10, b: view.h * 0.42 + 6, l: 10 };
     if (report) return small.matches ? { t: 62, r: 0, b: view.h * 0.54, l: 0 } : { t: 64, r: Math.min(430, view.w * 0.44), b: 10, l: 0 };
     // równe marginesy: drzewo stoi na środku ekranu, a ściąga go nie zasłania
-    const side = small.matches ? 10 : Math.min(290, view.w * 0.2);
+    const side = small.matches ? 10 : lesson ? Math.min(324, view.w * 0.3) : Math.min(290, view.w * 0.2);
     return { t: 66, r: side, b: 104, l: side };
   }
   function refresh() {
@@ -96,8 +104,9 @@
     if (!tree || $('play').hidden) return;
     const v = view, g = v.g;
     if (spin) {
-      const t = Math.min(1, (now - spin.t0) / 450), e = 1 - Math.pow(1 - t, 3);
+      const t = Math.min(1, (now - spin.t0) / (spin.cam ? 700 : 450)), e = 1 - Math.pow(1 - t, 3);
       v.yaw = spin.from + (spin.to - spin.from) * e;
+      if (spin.cam) ['zoom', 'px', 'py'].forEach((p) => { v[p] = spin.start[p] + (spin.cam[p] - spin.start[p]) * e; });
       if (t >= 1) spin = null;
     }
     v.layout(inset());
@@ -108,8 +117,15 @@
     if (report && mode === 'mine') report.items.forEach((i, n) => v.overlay(i.cut, null, Sad.COL[i.verdict], sel === 'c' + n ? 0.85 : 0.3));
     v.drawTree(keep, shown);
     if (report && mode === 'mine') drawReport(keep);
+    if (lesson && lesson.glow) {
+      g.save(); g.globalAlpha = 0.8; g.lineCap = 'round';
+      lesson.glow.forEach((n) => { const b = tree.branches[n]; if (keep[n] > 0) v.line(v.path(b, b.collar, Math.min(keep[n], b.len)), Sad.COL.good, 0.9, 3, 0, 0); });
+      g.restore();
+    }
     if (!report && hover) {
-      v.overlay(hover, keep, Sad.COL.cut, 0.72);
+      // w lekcji podświetlenie pulsuje, żeby było widać, co gałęzi dolega
+      const a = !lesson ? 0.72 : calm.matches ? 0.35 : 0.3 - 0.3 * Math.cos((now - lesson.lit) / 380);
+      v.overlay(hover, keep, Sad.COL.cut, a);
       v.blade(tree.branches[hover.b], hover.s, Sad.COL.cut);
     }
     falling = falling.filter((f) => now - f.t0 < 650);
@@ -118,7 +134,7 @@
       g.save(); g.translate(0, t * t * v.h * 0.5);
       v.overlay(f.cut, f.keep, '#5b4334', 1 - t); g.restore();
     });
-    if (falling.length || spin) paint();
+    if (falling.length || spin || (lesson && hover && !calm.matches)) paint();
   }
   function drawReport(keep) {
     const v = view;
@@ -151,7 +167,10 @@
   let moved = 0, pinch = 0, touchAim = null;
   const pos = (e) => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
 
+  /* W trybie pokazowym cięcie wskazuje lekcja, więc obrót i zoom go nie gaszą. */
+  function unaim() { if (!lesson) hover = null; touchAim = null; $('tip').hidden = true; }
   function aim(p, tol) {
+    if (lesson) return paint();
     view.layout(inset());
     const h = report ? null : view.pick(p.x, p.y, Sad.keep(tree, cuts), tol);
     hover = h;
@@ -198,7 +217,7 @@
     if (pointers.size === 1) {
       moved += Math.hypot(dx, dy);
       if (moved < 6) return;
-      hover = null; touchAim = null; $('tip').hidden = true; spin = null;
+      unaim(); spin = null;
       if (e.shiftKey) view.px += dx; else view.yaw += dx * 0.008;
       if (view.zoom > 1) view.py += dy;
     }
@@ -213,7 +232,7 @@
   stage.addEventListener('pointerup', (e) => {
     const p = pos(e), tap = pointers.size === 1 && moved < 6;
     pointers.delete(e.pointerId); pinch = 0;
-    if (!tap) return;
+    if (!tap || lesson) return;
     if (report) {
       if (mode !== 'mine') return;
       const near = markers().map((m) => ({ m, d: Math.hypot(m.p.x - p.x, m.p.y - p.y) })).sort((a, b) => a.d - b.d)[0];
@@ -226,9 +245,9 @@
     aim(p, 20); touchAim = hover ? p : null;
   });
   stage.addEventListener('pointercancel', (e) => { pointers.delete(e.pointerId); pinch = 0; });
-  stage.addEventListener('pointerleave', () => { if (!touchAim) { hover = null; $('tip').hidden = true; paint(); } });
+  stage.addEventListener('pointerleave', () => { if (!touchAim) { unaim(); paint(); } });
   stage.addEventListener('wheel', (e) => {
-    e.preventDefault();
+    e.preventDefault(); spin = null;
     const p = pos(e);
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) view.px -= e.deltaX;
     else view.zoomAt(p.y, Math.exp(-Math.max(-60, Math.min(60, e.deltaY)) * 0.006));
@@ -237,23 +256,107 @@
 
   let spin = null;
   function turn(to) {
-    hover = null; touchAim = null; $('tip').hidden = true;
+    unaim();
     if (calm.matches) view.yaw = to; else spin = { from: view.yaw, to, t0: performance.now() };
     paint();
   }
-  const zoomBtn = (f) => { hover = null; $('tip').hidden = true; view.zoomAt(view.h / 2, f); paint(); };
+  const zoomBtn = (f) => { unaim(); spin = null; view.zoomAt(view.h / 2, f); paint(); };
   $('left').onclick = () => turn((spin ? spin.to : view.yaw) - 0.7);
   $('right').onclick = () => turn((spin ? spin.to : view.yaw) + 0.7);
   $('zin').onclick = () => zoomBtn(1.4);
   $('zout').onclick = () => zoomBtn(1 / 1.4);
   $('undo').onclick = undo;
-  function undo() { if (report || !cuts.length) return; cuts.pop(); falling = []; hover = null; refresh(); }
+  function undo() { if (report || lesson || !cuts.length) return; cuts.pop(); falling = []; hover = null; refresh(); }
   addEventListener('keydown', (e) => {
     if ($('play').hidden) return;
     if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(); }
     else if (e.key === 'ArrowLeft') turn((spin ? spin.to : view.yaw) - 0.35);
     else if (e.key === 'ArrowRight') turn((spin ? spin.to : view.yaw) + 0.35);
   });
+
+  /* ---------- pokaz krok po kroku ---------- */
+  const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+  $('showMe').onclick = () => startLesson(id, seed);
+  $('lAgain').onclick = () => startLesson(id, seed);
+  $('lOther').onclick = () => startLesson(id, newSeed());
+  $('lTry').onclick = () => open(id, seed);
+  $('lPrev').onclick = () => step(lesson.i - 1);
+  $('lNext').onclick = () => step(lesson.i + 1);
+  $('lAuto').onclick = () => {
+    lesson.auto = !lesson.auto; showAuto();
+    if (lesson.auto && lesson.done) step(lesson.i + 1);
+  };
+  function showAuto() {
+    $('lAuto').textContent = lesson.auto ? 'Pauza' : 'Odtwarzaj';
+    $('lAuto').setAttribute('aria-pressed', lesson.auto);
+  }
+  function startLesson(newId, s) {
+    open(newId, s);
+    lesson = { steps: Sad.lesson(tree), i: 0, auto: true, glow: null, done: false };
+    $('play').classList.add('learning');
+    $('help').hidden = true; $('lesson').hidden = false; hint('');
+    showAuto(); step(0);
+  }
+  function para([head, text]) {
+    const p = document.createElement('p');
+    if (head) { const b = document.createElement('b'); b.textContent = head; p.append(b); }
+    p.append(text);
+    return p;
+  }
+  /* Kamera: obrót do gałęzi i zbliżenie na miejsce cięcia (bez argumentu: cała roślina). */
+  function camera(c) {
+    view.layout(inset());
+    let to = view.yaw + (c ? 0 : 0.5);
+    const cam = { zoom: 1, px: 0, py: 0 };
+    if (c) {
+      const b = tree.branches[c.b], tip = b.pts[b.pts.length - 1], p = Sad.pointAt(b, c.s);
+      if (Math.hypot(tip.x, tip.z) > 5) {
+        const d = Math.atan2(tip.z, tip.x) - 0.5 - view.yaw;
+        to = view.yaw + Math.atan2(Math.sin(d), Math.cos(d));
+      }
+      const box = inset(), h = view.h - box.t - box.b, half = (view.w - box.l - box.r) * 0.4;
+      cam.zoom = 1.7;
+      const k = (view.k / view.zoom) * cam.zoom, x = (p.x * Math.cos(to) + p.z * Math.sin(to)) * k;
+      cam.px = Math.abs(x) > half ? Math.sign(x) * half - x : 0;
+      cam.py = p.y * k - h * 0.45;
+    }
+    if (calm.matches) { view.yaw = to; Object.assign(view, cam); }
+    else spin = { from: view.yaw, to, cam, start: { zoom: view.zoom, px: view.px, py: view.py }, t0: performance.now() };
+    paint();
+  }
+  async function step(n) {
+    const L = lesson, me = ++run, live = () => run === me && lesson === L;
+    n = Math.max(0, Math.min(L.steps.length - 1, n));
+    const st = L.steps[n];
+    L.i = n; L.done = false; L.glow = st.glow || null;
+    hover = null; falling = [];
+    cuts = L.steps.slice(0, n).flatMap((s) => s.cuts || []);
+    $('lStep').textContent = `Krok ${n + 1} z ${L.steps.length}`;
+    const h = document.createElement('h2'); h.textContent = st.title;
+    $('lBody').replaceChildren(h, ...st.parts.map(para)); $('lBody').scrollTop = 0;
+    $('lPrev').disabled = n === 0;
+    $('lNav').hidden = st.kind === 'end'; $('lEnd').hidden = st.kind !== 'end';
+    refresh();
+    let read = st.parts.reduce((a, p) => a + p[1].length, 0) * 45;
+    if (st.kind === 'cut') {
+      for (let i = 0; i < st.cuts.length; i++) {
+        camera(st.cuts[i]);
+        await sleep(750); if (!live()) return;
+        hover = st.cuts[i]; L.lit = performance.now(); paint();
+        // pierwsze cięcie czeka, aż da się przeczytać opis; następne idą szybciej
+        await sleep(i ? 700 : Math.max(2500, read)); if (!live()) return;
+        doCut(st.cuts[i]);
+        await sleep(800); if (!live()) return;
+      }
+      $('lBody').append(para(st.after));
+      $('lBody').scrollTop = $('lBody').scrollHeight;
+      read = st.after[1].length * 45;
+    } else camera();
+    if (st.kind === 'end') return;
+    await sleep(1500 + read); if (!live()) return;
+    L.done = true;
+    if (L.auto) step(n + 1);
+  }
 
   /* ---------- ocena ---------- */
   const plural = (n, a, b, c) => n + ' ' + (n === 1 ? a : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? b : c);
@@ -329,7 +432,7 @@
   }
   $('retry').onclick = () => open(id, seed);
   $('another').onclick = () => open(id, newSeed());
-  $('back').onclick = () => { $('play').hidden = true; $('start').hidden = false; tree = null; drawStart(); };
+  $('back').onclick = () => { run++; lesson = null; $('play').hidden = true; $('start').hidden = false; tree = null; drawStart(); };
 
   addEventListener('resize', () => {
     if ($('play').hidden) return drawStart();
@@ -338,5 +441,5 @@
   plant(Sad.SPECIES[0]);
   drawStart();
   /* Do podglądu w konsoli i testów w przeglądarce. */
-  Sad.debug = () => ({ view, tree, cuts, report });
+  Sad.debug = () => ({ view, tree, cuts, report, lesson });
 })();

@@ -9,6 +9,8 @@ Otwórz `index.html` w przeglądarce. Bez instalacji, budowania i zewnętrznych 
 
 GitHub Pages: Settings → Pages → Deploy from a branch → `main`, katalog `/ (root)`.
 
+Tryb „Pokaż mi, jak ciąć” sam wykonuje wzorcowe cięcie krok po kroku i tłumaczy każdy ruch.
+
 ## Sterowanie
 
 - klik w gałąź: cięcie (na telefonie pierwsze dotknięcie pokazuje cięcie, drugie tnie)
@@ -21,6 +23,7 @@ GitHub Pages: Settings → Pages → Deploy from a branch → `main`, katalog `/
 
 - `js/tree.js`: generator drzew 3D (każde drzewko jest losowe) i opisy scenariuszy
 - `js/judge.js`: zasady oceny i wyjaśnienia
+- `js/lesson.js`: kroki trybu pokazowego
 - `js/render.js`: rysowanie na canvasie
 - `js/main.js`: interfejs
 

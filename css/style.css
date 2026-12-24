@@ -29,7 +29,8 @@ h1 { margin: 0 0 .3em; font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1.05;
 .pick b { display: block; font-size: 1.25rem; line-height: 1.2; }
 .pick small { font-size: .88rem; line-height: 1.25; color: var(--soft); display: block; margin-top: 2px; }
 
-.species { display: inline-flex; margin: 16px 0 10px; background: var(--panel); border-radius: 4px; padding: 4px; }
+.choose { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 10px; }
+.species { display: inline-flex; background: var(--panel); border-radius: 4px; padding: 4px; }
 .species button { border: 0; background: none; color: var(--cream); padding: 8px 16px; min-height: 42px; border-radius: 3px; }
 .species button:hover { background: var(--panel2); }
 .species button[aria-pressed=true] { background: var(--cream); color: var(--ink); font-weight: 600; }
@@ -68,6 +69,18 @@ h1 { margin: 0 0 .3em; font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1.05;
 .tip { position: absolute; left: 0; top: 0; pointer-events: none; background: var(--ink); color: var(--cream); padding: 7px 11px; border-radius: 4px; font-size: .86rem; line-height: 1.35; max-width: 250px; z-index: 3; }
 .tip b { display: block; font-size: .95rem; }
 
+/* pokaz krok po kroku */
+#showMe { width: 100%; margin-top: 12px; }
+.lesson { position: absolute; left: 16px; top: 74px; width: 300px; max-height: calc(100% - 90px); display: flex; flex-direction: column; background: var(--cream); border-radius: 4px; }
+.lstep { margin: 0; padding: 12px 16px 0; font-size: .85rem; color: #5c5a45; }
+.lbody { padding: 0 16px 8px; overflow-y: auto; }
+.lbody h2 { margin: 2px 0 6px; font-size: 1.25rem; line-height: 1.2; }
+.lbody p { margin: 0 0 8px; font-size: .95rem; }
+.lbody p b { display: block; font-size: .85rem; }
+.lnav { display: flex; gap: 6px; padding: 10px 12px 12px; border-top: 1px solid #cfc6aa; }
+.lnav .btn { flex: 1; padding: 9px 6px; }
+.learning #undo, .learning #done { display: none; }
+
 /* ocena */
 .report { position: absolute; top: 58px; right: 0; bottom: 0; width: min(430px, 44vw); background: var(--cream); display: flex; flex-direction: column; }
 .sum { display: flex; gap: 16px; padding: 18px 20px 12px; align-items: center; }
@@ -96,14 +109,18 @@ h1 { margin: 0 0 .3em; font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1.05;
   .row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 46vw; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 14px; }
   .pick { scroll-snap-align: center; }
   .intro .season { min-height: 5.8em; }
-  .species { display: flex; }
-  .species button { flex: 1; padding: 8px 4px; font-size: .92rem; }
+  .choose { gap: 8px; }
+  .species { display: flex; width: 100%; }
+  .species button { flex: 1 1 auto; padding: 8px 4px; font-size: .92rem; white-space: nowrap; }
   .bar { gap: 10px; padding: 8px 10px; }
   .who strong { font-size: .92rem; }
   .gauge { width: 112px; font-size: .76rem; }
   .help { left: 10px; top: 68px; width: min(270px, 74vw); }
   .tools { width: calc(100vw - 16px); justify-content: center; gap: 4px; }
   .tools .btn { padding: 9px 10px; }
+  .learning .tools { display: none; }
+  .lesson { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 42%; max-height: none; border-radius: 0; }
+  .lbody { flex: 1; }
   .report { top: auto; left: 0; width: auto; height: 54%; }
   .sum { padding: 12px 14px 8px; }
   .score b { font-size: 2.3rem; }

@@ -297,7 +297,10 @@
       this.order().forEach(({ b }) => {
         const k = keep ? keep[b.id] : b.len + 1;
         if (k <= 0) return;
-        this.branch(b, 0, Math.min(k, b.len));
+        // po cięciu przy obrączce zostaje sam pierścień, bez udawanego czopa
+        const p = this.tree.branches[b.parent];
+        const flush = p && !this.tree.isBush && k <= b.collar + 0.5;
+        this.branch(b, flush ? Math.min(k * 0.8, radiusAt(p, b.s0) * 0.85) : 0, Math.min(k, b.len));
         if (k < b.len && at.has(b.id)) this.wound(b, k);
       });
       this.mound();

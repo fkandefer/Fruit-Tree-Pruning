@@ -329,5 +329,5 @@
     return effective(tree, cuts.filter((c) => !(tree.branches[c.b].tag.type === spareOf.type && spare-- > 0)));
   }
 
-  Object.assign(Sad, { PROBLEMS, keep, effective, removedFraction, place, judge, ideal, label, cm });
+  Object.assign(Sad, { PROBLEMS, info, keep, effective, removedFraction, place, judge, ideal, label, cm });
 })();
