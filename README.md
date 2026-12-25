@@ -9,7 +9,7 @@ and the game explains which cuts helped, which did harm, and what will grow from
 
 ![Start screen: five apple trees of different ages, each with a gardener for scale](docs/en/start.jpg)
 
-- **14 plants** of different ages, from a freshly planted tree to a neglected 40-year-old apple; each one is generated anew
+- **15 plants** of different ages, from a freshly planted tree to a neglected 40-year-old apple; each one is generated anew
 - **Every cut assessed**, with an explanation and a view on the tree of what to do differently
 - **Passing years**: harvest, disease and regrowth year after year
 - **Your own tree** from a photo or a drawing
@@ -35,6 +35,7 @@ Click any entry and the tree shows what to do differently: green should be cut, 
 
 In the "Passing years" mode you move on by one year or five. You see the number of fruits and kilograms, what your decisions led to,
 and how your tree compares with two twins grown from the same sapling: one pruned by the book, one never pruned.
+You can start a hazel in its first year after planting. Keep one stem and it grows as a small tree: the trunk straightens year by year, and suckers from the ground have to be removed.
 "Go back" returns you to the earlier winter, so you can try a different decision.
 
 ![Passing years: an apple tree in fruit, the harvest in kilograms and a chart for three trees](docs/en/years.jpg)
@@ -86,6 +87,8 @@ Switch languages with the PL/EN toggle.
 
 Tests: `node --test test/`
 
+After changing anything in `js/` or `css/`, run `node tools/version.js`: it refreshes the version numbers in `index.html` so browsers do not use old files.
+
 ## Adding a species
 
 In `js/grow.js`, add its yield and size curves to `LIFE` and `STAGE`. In `js/tree.js`, add it to `Sad.SPECIES`, add entries to `Sad.SCENARIOS` and functions to `make`.
@@ -111,7 +114,10 @@ The game simplifies real pruning, and its numeric thresholds are approximate. Ma
 - [UMaine Extension 2034: Plum Production](https://extension.umaine.edu/publications/2034e/): first crop in year 3, full production around year 8, 50–80 lb per tree
 - [Oregon State AEB 0068](https://appliedecon.oregonstate.edu/sites/agscid7/files/oaeb/pdf/aeb0068.pdf): hazelnut yields by year (divided by 108 trees per acre)
 - [Oregon State EM 9078](https://extension.oregonstate.edu/catalog/pub/em9078): regular pruning of hazels and biennial bearing
+- [Oregon State EM 9077](https://extension.oregonstate.edu/catalog/em-9077-growing-hazelnuts-pacific-northwest-orchard-design): shortening a newly planted hazel to 76–91 cm
+- [Murator: hazel on a trunk](https://muratordom.pl/zakladanie-ogrodu/owoce-i-warzywa-w-ogrodzie/leszczyna-krzew-adny-i-pozyteczny,29_613.html) (one main stem, suckers removed every year) and [varieties and training](https://muratordom.pl/ogrod/rosliny/orzechy-laskowe-z-ogrodu-jakie-wybrac-odmiany-leszczyny-na-orzechy-laskowe-aa-cHLw-Y5po-XCwu.html) (clear trunk up to 50–60 cm), both in Polish
+- [Annals of Forest Science 2019](https://annforsci.biomedcentral.com/articles/10.1007/s13595-019-0899-7): how tilted young trees return to vertical (tropical species, not hazel)
 - [RHS: Renovation pruning](https://www.rhs.org.uk/fruit/apples/renovating-old-trees): cutting hard in one year provokes vigorous, fruitless regrowth
 
-Approximations of mine, not taken from a source: how strongly crops alternate, the odds of disease and breakage, the change in fruit size,
+Approximations of mine, not taken from a source: how strongly crops alternate, the odds of disease and breakage, the change in fruit size, how fast a hazel trunk straightens,
 how much light foliage absorbs, and the decline in old age. Weather, variety and soil are not modelled. Compare the trees with each other; do not read the kilograms as a forecast.

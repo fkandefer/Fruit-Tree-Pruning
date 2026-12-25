@@ -99,8 +99,10 @@
   function advise(tree, plan, cuts) {
     const keep = Sad.keep(tree, cuts), before = Sad.removedFraction(tree, cuts), sun = tree.sim ? Sad.light(tree).of : [];
     const weight = (c) => { const g = tree.branches[c.b].tag; return g ? Sad.PROBLEMS[g.type].w : 0; };
+    const one = Sad.lone(tree, keep); // został jeden pęd: to przyszły pień, więc go nie ruszamy
     const left = plan.filter((c) => {
       const g = tree.branches[c.b].tag;
+      if (one && c.b === one.id) return false;
       return keep[c.b] > c.s + 0.5 && !(g && g.partner != null && keep[g.partner] < g.touch);
     }).sort((a, b) => weight(b) - weight(a));
     const out = [];

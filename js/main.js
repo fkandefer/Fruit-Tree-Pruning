@@ -136,6 +136,7 @@
   $('helpToggle').onclick = () => setHelp($('helpBody').hidden);
   const HINT_TOUCH = 'Dotknij gałęzi, żeby zobaczyć cięcie, i jeszcze raz, żeby ciąć. Jeden palec obraca, dwa przesuwają i przybliżają.';
   const HINT_MOUSE = 'Kliknij gałąź, żeby ciąć. Lewy przycisk obraca, prawy przesuwa widok, kółko przybliża.';
+  const HINT_ONE = 'Został jeden pęd, więc prowadzisz leszczynę na jeden pień. Usunięte pędy z ziemi nie liczą się do granicy.';
   let hinted = '';
   function hint(t) { hinted = t; $('hint').textContent = t && T(t); }
   function labels() {
@@ -171,6 +172,7 @@
     $('fill').style.width = Math.min(100, f * 100 * GAUGE) + '%';
     $('gauge').classList.toggle('over', f > tree.scenario.limit);
     $('undo').disabled = !cuts.length;
+    if (cuts.length && !report && !season && !lesson && Sad.lone(tree, Sad.keep(tree, cuts))) hint(HINT_ONE);
     paint();
   }
 
@@ -505,7 +507,7 @@
   /* ---------- ocena ---------- */
   const plural = (n, a, b, c) => n + ' ' + T(n === 1 ? a : Sad.lang === 'en' ? c : n % 10 > 1 && n % 10 < 5 && (n % 100 < 12 || n % 100 > 14) ? b : c);
   function grade(r) {
-    const bush = tree.isBush;
+    const bush = tree.isBush && !Sad.mono(tree);
     if (r.fatal) return T('Tego drzewa już nie ma');
     if (r.score >= 90) return T('Ręka sadownika');
     if (r.score >= 75) return T('Dobra robota');

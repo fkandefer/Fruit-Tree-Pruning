@@ -98,8 +98,16 @@
       broken: { name: 'Złamany pęd' },
     },
   };
+  /* Leszczyna prowadzona na jeden pień. */
+  LOCAL.pien = {
+    sprout: { name: 'Odrost przy pniu',
+      why: 'Przy jednym pniu odrosty z ziemi są zbędne: zabierają mu wodę i światło, a po kilku latach zrobiłyby z drzewka z powrotem krzew.',
+      left: 'Odrost konkuruje z pniem i co roku jest grubszy. Wytnij go przy samej ziemi, póki jest cienki.' },
+    low: { why: 'Pień leszczyny do ok. 50–60 cm ma być czysty. Łatwiej wtedy zbierać orzechy i wycinać odrosty.',
+      left: 'Rośnie za nisko: przeszkodzi w zbiorze orzechów i w wycinaniu odrostów przy ziemi.' },
+  };
   const info = (tree, type) => {
-    const p = Object.assign({}, PROBLEMS[type], (LOCAL[tree.species.id] || {})[type]);
+    const p = Object.assign({}, PROBLEMS[type], (LOCAL[tree.species.id] || {})[type], tree.isBush && mono(tree) ? LOCAL.pien[type] : null);
     p.fem = /^(Gałąź|Gałązka)|^\S*[aą] /.test(p.name);
     ['name', 'why', 'left', 'disease'].forEach((f) => { if (p[f]) p[f] = T(p[f]); });
     return p;
@@ -118,6 +126,21 @@
     return m;
   }
 
+  /* Pień leszczyny prowadzonej na jeden pęd (oznacza go js/grow.js). */
+  const mono = (tree) => tree.branches.find((b) => b.mono && !b.dead && !b.gone);
+  /* Pęd, który po tych cięciach zostaje na młodym krzewie sam, czyli przyszły pień. */
+  function lone(tree, k) {
+    if (!tree.isBush || mono(tree)) return null;
+    const stems = tree.branches.filter((b) => b.kind === 'stem' && !b.dead), left = stems.filter((b) => k[b.id] > 30);
+    return left.length === 1 && stems.length > 1 && stems.every((b) => b.age <= 4) ? left[0] : null;
+  }
+  /* Przy jednym pniu korona to tylko to, co rośnie na nim: usunięte pędy z ziemi nie liczą się do granicy. */
+  function outside(tree, k) {
+    const one = tree.isBush && (mono(tree) || lone(tree, k)), out = [];
+    if (one && k[one.id] > 0) tree.branches.forEach((b) => (out[b.id] = b.kind === 'stem' ? b !== one : !!out[b.parent]));
+    return out;
+  }
+
   /* Dla każdej gałęzi: do jakiej długości została (0 = zniknęła). */
   function keep(tree, cuts) {
     const k = tree.branches.map((b) => b.len + 1);
@@ -127,10 +150,10 @@
     return k;
   }
   function removedFraction(tree, cuts) {
-    const k = keep(tree, cuts);
+    const k = keep(tree, cuts), out = outside(tree, k);
     let all = 0, gone = 0;
-    tree.branches.forEach((b) => { all += mass(b, 0); gone += mass(b, k[b.id]); });
-    return gone / all;
+    tree.branches.forEach((b) => { if (out[b.id]) return; all += mass(b, 0); gone += mass(b, k[b.id]); });
+    return all ? gone / all : 0;
   }
   function effective(tree, cuts) {
     const k = keep(tree, cuts), seen = new Set();
@@ -164,6 +187,7 @@
   function rawLabel(b) {
     if (b.kind === 'trunk') return 'Przewodnik';
     if (b.kind === 'spur') return 'Krótkopęd';
+    if (b.mono) return 'Pień';
     if (b.kind === 'stem') return b.age === 1 ? 'Odrost z ziemi' : 'Pęd szkieletowy';
     if (b.kind === 'shoot' || b.age === 1) return 'Pęd jednoroczny';
     return b.r0 >= 3.5 ? 'Konar' : 'Gałąź';
@@ -195,6 +219,14 @@
     const good = (title, text) => res('good', title, text, { solved: solved.concat(b.id), flaw: false, healthy: 0 });
     const soso = (title, text, own) => res('soso', title, text, { solved: own ? solved.concat(b.id) : solved, healthy: own ? 0 : healthy / total });
     const bad = (title, text, extra) => res('bad', title, text, extra);
+
+    const one = lone(tree, keep(tree, cuts));
+    if (one && b === one) {
+      if (b.age === 1 && c.s >= 70 && c.s <= 100) return good(T('Przyszły pień skrócony po posadzeniu'), T('Dobra wysokość: tuż pod cięciem wybiją pędy na pierwsze konary, a krzew z przyciętymi korzeniami łatwiej się przyjmie.'));
+    } else if (one && b.kind === 'stem' && pos.at === 'base') {
+      return good(T('Pęd ustąpił miejsca pniowi'), T('Prowadzisz leszczynę na jeden pień, więc pozostałe pędy z ziemi są zbędne. Cała siła pójdzie teraz w ten, który został.'));
+    }
+    if (b.mono && pos.at === 'base') return bad(T('Ścięty jedyny pień'), T('Leszczyna odbije odrostami z ziemi, ale kilka lat pracy przepadło, a prowadzenie trzeba zacząć od nowa.'));
 
     if (b.tag) {
       const t = b.tag, p = info(tree, t.type);
@@ -292,8 +324,9 @@
     const problems = tree.branches.filter((b) => b.tag);
     const touched = new Set(cuts.map((c) => c.b));
 
-    let missed = problems.filter((b) => !done.has(b.id));
-    const spareOf = tree.scenario.spare || { type: '', n: 0 };
+    const one = lone(tree, keep(tree, cuts));
+    let missed = problems.filter((b) => !done.has(b.id) && b !== one);
+    const spareOf = (!one && tree.scenario.spare) || { type: '', n: 0 };
     let spare = spareOf.n;
     const spared = missed.filter((b) => b.tag.type === spareOf.type && !touched.has(b.id) && spare-- > 0);
     missed = missed.filter((b) => !spared.includes(b));
@@ -350,5 +383,5 @@
     return effective(tree, out);
   }
 
-  Object.assign(Sad, { mass, plan, rightCut, PROBLEMS, LOCAL, info, keep, effective, removedFraction, place, judge, ideal, label, cm });
+  Object.assign(Sad, { mono, lone, outside, mass, plan, rightCut, PROBLEMS, LOCAL, info, keep, effective, removedFraction, place, judge, ideal, label, cm });
 })();

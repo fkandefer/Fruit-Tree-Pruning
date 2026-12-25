@@ -499,6 +499,16 @@
     },
 
     /* ---------- leszczyna ---------- */
+    leszczyna1(t) {
+      const R = t.rand, n = 5;
+      t.bush();
+      let az = R.r(0, 6.28);
+      for (let i = 0; i < n; i++) {
+        t.stem(az, R.r(3, 6), { angle: R.r(11, 24), len: R.r(98, 128), r: R.r(0.55, 0.7), age: 1 });
+        az += 6.283 / n + R.r(-0.2, 0.2);
+      }
+      for (let i = 0; i < 2; i++) t.stem(R.r(0, 6.28), R.r(2, 6), { angle: R.r(8, 26), len: R.r(42, 60), r: 0.32, age: 1, tag: { type: 'weak' } });
+    },
     leszczyna3(t) {
       const R = t.rand, n = 7;
       t.bush();
@@ -593,6 +603,9 @@
       brief: 'Nie ma przewodnika, tylko pięć konarów rozłożonych jak miska. Środek ma pozostać pusty i jasny.',
       tips: ['Nie ruszaj pięciu głównych konarów: duże rany śliwa goi bardzo źle.', 'Wszystko, co wraca do środka, wytnij.', 'Martwe, gumujące i złamane gałęzie usuń w pierwszej kolejności.', 'Poszukaj odrostów przy pniu.'] },
 
+    { id: 'leszczyna1', species: 'leszczyna', name: 'Leszczyna po posadzeniu', age: '1 rok', limit: 0.5, wide: 0.7,
+      brief: 'Świeżo posadzona, z kilkoma pędami z ziemi. Teraz decydujesz: krzew czy drzewko z jednym pniem.',
+      tips: ['Krzew: zostaw mocne pędy rozłożone dookoła, a cienkie wytnij przy samej ziemi.', 'Jeden pień: zostaw najmocniejszy i najprostszy pęd, a wszystkie pozostałe wytnij przy samej ziemi.', 'Przyszły pień skróć po posadzeniu na wysokości ok. 75–90 cm. W trybie „Upływ czasu” z roku na rok się wyprostuje.', 'Przy krzewie mocnych pędów nie skracaj.'] },
     { id: 'leszczyna3', species: 'leszczyna', name: 'Młody krzew', age: '3 lata', limit: 0.36, wide: 0.9,
       brief: 'Krzew wypuścił więcej pędów, niż potrzebuje. Wybierz szkielet.',
       tips: ['Zostaw 6–10 najsilniejszych pędów rozłożonych dookoła.', 'Cienkie i słabe wytnij przy samej ziemi.', 'Pęd leżący tuż nad ziemią do niczego się nie przyda.', 'Mocnych pędów nie skracaj.'] },

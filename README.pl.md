@@ -9,7 +9,7 @@ a gra tłumaczy, które cięcia pomogły, które zaszkodziły i co z nich wyroś
 
 ![Ekran wyboru: pięć jabłoni w różnym wieku, a obok każdej sadownik dla skali](docs/pl/start.jpg)
 
-- **14 roślin** w różnym wieku, od świeżo posadzonego drzewka po zaniedbaną, czterdziestoletnią jabłoń; każda jest losowana od nowa
+- **15 roślin** w różnym wieku, od świeżo posadzonego drzewka po zaniedbaną, czterdziestoletnią jabłoń; każda jest losowana od nowa
 - **Ocena każdego cięcia** z wyjaśnieniem i pokazaniem na drzewie, co zrobić inaczej
 - **Upływ czasu**: plon, choroby i odrosty rok po roku
 - **Twoje własne drzewo** ze zdjęcia albo z rysunku
@@ -35,6 +35,7 @@ Kliknij dowolny wpis, a drzewo pokaże, co zrobić inaczej: zielone było do wyc
 
 W trybie „Upływ czasu” przechodzisz o rok albo o pięć lat dalej. Widzisz liczbę owoców i kilogramy, skutki swoich decyzji
 oraz porównanie z dwoma bliźniakami z tej samej sadzonki: ciętym wzorcowo i nigdy nieciętym.
+Leszczynę możesz zacząć w pierwszym roku po posadzeniu. Gdy zostawisz jeden pęd, rośnie jak drzewko: pień z roku na rok się prostuje, a odrosty z ziemi trzeba wycinać.
 „Cofnij czas” wraca do wcześniejszej zimy, więc możesz sprawdzić inną decyzję.
 
 ![Upływ czasu: jabłoń z owocami, plon w kilogramach i wykres dla trzech drzew](docs/pl/years.jpg)
@@ -86,6 +87,8 @@ Język zmienisz przełącznikiem PL/EN.
 
 Testy generatora i oceny: `node --test test/`
 
+Po zmianie w `js/` albo `css/` uruchom `node tools/version.js`: odświeża numery wersji w `index.html`, żeby przeglądarki nie używały starych plików.
+
 ## Nowy gatunek
 
 W `js/grow.js` dodaj krzywe plonu i wzrostu do `LIFE` oraz `STAGE`. W `js/tree.js` dopisz go do `Sad.SPECIES`, dodaj wpisy w `Sad.SCENARIOS` i funkcje w `make`.
@@ -111,7 +114,10 @@ Gra upraszcza prawdziwe cięcie zimowe; progi liczbowe są przybliżone. Główn
 - [UMaine Extension 2034: Plum Production](https://extension.umaine.edu/publications/2034e/): pierwszy plon śliwy w 3. roku, pełnia ok. 8. roku, 50–80 funtów z drzewa
 - [Oregon State AEB 0068](https://appliedecon.oregonstate.edu/sites/agscid7/files/oaeb/pdf/aeb0068.pdf): plony leszczyny rok po roku (podzielone przez 108 drzew na akr)
 - [Oregon State EM 9078](https://extension.oregonstate.edu/catalog/pub/em9078): regularne cięcie leszczyny a owocowanie co drugi rok
+- [Oregon State EM 9077](https://extension.oregonstate.edu/catalog/em-9077-growing-hazelnuts-pacific-northwest-orchard-design): skrócenie leszczyny po posadzeniu do 76–91 cm
+- [Murator: leszczyna w formie piennej](https://muratordom.pl/zakladanie-ogrodu/owoce-i-warzywa-w-ogrodzie/leszczyna-krzew-adny-i-pozyteczny,29_613.html) (jeden pęd główny, coroczne wycinanie odrostów) i [odmiany i formowanie](https://muratordom.pl/ogrod/rosliny/orzechy-laskowe-z-ogrodu-jakie-wybrac-odmiany-leszczyny-na-orzechy-laskowe-aa-cHLw-Y5po-XCwu.html) (czysty pień do 50–60 cm)
+- [Annals of Forest Science 2019](https://annforsci.biomedcentral.com/articles/10.1007/s13595-019-0899-7): jak pochylone młode drzewa wracają do pionu (gatunki tropikalne, nie leszczyna)
 - [RHS: Renovation pruning](https://www.rhs.org.uk/fruit/apples/renovating-old-trees): mocne cięcie w jednym roku wywołuje bujny, bezowocny odrost
 
-Przybliżenia własne, bez źródła: siła wahań plonu co drugi rok, prawdopodobieństwo chorób i złamań, zmiana wielkości owoców,
+Przybliżenia własne, bez źródła: siła wahań plonu co drugi rok, prawdopodobieństwo chorób i złamań, zmiana wielkości owoców, tempo prostowania się pnia leszczyny,
 pochłanianie światła przez liście i spadek plonu na starość. Pogoda, odmiana i gleba nie są uwzględnione. Porównuj drzewa między sobą i nie traktuj kilogramów jak prognozy.

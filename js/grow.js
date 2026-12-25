@@ -11,6 +11,9 @@
     maine: ['UMaine Extension 2034: Plum Production', 'https://extension.umaine.edu/publications/2034e/'],
     osu: ['Oregon State EM 9078: Hazelnut Training and Pruning', 'https://extension.oregonstate.edu/catalog/pub/em9078'],
     osuYield: ['Oregon State AEB 0068: Hazelnut Orchard Budget', 'https://appliedecon.oregonstate.edu/sites/agscid7/files/oaeb/pdf/aeb0068.pdf'],
+    osuPlant: ['Oregon State EM 9077: Hazelnut Orchard Design', 'https://extension.oregonstate.edu/catalog/em-9077-growing-hazelnuts-pacific-northwest-orchard-design'],
+    murator: ['Murator: leszczyna, krzew ładny i pożyteczny', 'https://muratordom.pl/zakladanie-ogrodu/owoce-i-warzywa-w-ogrodzie/leszczyna-krzew-adny-i-pozyteczny,29_613.html'],
+    tilt: ['Annals of Forest Science 2019 (76:78)', 'https://annforsci.biomedcentral.com/articles/10.1007/s13595-019-0899-7'],
     rhs: ['RHS: Renovation pruning', 'https://www.rhs.org.uk/fruit/apples/renovating-old-trees'],
   };
 
@@ -35,7 +38,7 @@
       stem: [[1, 110], [2, 145], [3, 170], [6, 280], [9, 330], [16, 430]], stemR: [[1, 0.5], [2, 0.8], [3, 1.1], [6, 2], [9, 2.7], [16, 5.5]] },
   };
   /* Wiek, od którego startuje każda z roślin do wyboru. */
-  const START = { okulant: 1, trzylatek: 3, szesciolatek: 6, pietnastolatek: 15, staruszka: 40, grusza4: 4, grusza10: 10, grusza35: 35, sliwa3: 3, sliwa8: 8, sliwa20: 20, leszczyna3: 3, leszczyna8: 8, leszczyna20: 20 };
+  const START = { okulant: 1, trzylatek: 3, szesciolatek: 6, pietnastolatek: 15, staruszka: 40, grusza4: 4, grusza10: 10, grusza35: 35, sliwa3: 3, sliwa8: 8, sliwa20: 20, leszczyna1: 1, leszczyna3: 3, leszczyna8: 8, leszczyna20: 20 };
   function curve(tab, x) {
     if (x <= tab[0][0]) return tab[0][1];
     for (let i = 1; i < tab.length; i++) {
@@ -61,6 +64,9 @@
     regrowMax: ['bad', 'Las wilków po zbyt mocnym cięciu', 'Zdjęte {0}% korony, nowe wilki: {1}. Tak silne cięcie naraz daje bujny, bezowocny odrost. Dlatego większe zmiany rozkłada się na 2–3 zimy.', 'rhs', 'Rozłóż takie cięcie na 2–3 zimy: najpierw to, co martwe, chore i złamane, a reszta za rok.'],
     smaller: ['soso', 'Mniej pąków, mniejszy plon', 'Razem z gałęziami zniknęła część pąków kwiatowych: ok. {0}% tegorocznych owoców. Korona odbuduje je w kilka lat.', 'vt', 'Jeśli zależy Ci na tegorocznym plonie, oszczędź zdrowe gałęzie. Wycięcie tych, które sprawiają kłopot, i tak jest warte tej straty.'],
     sproutsBack: ['soso', 'Krzew wypuścił odrosty', 'Nowe pędy z ziemi: {0}. Dwa najlepsze zostaw na następców, resztę wytnij.', null, 'Zostaw dwa mocne odrosty, a resztę wytnij przy samej ziemi.'],
+    monoStart: ['good', 'Leszczyna na jeden pień', 'Został jeden pęd i to z niego powstanie pień. Od teraz rośnie jak drzewko: korona zaczyna się ok. 50–60 cm nad ziemią, a każdy odrost z ziemi jest zbędny.', 'murator', 'Nic nie musisz zmieniać. Co zimę wycinaj odrosty z ziemi i pędy na dole pnia, a w koronie zostaw 3–5 głównych gałęzi.'],
+    upright: ['good', 'Pień się prostuje', 'Odchylenie od pionu zmalało z {0}° do {1}°. Młody, cienki pień rośnie wierzchołkiem prosto w górę, a po górnej stronie pochyłości wytwarza drewno, które go podciąga.', 'tilt', 'Nic nie musisz zmieniać. Im grubszy pień, tym wolniej się prostuje, więc pęd na pień wybieraj wcześnie.'],
+    sproutsMono: ['soso', 'Odrosty przy pniu', 'Nowe pędy z ziemi: {0}. Leszczyna wypuszcza je co roku i próbuje wrócić do formy krzewu.', 'murator', 'Wytnij wszystkie przy samej ziemi, póki są cienkie. Przy jednym pniu nie zostawia się następców.'],
     light: ['good', 'Światło dociera do środka', 'Dość słońca dostaje {0}% korony. Pąki kwiatowe i duże owoce potrzebują co najmniej 30% pełnego słońca.', 'vt', 'Tak trzymaj: lepiej lekko prześwietlać co zimę niż rzadko i mocno.'],
     shade: ['bad', 'Środek korony tonie w cieniu', '{0}% korony dostaje mniej niż 30% słońca. W takim miejscu nie powstają pąki kwiatowe, a owoce są drobne i blade.', 'vt', 'Prześwietl koronę: najpierw wilki i gałęzie rosnące do środka, potem drobne gałązki w gęstych miejscach.'],
     shadeDead: ['bad', 'Zacieniona gałąź zamarła', 'Drugi rok z rzędu miała za mało światła, żeby się utrzymać. Tak łysieje dół i środek zagęszczonej korony.', 'osu', 'Wytnij martwą gałąź u nasady i prześwietlaj koronę co roku, zanim kolejne stracą światło.'],
@@ -129,11 +135,16 @@
     jablon: [[1, 'okulant'], [2, 'trzylatek'], [6, 'szesciolatek'], [13, 'pietnastolatek'], [32, 'staruszka']],
     grusza: [[4, 'grusza4'], [8, 'grusza10'], [28, 'grusza35']],
     sliwa: [[3, 'sliwa3'], [7, 'sliwa8']],
-    leszczyna: [[3, 'leszczyna3'], [6, 'leszczyna8'], [16, 'leszczyna20']],
+    leszczyna: [[1, 'leszczyna1'], [2, 'leszczyna3'], [6, 'leszczyna8'], [16, 'leszczyna20']],
   };
   function scenario(tree, age) {
     const stage = tree.isVase ? 'sliwa20' : STAGE[tree.species.id].filter(([a], i) => !i || a <= age).pop()[1];
     const base = Sad.SCENARIOS.find((s) => s.id === stage);
+    if (tree.isBush && Sad.mono(tree)) return {
+      id: base.id, species: base.species, wide: 1, years: age, name: 'Leszczyna na jeden pień', age: '', stake: 0, limit: age <= 4 ? 0.35 : 0.33,
+      brief: 'Kolejna zima. Pień z roku na rok się prostuje, a z ziemi wybijają odrosty. Możesz też nic nie ciąć.',
+      tips: ['Wszystkie odrosty z ziemi wytnij przy samej ziemi, co roku.', 'Pień do ok. 50–60 cm ma być czysty.', 'W koronie wystarczy 3–5 głównych gałęzi rozłożonych dookoła.', 'Pnia już nie skracaj.'],
+    };
     return {
       id: base.id, species: base.species, wide: 1, years: age, name: 'Twoje drzewo w czasie', age: '', stake: age < 6 && !tree.isBush ? base.stake || 180 : 0,
       limit: age <= 1 ? 0.5 : tree.isBush ? 0.38 : age <= 4 ? 0.35 : 0.33,
@@ -170,6 +181,23 @@
     }
     b.r1 = Math.min(b.r1, 0.35);
   }
+  /* Odchylenie od pionu w stopniach, od nasady do czubka. */
+  const lean = (b) => { const a = b.pts[0], z = b.pts[b.pts.length - 1]; return (Math.atan2(Math.hypot(z.x - a.x, z.z - a.z), z.y - a.y) * 180) / Math.PI; };
+  /* Pień leszczyny zbliża się do pionu: każdy odcinek zachowuje długość i traci część pochylenia (left = ile go zostaje),
+     a boczne gałęzie przesuwają się razem z miejscem przyczepu. */
+  function straighten(t, b, left) {
+    const at = b.kids.map((k) => pointAt(b, t.branches[k].s0)), pts = [b.pts[0]];
+    const n = b.pts.length - 1, step = b.len / n;
+    for (let i = 1; i <= n; i++) {
+      const a = b.pts[i - 1], z = b.pts[i], tilt = Math.atan2(Math.hypot(z.x - a.x, z.z - a.z), z.y - a.y) * left, az = Math.atan2(z.z - a.z, z.x - a.x);
+      pts.push(add3(pts[i - 1], { x: Math.sin(tilt) * Math.cos(az), y: Math.cos(tilt), z: Math.sin(tilt) * Math.sin(az) }, step));
+    }
+    b.pts = pts;
+    b.kids.forEach((k, i) => {
+      const d = add3(pointAt(b, t.branches[k].s0), at[i], -1);
+      t.subtree(t.branches[k]).forEach((x) => (x.pts = x.pts.map((p) => add3(p, d, 1))));
+    });
+  }
   const drop = (t, b) => {
     t.subtree(b).forEach((x) => (x.gone = true));
     if (b.parent >= 0) t.branches[b.parent].kids = t.branches[b.parent].kids.filter((k) => k !== b.id);
@@ -197,10 +225,12 @@
     /* 1. Cięcie. */
     const keep = Sad.keep(old, cuts);
     let all = 0, lost = 0;
+    /* Leszczyna na jeden pień: świeżo wybrany pęd albo pień z poprzednich lat. */
+    const chosen = Sad.lone(old, keep), out = !chosen || age === 1 ? Sad.outside(old, keep) : [];
     const under = []; // czy gałąź siedzi na pędzie, który i tak nie rodzi
     old.branches.forEach((b) => {
       under[b.id] = idle(b) || (b.parent >= 0 && under[b.parent]);
-      if (under[b.id]) return;
+      if (under[b.id] || out[b.id]) return;
       // jabłoń, grusza i śliwa rodzą głównie na krótkopędach starszego drewna, leszczyna na pędach jednorocznych
       const bears = bush ? 1 : b.kind === 'spur' ? 5 : b.age === 1 ? 0.1 : 0.25;
       const w = bears * (b.tag && b.tag.type === 'old' ? 0.25 : b.tag && !b.tag.zone ? 0.6 : 1); // stary pęd leszczyny i tak rodzi słabo
@@ -212,7 +242,7 @@
     rep.items.forEach((i) => {
       const b = B[i.cut.b], at = i.pos.at;
       if (b.parent < 0) leader = i.verdict === 'good' || (b.tag && b.tag.type === 'leader' && i.verdict === 'soso') ? 'ok' : 'bad';
-      else if (at === 'mid' && !b.dead) heads.push(b);
+      else if (at === 'mid' && !b.dead && i.verdict !== 'good') heads.push(b);
       else if (at === 'stub') stubs.push(b);
       if (at === 'base') keep[b.id] = 0;
     });
@@ -229,6 +259,8 @@
       }
     });
     const removed = rep.removed;
+    const pole = chosen ? B[chosen.id] : Sad.mono(t); // pień leszczyny po cięciu
+    if (chosen) { pole.mono = true; pole.tag = null; tell('monoStart', [], pole); }
 
     /* 2. Lato: światło i plon. */
     const sun = light({ isBush: bush, branches: B.map((b) => (b.gone ? Object.assign({}, b, { dead: true }) : b)) });
@@ -246,8 +278,8 @@
     const rot = B.filter((b) => !b.gone && b.tag && b.tag.type === 'mummy').length;
     const health = 1 - Math.min(0.35, ill * 0.04 + rot * 0.015);
     // ile głównych gałęzi (pędów) niesie koronę wobec tego, ile w tym wieku powinno
-    const mains = B.filter((b) => b.parent === 0 && live(b) && !idle(b)).length;
-    const frame = Math.min(1, mains / (bush ? 6 : old.isVase ? 5 : curve(FRAME, age)));
+    const mains = B.filter((b) => b.parent === (pole ? pole.id : 0) && live(b) && !idle(b) && b.kind !== 'spur').length;
+    const frame = Math.min(1, mains / (pole ? 4 : bush ? 6 : old.isVase ? 5 : curve(FRAME, age)));
     const crown = st.crown * (1 - lost), sunny = 0.25 + 0.75 * Math.min(1, sun.share / 0.92);
     const fatal = rep.fatal || !B.some((b) => b.parent === 0 && live(b));
     const kg = fatal && !bush ? 0 : curve(L.yield, age - delay) * crown * (bush ? 1.25 : TYPICAL) * frame * sunny * alt * health;
@@ -263,7 +295,7 @@
     }
     if (st.fresh && kg > 0.2 && !st.hist.some((h) => h.kg > 0.2)) tell('first');
     if (kg > 0.2 && age >= 3 && delay < -0.1 && st.delay >= -0.1) tell('young');
-    if (age <= youngEnd && lost > 0.2) tell('delay', [Math.round(removed * 100)]);
+    if (age <= youngEnd && lost > 0.2) tell('delay', [Math.round((chosen ? lost : removed) * 100)]);
     else if (lost > 0.12 && kg > 1) tell('smaller', [Math.round(lost * 100)]);
     if (swing && kg > 1) tell(st.on ? 'onYear' : 'offYear');
     if (sun.share < 0.8) tell('shade', [Math.round((1 - sun.share) * 100)]);
@@ -271,7 +303,7 @@
 
     /* 3. Przyrost. */
     const next = age + 1, vigor = 1 + removed;
-    const limbs = () => B.filter((b) => b.parent === 0 && live(b) && !b.tag && b.kind === 'limb' && b.len > 45);
+    const limbs = () => B.filter((b) => b.parent === (pole ? pole.id : 0) && live(b) && !b.tag && b.kind === 'limb' && b.len > 45);
     const trunk = t.top;
     let trunkGrow = 0;
     const bareLeader = trunk.tag && trunk.tag.type === 'leader' && !leader;
@@ -291,6 +323,15 @@
       if (b.dead || b.burnt) return;
       const type = b.tag && b.tag.type, p = B[b.parent];
       if (b.kind === 'spur' || type === 'broken') return;
+      if (b === pole) {
+        // przybliżenie: cienki pień traci w rok połowę pochylenia, gruby coraz mniej
+        const was = lean(b);
+        straighten(t, b, clamp(0.4 + 0.1 * b.r0, 0.45, 0.95));
+        extend(t, b, (curve(L.stem, b.age) - b.len) * 0.7 * vigor, 0.012, 0.35);
+        b.r0 = Math.max(b.r0, curve(L.stemR, b.age) * 1.5); // sam niesie całą koronę, więc jest grubszy niż pęd krzewu
+        if (Math.round(was) > Math.round(lean(b)) && was >= 3) tell('upright', [Math.round(was), Math.round(lean(b))], b);
+        return;
+      }
       if (b.kind === 'stem') {
         extend(t, b, (curve(L.stem, b.age) - b.len) * 0.7 * vigor, 0.03, -0.01);
         b.r0 = Math.max(b.r0, curve(L.stemR, b.age) * (type === 'weak' ? 0.6 : 1));
@@ -307,6 +348,10 @@
         const reach = curve(L.reach, next) * (1.08 - 0.68 * f) * (type === 'low' ? 0.7 : 1);
         extend(t, b, clamp((reach - b.len) * 0.45, 0, 45) * vigor, 0.05, type === 'steep' ? 0.02 : 0.01);
         b.r0 = Math.max(b.r0, Math.min(b.r0 * 1.35 + 0.05, host * (b.strong || type === 'thick' ? 0.66 : type === 'steep' ? 0.55 : 0.42)));
+      } else if (p === pole) {
+        const reach = type === 'low' ? 60 : Math.min(175, p.len * 0.55 * (1.15 - 0.65 * f));
+        extend(t, b, clamp((reach - b.len) * 0.45, 0, 45) * vigor, 0.05, 0.01);
+        b.r0 = Math.max(b.r0, Math.min(b.r0 * 1.35 + 0.05, host * 0.45));
       } else {
         const reach = Math.min(90, p.len * 0.5 * (1.1 - 0.6 * f)) * (depth[b.id] > 2 ? 0.5 : 1);
         extend(t, b, clamp((reach - b.len) * 0.3, 0, 25) * vigor, 0.05, 0.01);
@@ -319,13 +364,20 @@
       const type = b.tag && b.tag.type;
       if (!live(b) || b.burnt || b.kind === 'spur' || b.kind === 'shoot' || b.len < 26 || depth[b.id] > 2) return;
       if (['sucker', 'broken', 'sprout', 'cross', 'inward', 'low'].includes(type) || (type === 'water' && b.age < 3)) return;
-      const kids = b.kids.map((k) => B[k]).filter((k) => !k.gone), main = depth[b.id] === 1;
+      const kids = b.kids.map((k) => B[k]).filter((k) => !k.gone), main = depth[b.id] === 1 || b.parent === (pole ? pole.id : -1);
       const spurs = kids.filter((k) => k.kind === 'spur').length, shoots = kids.length - spurs;
-      const wantSh = main ? Math.min(b.kind === 'stem' ? 12 : 6, Math.round(b.len / 26)) : b.len > 40 ? 1 : 0;
+      const wantSh = main ? Math.min(b === pole ? 9 : b.kind === 'stem' ? 12 : 6, Math.round(b.len / 26)) : b.len > 40 ? 1 : 0;
       const wantSp = type === 'steep' || type === 'water' ? 1 : main ? Math.min(11, Math.round(b.len / 14)) : 3;
       const free = (gap) => { for (let i = 0; i < 6; i++) { const f = R.r(0.25, 0.92); if (radiusAt(b, b.len * f) < 5 && !kids.some((k) => Math.abs(k.s0 - b.len * f) < gap)) return f; } return 0; };
       for (let i = 0; i < Math.min(2, wantSh - shoots); i++) {
         const f = free(8); if (!f) continue;
+        if (b === pole) {
+          const low = b.len * f < 50;
+          if (low && R() < 0.6) continue; // dół pnia budzi się rzadziej
+          const kin = kids.filter((k) => k.kind !== 'spur'), az = kin.length ? kin[kin.length - 1].az + GOLD + R.r(-0.3, 0.3) : R.r(0, 6.28);
+          kids.push(t.add(b, b.len * f, { kind: 'shoot', az, angle: R.r(42, 62), len: R.r(26, 42), r: Math.min(0.4, radiusAt(b, b.len * f) * 0.6), up: 0.2, age: 1, tag: low ? { type: 'low' } : null }));
+          continue;
+        }
         t.add(b, b.len * f, { kind: 'shoot', az: b.az + (R() < 0.5 ? 1 : -1) * R.r(0.7, 1.15), angle: b.kind === 'stem' ? R.r(32, 58) : R.r(62, 90), len: R.r(16, 32) * (b.kind === 'stem' ? 1.5 : 1), r: Math.min(0.32, radiusAt(b, b.len * f) * 0.7), up: 0.2, age: 1 });
       }
       for (let i = 0; i < Math.min(3, wantSp - spurs); i++) {
@@ -396,19 +448,25 @@
       if (suckers.length < 3 && R() < L.sucker) t.sucker();
     } else {
       /* Krzew: odrosty zostawione w zeszłym roku wchodzą do szkieletu. */
-      const stems = B.filter((b) => b.kind === 'stem' && live(b));
+      const stems = B.filter((b) => b.kind === 'stem' && live(b) && b !== pole);
       let good = stems.filter((b) => !b.tag).length;
-      stems.filter((b) => b.tag && b.tag.type === 'sprout').forEach((b) => (b.tag = good++ < 10 ? null : { type: 'weak' }));
-      stems.filter((b) => !b.tag && b.age >= 8).sort((a, b) => b.age - a.age).slice(0, Math.max(0, 2 - stems.filter((b) => b.tag && b.tag.type === 'old').length))
+      if (pole) {
+        // przy jednym pniu każdy pęd z ziemi jest odrostem, a pędy na dole pnia są zbędne
+        stems.forEach((b) => { if (!b.tag || b.tag.type === 'weak') b.tag = { type: 'sprout' }; });
+        B.forEach((b) => { if (b.parent === pole.id && live(b) && !b.tag && b.kind !== 'spur' && b.s0 < 50) b.tag = { type: 'low' }; });
+        const hosts = limbs();
+        for (let i = 0, k = hosts.length ? Math.round(removed * 10) : 0; i < Math.min(4, k); i++) t.water(hosts[(i * 2 + age) % hosts.length], R.r(0.2, 0.6), 0.85);
+      } else stems.filter((b) => b.tag && b.tag.type === 'sprout').forEach((b) => (b.tag = good++ < 10 ? null : { type: 'weak' }));
+      if (!pole) stems.filter((b) => !b.tag && b.age >= 8).sort((a, b) => b.age - a.age).slice(0, Math.max(0, 2 - stems.filter((b) => b.tag && b.tag.type === 'old').length))
         .forEach((b, i) => { b.tag = { type: 'old' }; if (!i) tell('oldStem', [], b); });
       const n = clamp(Math.round((3 + R() + removed * 5) * sun.share), 2, Math.max(2, 30 - stems.length)), ring = Math.min(26, 10 + age);
       for (let i = 0; i < n; i++) t.stem(R.r(0, 6.28), R.r(ring * 0.4, ring), { angle: R.r(6, 24), len: R.r(75, 110), r: 0.5, age: 1, tag: { type: 'sprout' } });
-      tell('sproutsBack', [n], B[B.length - 1]);
+      tell(pole ? 'sproutsMono' : 'sproutsBack', [n], B[B.length - 1]);
     }
 
     /* 5. Niewyleczone kłopoty i zwykły pech. */
     const tagged = (...types) => B.filter((b) => live(b) && b.tag && types.includes(b.tag.type));
-    const pickLimb = () => { const l = bush ? B.filter((b) => b.kind === 'stem' && live(b) && !b.tag && b.age > 1) : limbs(); return l.length ? R.pick(l) : null; };
+    const pickLimb = () => { const l = bush && !pole ? B.filter((b) => b.kind === 'stem' && live(b) && !b.tag && b.age > 1) : limbs(); return l.length ? R.pick(l) : null; };
     const DIS = { jablon: 'canker', grusza: 'blight', sliwa: 'gum' }[old.species.id];
     const infect = (b, id) => { if (b && b.len > 40) { t[DIS](b); tell(id, [], b); } };
     if (kg > 6) tagged('steep', 'competitor').forEach((b) => { if (b.age > 3 && R() < 0.3) { t.snap(b); tell('broke', [], b); } });
@@ -421,14 +479,14 @@
       if (tagged('cross').some((b) => b.age > 2 && R() < 0.3)) infect(pickLimb(), 'crossWound');
       else if (age > 3 && R() < 0.07 + 0.12 * Math.min(4, dried)) infect(pickLimb(), 'sick');
       if (kg > 3 && R() < 0.3 + 0.12 * rot) { const h = pickLimb(); if (h) t.mummy(h); }
-    } else if (R() < 0.1 && tagged('bigbud').length < 3) { const h = pickLimb(); if (h && h.len > 120) t.bigbud(h); }
-    if (age >= 3 && tagged('cross').length < 4 && R() < 0.3) t.cross(bush ? B.filter((b) => b.kind === 'stem' && live(b) && b.age > 1) : limbs());
+    } else if (R() < 0.1 && tagged('bigbud').length < 3) { const h = pickLimb(); if (h && h.len > (pole ? 80 : 120)) t.bigbud(h); }
+    if (age >= 3 && tagged('cross').length < 4 && R() < 0.3) t.cross(bush && !pole ? B.filter((b) => b.kind === 'stem' && live(b) && b.age > 1) : limbs());
     if (age >= 4 && tagged('inward').length < 3 && R() < 0.22) { const h = pickLimb(); if (h && Math.hypot(h.pts[h.pts.length - 1].x, h.pts[h.pts.length - 1].z) > 40) t.inward(h); }
 
     /* 6. Cień zabija gałęzie dopiero po dwóch latach. */
     let killed = 0;
     B.forEach((b) => {
-      if (!live(b) || b.kind === 'spur' || b.parent < 0 || b.age < 4) return;
+      if (!live(b) || b.kind === 'spur' || b.parent < 0 || b === pole || b.age < 4) return;
       b.dark = sun.of[b.id] != null && sun.of[b.id] < 0.2 ? (b.dark || 0) + 1 : 0;
       if (b.dark >= 2 && !b.tag && killed < 2 && (b.parent === 0 || b.r0 > 0.5)) { t.kill(b); killed++; if (killed === 1) tell('shadeDead', [], b); }
     });
@@ -458,8 +516,8 @@
   }
 
   /* Wzorcowy rok: usunąć kłopoty, a w owocującej koronie dołożyć drobne prześwietlenie w najciemniejszych miejscach. */
-  function yearPlan(st) {
-    const tree = st.tree, cuts = Sad.plan(tree);
+  function yearPlan(st, one) {
+    const tree = st.tree, cuts = one ? toPole(tree) : Sad.plan(tree);
     if (tree.isBush || st.age < 6) return cuts;
     const sun = light(tree).of, B = tree.branches;
     const small = B.filter((b) => b.parent > 0 && b.kind === 'limb' && !b.tag && !b.dead && !B[b.parent].tag && b.r0 < 0.7 && b.len > 12)
@@ -468,13 +526,25 @@
     return Sad.effective(tree, cuts);
   }
 
+  /* Przejście na jeden pień: zostaje najmocniejszy i najprostszy pęd, po posadzeniu skrócony na wysokość przyszłej korony. */
+  function toPole(tree) {
+    const stems = tree.branches.filter((b) => b.kind === 'stem' && !b.dead), rank = (b) => (b.tag ? 100 : 0) + lean(b) - b.r0 * 10;
+    const best = stems.slice().sort((a, b) => rank(a) - rank(b))[0];
+    const cuts = tree.branches.filter((b) => b.kind === 'stem' && b !== best).map((b) => ({ b: b.id, s: b.collar }));
+    if (best.age === 1 && best.len > 90) cuts.push({ b: best.id, s: 84 });
+    return cuts;
+  }
+
   /* Trzy drzewa z tej samej sadzonki: Twoje, cięte wzorcowo i nigdy niecięte. */
   function lifeStart(id, seed, mine) {
     return { me: start(id, seed, mine), model: start(id, seed, mine), wild: start(id, seed, mine) };
   }
   function lifeStep(life, cuts) {
-    return { me: step(life.me, cuts), model: step(life.model, yearPlan(life.model)), wild: step(life.wild, []) };
+    const me = step(life.me, cuts), m = life.model;
+    // wzorcowe drzewo prowadzimy w tej samej formie co Twoje, żeby porównanie miało sens
+    const one = me.events.some((e) => e.id === 'monoStart') && !Sad.mono(m.tree) && !!m.tree.isBush;
+    return { me, model: step(m, yearPlan(m, one)), wild: step(life.wild, []) };
   }
 
-  Object.assign(Sad, { scenario, curve, LIFE, START, EVENTS, SOURCES, light, years, yearPlan, eventText, growStart: start, growStep: step, lifeStart, lifeStep });
+  Object.assign(Sad, { lean, scenario, curve, LIFE, START, EVENTS, SOURCES, light, years, yearPlan, eventText, growStart: start, growStep: step, lifeStart, lifeStep });
 })();

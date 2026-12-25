@@ -50,7 +50,7 @@
   /* Zdarzenia z trybu „Upływ czasu”. before = { tree, rep }, after = stan rok później. */
   const DISEASE = ['canker', 'blight', 'gum'];
   const NOW = { shadeDead: ['dead'], waterOld: ['water'], regrow: ['water'], broke: ['broken'], crossWound: ['cross', ...DISEASE], spread: DISEASE, sick: DISEASE,
-    sickDead: ['dead', ...DISEASE], suckerLeft: ['sucker'], tall: ['top'], oldStem: ['old'], sproutsBack: ['sprout'] };
+    sickDead: ['dead', ...DISEASE], suckerLeft: ['sucker'], tall: ['top'], oldStem: ['old'], sproutsBack: ['sprout'], sproutsMono: ['sprout'] };
   function event(e, before, after) {
     const text = T(Sad.EVENTS[e.id][4]), items = before.rep.items, tree = after.tree;
     const mark = e.branch != null ? [{ b: e.branch, s: tree.branches[e.branch].parent < 0 ? tree.branches[e.branch].len * 0.75 : 0 }] : [];

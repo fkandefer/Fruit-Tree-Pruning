@@ -1304,4 +1304,70 @@ globalThis.Sad.EN = {
     'Thicker',
   'Narzędzie':
     'Tool',
+  'Leszczyna po posadzeniu':
+    'Newly planted hazel',
+  'Świeżo posadzona, z kilkoma pędami z ziemi. Teraz decydujesz: krzew czy drzewko z jednym pniem.':
+    'Freshly planted, with several stems from the ground. Now you decide: a bush, or a small tree with a single trunk.',
+  'Krzew: zostaw mocne pędy rozłożone dookoła, a cienkie wytnij przy samej ziemi.':
+    'Bush: keep the strong stems spread all round and cut the thin ones at ground level.',
+  'Jeden pień: zostaw najmocniejszy i najprostszy pęd, a wszystkie pozostałe wytnij przy samej ziemi.':
+    'Single trunk: keep the strongest, straightest stem and cut all the others at ground level.',
+  'Przyszły pień skróć po posadzeniu na wysokości ok. 75–90 cm. W trybie „Upływ czasu” z roku na rok się wyprostuje.':
+    'After planting, shorten the future trunk to about 75–90 cm. In “Passing years” mode it straightens up year by year.',
+  'Przy krzewie mocnych pędów nie skracaj.':
+    'For a bush, do not shorten the strong stems.',
+  'Odrost przy pniu':
+    'Sucker by the trunk',
+  'Przy jednym pniu odrosty z ziemi są zbędne: zabierają mu wodę i światło, a po kilku latach zrobiłyby z drzewka z powrotem krzew.':
+    'A single trunk needs no suckers: they take its water and light, and within a few years would turn the tree back into a bush.',
+  'Odrost konkuruje z pniem i co roku jest grubszy. Wytnij go przy samej ziemi, póki jest cienki.':
+    'The sucker competes with the trunk and gets thicker every year. Cut it at ground level while it is thin.',
+  'Pień leszczyny do ok. 50–60 cm ma być czysty. Łatwiej wtedy zbierać orzechy i wycinać odrosty.':
+    'A hazel trunk should be clear up to about 50–60 cm. That makes it easier to gather nuts and remove suckers.',
+  'Rośnie za nisko: przeszkodzi w zbiorze orzechów i w wycinaniu odrostów przy ziemi.':
+    'It grows too low: it will get in the way of gathering nuts and cutting suckers at ground level.',
+  'Leszczyna na jeden pień':
+    'Single-trunk hazel',
+  'Został jeden pęd i to z niego powstanie pień. Od teraz rośnie jak drzewko: korona zaczyna się ok. 50–60 cm nad ziemią, a każdy odrost z ziemi jest zbędny.':
+    'One stem is left, and it will become the trunk. From now on it grows as a small tree: the crown starts about 50–60 cm above the ground, and no sucker is needed.',
+  'Nic nie musisz zmieniać. Co zimę wycinaj odrosty z ziemi i pędy na dole pnia, a w koronie zostaw 3–5 głównych gałęzi.':
+    'Nothing to change. Every winter remove the suckers and the shoots low on the trunk, and keep 3–5 main branches in the crown.',
+  'Pień się prostuje':
+    'The trunk is straightening',
+  'Odchylenie od pionu zmalało z {0}° do {1}°. Młody, cienki pień rośnie wierzchołkiem prosto w górę, a po górnej stronie pochyłości wytwarza drewno, które go podciąga.':
+    'The lean went down from {0}° to {1}°. The tip of a young, thin trunk grows straight up, and the upper side of the lean forms wood that pulls it upright.',
+  'Nic nie musisz zmieniać. Im grubszy pień, tym wolniej się prostuje, więc pęd na pień wybieraj wcześnie.':
+    'Nothing to change. The thicker the trunk, the slower it straightens, so choose the trunk stem early.',
+  'Odrosty przy pniu':
+    'Suckers by the trunk',
+  'Nowe pędy z ziemi: {0}. Leszczyna wypuszcza je co roku i próbuje wrócić do formy krzewu.':
+    'New stems from the ground: {0}. Hazel sends them up every year, trying to become a bush again.',
+  'Wytnij wszystkie przy samej ziemi, póki są cienkie. Przy jednym pniu nie zostawia się następców.':
+    'Cut them all at ground level while they are thin. With a single trunk you do not keep replacements.',
+  'Przyszły pień skrócony po posadzeniu':
+    'Future trunk shortened after planting',
+  'Dobra wysokość: tuż pod cięciem wybiją pędy na pierwsze konary, a krzew z przyciętymi korzeniami łatwiej się przyjmie.':
+    'A good height: shoots for the first main branches will break just below the cut, and a plant with trimmed roots establishes more easily.',
+  'Pęd ustąpił miejsca pniowi':
+    'Stem removed in favour of the trunk',
+  'Prowadzisz leszczynę na jeden pień, więc pozostałe pędy z ziemi są zbędne. Cała siła pójdzie teraz w ten, który został.':
+    'You are training the hazel to a single trunk, so the other stems from the ground are not needed. All the vigour now goes into the one that is left.',
+  'Ścięty jedyny pień':
+    'The only trunk cut down',
+  'Leszczyna odbije odrostami z ziemi, ale kilka lat pracy przepadło, a prowadzenie trzeba zacząć od nowa.':
+    'The hazel will come back with suckers, but years of work are lost and training has to start again.',
+  'Pień':
+    'Trunk',
+  'Został jeden pęd, więc prowadzisz leszczynę na jeden pień. Usunięte pędy z ziemi nie liczą się do granicy.':
+    'One stem is left, so you are training the hazel to a single trunk. The stems you removed do not count towards the limit.',
+  'Kolejna zima. Pień z roku na rok się prostuje, a z ziemi wybijają odrosty. Możesz też nic nie ciąć.':
+    'Another winter. The trunk straightens year by year, and suckers come up from the ground. You may also cut nothing.',
+  'Wszystkie odrosty z ziemi wytnij przy samej ziemi, co roku.':
+    'Cut all suckers at ground level, every year.',
+  'Pień do ok. 50–60 cm ma być czysty.':
+    'Keep the trunk clear up to about 50–60 cm.',
+  'W koronie wystarczy 3–5 głównych gałęzi rozłożonych dookoła.':
+    'The crown needs only 3–5 main branches spread all round.',
+  'Pnia już nie skracaj.':
+    'Do not shorten the trunk any more.',
 };
