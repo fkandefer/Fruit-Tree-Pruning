@@ -296,7 +296,7 @@
     if (age >= 6) dense = clamp(dense + (removed < 0.04 ? 0.14 : removed < 0.08 ? 0.02 : -0.2), 0, 1);
     // zaniedbanie 0..1: rośnie, gdy zostają kłopoty i prawie nic nie wycięto, a porządne cięcie je cofa
     const tended = removed >= 0.06 || rep.missed.length <= 2;
-    const neglect = clamp((st.neglect || 0) + (tended ? -0.3 : age < 6 ? 0.04 : 0.14), 0, 1), crowded = B.length > 900;
+    const neglect = clamp((st.neglect || 0) + (tended ? -0.3 : age < 6 ? 0.07 : 0.2), 0, 1), crowded = B.length > 1200;
     const swing = dense > 0.3 ? 0.45 * dense : 0; // przybliżenie: jak mocno plon skacze co drugi rok
     const alt = st.on ? 1 + swing * 0.35 : 1 - swing;
     const ill = B.filter((b) => !b.gone && b.tag && ['canker', 'blight', 'gum', 'bigbud'].includes(b.tag.type)).length;
@@ -335,7 +335,7 @@
     const bareLeader = trunk.tag && trunk.tag.type === 'leader' && !leader;
     trunk.tag = null;
     if (!bush && !old.isVase) {
-      const goal = curve(L.height, next) * (1 + 0.25 * neglect);
+      const goal = curve(L.height, next) * (1 + 0.3 * neglect);
       trunkGrow = clamp((goal - trunk.len) * (age < 4 ? 0.8 : 0.35), 0, 60) + Math.max(0, curve(L.height, next) - curve(L.height, age)) * 0.6 + 7;
       extend(t, trunk, trunkGrow, 0.012, 0.03);
       trunk.r0 = Math.max(trunk.r0, curve(L.trunk, next));
@@ -366,7 +366,7 @@
       b.kind = 'limb';
       const host = radiusAt(p, b.s0), f = b.s0 / p.len;
       if (type === 'water' || type === 'sucker') {
-        if (b.len < 210 + 110 * neglect) extend(t, b, R.r(30, 45), 0.03, 0.03);
+        if (b.len < 210 + 140 * neglect) extend(t, b, R.r(30, 45), 0.03, 0.03);
         b.r0 = Math.max(b.r0, Math.min(b.r0 * 1.6, type === 'sucker' ? 3 : host * 0.8));
       } else if (type === 'cross' || type === 'inward') b.r0 = Math.max(b.r0, Math.min(b.r0 * 1.15, host * 0.6));
       else if (type === 'competitor') { extend(t, b, trunkGrow, 0.02, 0.02); b.r0 = Math.max(b.r0, Math.min(b.r0 * 1.7, host * 0.85)); }
@@ -398,7 +398,7 @@
       const kids = b.kids.map((k) => B[k]).filter((k) => !k.gone), main = depth[b.id] === 1 || b.parent === (pole ? pole.id : -1);
       const spurs = kids.filter((k) => k.kind === 'spur').length, shoots = kids.length - spurs;
       const wantSh = main ? Math.min(b === pole ? 9 : b.kind === 'stem' ? 12 : 6, Math.round(b.len / 26)) : b.len > 40 ? 1 : 0;
-      const extra = crowded || b.kind === 'stem' ? 0 : Math.round((main ? 5 : 2) * neglect); // niecięte drobne gałązki tylko się mnożą
+      const extra = crowded || b.kind === 'stem' ? 0 : Math.round((main ? 6 : 2.6) * neglect); // niecięte drobne gałązki tylko się mnożą
       const wantSp = type === 'steep' || type === 'water' ? 1 : main ? Math.min(11, Math.round(b.len / 14)) : 3;
       const free = (gap) => { for (let i = 0; i < 6; i++) { const f = R.r(0.25, 0.92); if (radiusAt(b, b.len * f) < 5 && !kids.some((k) => Math.abs(k.s0 - b.len * f) < gap)) return f; } return 0; };
       for (let i = 0; i < Math.min(2 + (extra > 2), wantSh + extra - shoots); i++) {
@@ -474,7 +474,7 @@
 
       /* Wilki: tym więcej, im mocniejsze cięcie. */
       const hosts = limbs().filter((b) => vase || b.s0 < trunk.len * 0.75);
-      const n = hosts.length ? Math.min(14, Math.round((removed * (age < 8 ? 5 : 13) + (removed > rep.limit ? 3 : 0)) * R.r(0.85, 1.15) + (age > 4 ? R.r(0, 0.9) : 0) + (crowded ? 0 : neglect * 4))) : 0;
+      const n = hosts.length ? Math.min(14, Math.round((removed * (age < 8 ? 5 : 13) + (removed > rep.limit ? 3 : 0)) * R.r(0.85, 1.15) + (age > 4 ? R.r(0, 0.9) : 0) + (crowded ? 0 : neglect * 6))) : 0;
       // bez cięcia wilki wybijają z grzbietów konarów, tym więcej, im bardziej drzewo zdziczało
       for (let i = 0; i < n; i++) t.water(hosts[(i * 2 + age) % hosts.length], R.r(0.2, 0.6), 0.85);
       if (n > 1 && removed > 0.08) tell(rep.over > 0 ? 'regrowMax' : 'regrow', [Math.round(removed * 100), n], B[B.length - 1]);
