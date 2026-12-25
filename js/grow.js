@@ -50,7 +50,7 @@
   }
   /* Opóźnienie owocowania (w latach) młodej rośliny. Skalibrowane na tabeli 1 z Virginia Tech 422-021:
      coroczne skracanie gałęzi obniżyło łączny plon z 750 do 618 funtów z drzewa (test/grow.test.js). */
-  const YOUNG = { cut: 0.3, head: 0.05, heal: 1 };
+  const YOUNG = { cut: 0.3, head: 0.035, heal: 1 };
   const UP = 0.06; // jak mocno koniec gałęzi skręca ku górze na każdym odcinku przyrostu (przybliżenie)
   const FRAME = [[1, 3], [3, 6], [6, 9], [10, 12]];
   const TYPICAL = 1.12; // krzywe plonu dotyczą drzew ciętych co roku, więc niecięte startuje trochę wyżej
@@ -62,6 +62,7 @@
     young: ['good', 'Młode drzewo mało cięte szybciej rodzi', 'Każde cięcie młodego drzewa opóźnia owocowanie, więc zostawienie mu zdrowych gałęzi przyspieszyło pierwsze plony.', 'vt', 'Tak trzymaj: przez pierwsze lata wycinaj tylko to, co choruje albo psuje kształt.'],
     delay: ['bad', 'Owocowanie się odsuwa', 'Zdjęte {0}% korony młodej rośliny. Odpowie głównie nowymi pędami zamiast pąków kwiatowych, więc pełne plony przyjdą później.', 'vt', 'Młodej roślinie zabieraj mniej: wytnij tylko pędy, które sprawiają kłopot, a zdrowe zostaw w całości.'],
     heading: ['bad', 'Pod cięciami wybiły nowe pędy', 'Skrócone gałęzie i pędy: {0}. Pod każdym takim cięciem rusza kilka pędów, które nie owocują. W doświadczeniu coroczne skracanie gałęzi obniżyło plon młodych jabłoni o ok. 15%.', 'vt', 'Nie skracaj gałęzi w przypadkowym miejscu. Zdrowe zostaw w całości, a te, które przeszkadzają, wytnij u nasady.'],
+    budIn: ['soso', 'Nowy pęd poszedł do środka', 'Skrócone gałęzie, na których ostatni pąk pod cięciem patrzył do środka korony: {0}. Wzrost rusza zawsze z tego pąka i w jego stronę.', null, 'Jeśli już skracasz, tnij tuż nad pąkiem zwróconym na zewnątrz. Przy zaznaczaniu cięcia strzałka pokazuje, dokąd pójdzie nowy pęd.'],
     regrow: ['soso', 'Drzewo odpowiedziało wilkami', 'Zdjęte {0}% korony, nowe wilki: {1}. Siła odrastania jest proporcjonalna do tego, ile wycięto, a korzenie zostały te same.', 'vt', 'Nowe wilki wytnij teraz u samej nasady, póki są cienkie. Im mniej zdejmiesz naraz, tym mniej ich odrośnie.'],
     regrowMax: ['bad', 'Las wilków po zbyt mocnym cięciu', 'Zdjęte {0}% korony, nowe wilki: {1}. Tak silne cięcie naraz daje bujny, bezowocny odrost. Dlatego większe zmiany rozkłada się na 2–3 zimy.', 'rhs', 'Rozłóż takie cięcie na 2–3 zimy: najpierw to, co martwe, chore i złamane, a reszta za rok.'],
     smaller: ['soso', 'Mniej pąków, mniejszy plon', 'Razem z gałęziami zniknęła część pąków kwiatowych: ok. {0}% tegorocznych owoców. Korona odbuduje je w kilka lat.', 'vt', 'Jeśli zależy Ci na tegorocznym plonie, oszczędź zdrowe gałęzie. Wycięcie tych, które sprawiają kłopot, i tak jest warte tej straty.'],
@@ -172,13 +173,16 @@
   }
   /* Przyrost na końcu, całymi odcinkami, żeby miejsca przyczepu bocznych gałęzi się nie przesuwały. */
   function extend(t, b, cm, wobble, up) {
+    if (b.done) return; // wzrost przejęła boczna gałąź albo pod cięciem nie było pąka
     const step = Math.max(b.len / (b.pts.length - 1), 3);
     if (step !== b.len / (b.pts.length - 1)) return void (b.r1 = Math.min(b.r1, 0.35));
     b.carry = (b.carry || 0) + Math.max(0, cm);
     let dir = dirAt(b, b.len);
+    const axis = b.parent < 0 || b.mono ? 0.7 : 1; // przewodnik po załamaniu na pąku wraca do pionu
     while (b.carry >= step) {
       b.carry -= step;
-      dir = norm({ x: dir.x + t.rand.r(-wobble, wobble), y: dir.y + (dir.y > 0.85 ? Math.min(up, 0.01) : up), z: dir.z + t.rand.r(-wobble, wobble) });
+      if (b.bud) { dir = b.bud; b.bud = null; } // pierwszy odcinek po cięciu idzie tam, gdzie patrzy pąk
+      else dir = norm({ x: dir.x * axis + t.rand.r(-wobble, wobble), y: dir.y + (dir.y > 0.85 ? Math.min(up, 0.01) : up), z: dir.z * axis + t.rand.r(-wobble, wobble) });
       b.pts.push(add3(b.pts[b.pts.length - 1], dir, step));
       b.len += step;
     }
@@ -200,6 +204,18 @@
       const d = add3(pointAt(b, t.branches[k].s0), at[i], -1);
       t.subtree(t.branches[k]).forEach((x) => (x.pts = x.pts.map((p) => add3(p, d, 1))));
     });
+  }
+  /* Po cięciu wzrost rusza z ostatniego pąka, a kawałek nad nim zasycha. */
+  function regrow(t, b) {
+    b.bud = null; b.done = false;
+    const cut = b.len, bud = Sad.lastBud(t, b, cut);
+    if (!bud) { b.done = true; return null; }
+    const top = { s: bud.s, d: dirAt(b, cut), l: cut - bud.s, r: radiusAt(b, cut) };
+    truncate(b, bud.s);
+    b.kids.forEach((k) => { const x = t.branches[k]; x.s0 = Math.min(x.s0, b.len); });
+    b.scars = (b.scars || []).filter((c) => c.s < b.len).concat(top);
+    b.bud = Sad.budDir(bud, 40); b.woke = true;
+    return bud;
   }
   const drop = (t, b) => {
     t.subtree(b).forEach((x) => (x.gone = true));
@@ -240,7 +256,7 @@
       all += Sad.mass(b, 0) * w; lost += Sad.mass(b, keep[b.id]) * w;
     });
     lost = all ? lost / all : 0;
-    const heads = [], stubs = [];
+    const heads = [], stubs = [], lateral = [], from = [];
     let leader = '';
     rep.items.forEach((i) => {
       const b = B[i.cut.b], at = i.pos.at;
@@ -248,6 +264,7 @@
       else if (at === 'mid' && !b.dead && i.verdict !== 'good') heads.push(b);
       else if (at === 'stub') stubs.push(b);
       if (at === 'base') keep[b.id] = 0;
+      if (at === 'lateral') lateral[b.id] = B[i.pos.to];
     });
     B.forEach((b) => {
       if (b.gone) return;
@@ -255,6 +272,8 @@
       if (keep[b.id] < b.len) {
         const s = keep[b.id];
         truncate(b, s);
+        const heir = lateral[b.id];
+        if (heir && keep[heir.id] > 0) { b.done = true; heir.lead = true; } else if (!b.dead) from[b.id] = regrow(t, b);
         const g = b.tag;
         if (g && g.type === 'blight' && s > g.site - 45) g.site = b.len * 0.7; // bakterie były już dalej, niż było widać
         else if (g && g.site != null && s <= g.site) b.tag = null;
@@ -364,10 +383,12 @@
       } else {
         // boczne bliżej końca gałęzi rosną mocniej niż te przy pniu
         const reach = Math.min(90, p.len * 0.5 * (0.55 + 0.5 * f)) * (depth[b.id] > 2 ? 0.5 : 1) * (1 + 0.5 * neglect);
-        extend(t, b, clamp((reach - b.len) * 0.35, 0, 28) * vigor, 0.05, UP);
+        extend(t, b, Math.max(b.woke ? R.r(14, 26) : 0, clamp((reach * (b.lead ? 1.6 : 1) - b.len) * 0.35, 0, 28)) * vigor, 0.05, UP);
         b.r0 = Math.max(b.r0, Math.min(b.r0 * 1.2, host * 0.45));
       }
     });
+
+    B.forEach((b) => (b.woke = false));
 
     /* Nowe przyrosty i krótkopędy. */
     B.slice(1).forEach((b) => {
@@ -400,13 +421,20 @@
     /* 4. Odpowiedź na cięcia. */
     heads.slice(0, 16).forEach((b) => {
       if (b.gone) return;
-      const thin = radiusAt(b, b.len) < 0.5, n = thin ? 2 : 2 + Math.round(R());
-      for (let i = 0; i < n; i++) {
-        const s = b.len * (1 - 0.06 * (i + 0.4));
-        t.add(b, s, { kind: 'shoot', az: b.az + (i - 0.5) * 1.6 + R.r(-0.3, 0.3), angle: thin ? R.r(30, 48) : R.r(4, 18), len: thin ? R.r(18, 30) : R.r(50, 85), r: Math.max(0.2, Math.min(0.5, radiusAt(b, s) * 0.7)), up: 0.3, wobble: 0.04, age: 1, tag: thin ? null : { type: 'water' } });
+      // najwyższy pąk przedłużył gałąź, a budzą się też następne pod nim, każdy w swoją stronę
+      const first = from[b.id]; if (!first) return;
+      const thin = radiusAt(b, first.s) < 0.5;
+      for (let i = first.i - 1, n = thin ? 1 : 1 + Math.round(R()); i >= Math.max(0, first.i - 6) && n > 0; i--) {
+        const bud = Sad.budAt(t, b, i);
+        if (bud.s < b.collar + 1) break;
+        if (!thin && bud.u.y < -0.2) continue; // na grubej gałęzi wilki dają pąki z wierzchu, dolne śpią dalej
+        const dir = Sad.budDir(bud, thin ? 42 : 50); n--;
+        t.add(b, bud.s, { kind: 'shoot', dir, az: Math.atan2(dir.z, dir.x), len: thin ? R.r(12, 22) : R.r(50, 85), r: Math.max(0.2, Math.min(0.5, radiusAt(b, bud.s) * 0.7)), up: thin ? 0.3 : 1.6, wobble: 0.04, age: 1, tag: thin ? null : { type: 'water' } });
       }
     });
     if (heads.length) tell('heading', [heads.length], heads.find((b) => !b.gone));
+    const inner = heads.filter((b) => !b.gone && from[b.id] && Sad.budSide(old.branches[b.id], from[b.id]) < 0);
+    if (inner.length) tell('budIn', [inner.length], inner[0]);
     let dried = 0;
     stubs.forEach((b) => {
       if (b.gone) return;
@@ -416,7 +444,8 @@
     });
     if (dried) tell('stub', [dried], stubs.find((b) => !b.gone));
     if (leader === 'bad') {
-      for (let i = 0; i < 3; i++) t.add(trunk, trunk.len * (0.9 - i * 0.03), { kind: 'limb', az: R.r(0, 6.28), angle: R.r(12, 20), len: R.r(45, 65), r: 0.5, up: 0.2, wobble: 0.04, age: 1, tag: { type: 'competitor' } });
+      const first = from[0];
+      for (let i = 1; first && i <= 3 && first.i - i >= 0; i++) { const bud = Sad.budAt(t, trunk, first.i - i); t.add(trunk, bud.s, { kind: 'limb', az: Math.atan2(bud.u.z, bud.u.x), angle: R.r(14, 22), len: R.r(45, 65), r: 0.5, up: 0.2, wobble: 0.04, age: 1, tag: { type: 'competitor' } }); }
       tell('topCut', [], trunk);
     }
 

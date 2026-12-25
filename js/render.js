@@ -1,7 +1,7 @@
 /* Rysowanie sadu i drzewa na canvasie: szkielet 3D rzutowany prostopadle, obracany wokół pnia. */
 (function () {
   const Sad = globalThis.Sad;
-  const { radiusAt, pointAt } = Sad;
+  const { radiusAt, pointAt, add3, BUD, budAt, budDir } = Sad;
   const TAU = Math.PI * 2;
 
   const COL = {
@@ -269,6 +269,12 @@
         }
         g.stroke(); g.globalAlpha = 1;
       }
+      // zaschnięty kawałek nad pąkiem, z którego ruszył wzrost
+      (b.scars || []).forEach((c) => {
+        if (c.s > s1) return;
+        const a = this.project(pointAt(b, c.s)), e = this.project(add3(pointAt(b, c.s), c.d, Math.max(c.l, 0.8)));
+        g.lineCap = 'butt'; g.strokeStyle = fog([120, 112, 98], f); g.lineWidth = Math.max(1.2, 2 * c.r * k); g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(e.x, e.y); g.stroke();
+      });
       this.buds(b, s0, s1, f);
       const t = b.tag;
       if (t && t.type === 'canker' && t.site >= s0 && t.site <= s1) this.canker(b, t.site, f);
@@ -347,9 +353,10 @@
         if (k > 2.5) { g.fillStyle = fog([205, 176, 152], f); g.beginPath(); g.arc(p.x - r * 0.3, p.y - r * 0.3, r * 0.4, 0, TAU); g.fill(); }
       } else if ((b.kind === 'shoot' || b.age === 1) && k > 1.6) {
         g.fillStyle = fog([92, 48, 38], f);
-        for (let s = Math.max(s0, 5), i = 0; s < s1; s += 4.5, i++) {
-          const p = this.project(pointAt(b, s)), r = radiusAt(b, s) * k + 0.4, o = i % 2 ? 1 : -1;
-          g.beginPath(); g.arc(p.x + o * r, p.y - r * 0.4, Math.max(0.7, 0.26 * k), 0, TAU); g.fill();
+        for (let i = 0, s = BUD.first; s < s1; s += BUD.gap, i++) {
+          if (s < s0) continue;
+          const p = this.project(add3(pointAt(b, s), budAt(this.tree, b, i).u, radiusAt(b, s) + 0.15));
+          g.beginPath(); g.arc(p.x, p.y, Math.max(0.8, 0.3 * k), 0, TAU); g.fill();
         }
       }
     }
@@ -452,6 +459,18 @@
         g.fillStyle = color; g.fill(); g.lineWidth = 2; g.lineJoin = 'round'; g.strokeStyle = '#fffaf0'; g.stroke();
       });
     }
+    /* Ostatni pąk pod cięciem i strzałka tam, dokąd pójdzie z niego nowy pęd. */
+    budHint(b, bud, color) {
+      const { g } = this, at = add3(pointAt(b, bud.s), bud.u, radiusAt(b, bud.s)), p = this.project(at);
+      const e = this.project(add3(at, budDir(bud, 40), 1)), n = Math.hypot(e.x - p.x, e.y - p.y) || 0.01, L = Math.max(14, 46 * Math.min(1, n / this.k));
+      const x = (e.x - p.x) / n, y = (e.y - p.y) / n, q = { x: p.x + x * L, y: p.y + y * L };
+      g.lineCap = 'round';
+      [['#fffaf0', 6], [color, 3]].forEach(([c, w]) => {
+        g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(p.x, p.y); g.lineTo(q.x, q.y);
+        g.moveTo(q.x - x * 8 - y * 6, q.y - y * 8 + x * 6); g.lineTo(q.x, q.y); g.lineTo(q.x - x * 8 + y * 6, q.y - y * 8 - x * 6); g.stroke();
+      });
+      g.beginPath(); g.arc(p.x, p.y, 5, 0, TAU); g.fillStyle = color; g.fill(); g.lineWidth = 2; g.strokeStyle = '#fffaf0'; g.stroke();
+    }
     marker(p, text, color, on) {
       const { g } = this, r = on ? 15 : 11;
       g.beginPath(); g.arc(p.x, p.y, r, 0, TAU); g.fillStyle = color; g.fill();
@@ -506,6 +525,11 @@
         const p = this.project(pointAt(b, v)), d = Math.hypot(p.x - here.x, p.y - here.y);
         if (d < near) { near = d; s = v; }
       });
+      // w pozostałych miejscach tnie się tuż nad najbliższym pąkiem
+      if (!snaps.includes(s) && b.kind !== 'spur' && s - b.collar > 3) {
+        const v = BUD.first + BUD.gap * Math.max(0, Math.round((s - 0.7 - BUD.first) / BUD.gap)) + 0.7;
+        if (v > b.collar + 1 && v < Math.min(keep[b.id], b.len) - 0.3) s = v;
+      }
       if (s >= Math.min(keep[b.id], b.len) - 0.3) return null;
       return { b: b.id, s };
     }

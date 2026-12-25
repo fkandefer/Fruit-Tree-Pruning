@@ -55,7 +55,7 @@
     const text = T(Sad.EVENTS[e.id][4]), items = before.rep.items, tree = after.tree;
     const mark = e.branch != null ? [{ b: e.branch, s: tree.branches[e.branch].parent < 0 ? tree.branches[e.branch].len * 0.75 : 0 }] : [];
     const join = (list) => list.map((i) => item(before.tree, i)).reduce((a, f) => { ['mine', 'cut', 'stay'].forEach((k) => a[k].push(...f[k])); return a; }, make(text));
-    if (e.id === 'heading') return join(items.filter((i) => i.pos.at === 'mid' && before.tree.branches[i.cut.b].parent >= 0));
+    if (e.id === 'heading' || e.id === 'budIn') return join(items.filter((i) => i.pos.at === 'mid' && before.tree.branches[i.cut.b].parent >= 0));
     if (e.id === 'stub') return join(items.filter((i) => i.pos.at === 'stub'));
     if (e.id === 'topCut' || e.id === 'dead') return join(items.filter((i) => before.tree.branches[i.cut.b].parent < 0));
     if (e.id === 'delay' || e.id === 'smaller') return join(items.filter((i) => i.verdict !== 'good'));

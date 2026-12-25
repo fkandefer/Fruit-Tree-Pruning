@@ -45,6 +45,33 @@
     return r;
   }
 
+  /* Pąki siedzą co kilka centymetrów i obiegają pęd: u jabłoni, gruszy i śliwy co 2/5 obrotu, u leszczyny na przemian po dwóch stronach.
+     u = kierunek, w którym pąk patrzy, prostopadły do pędu. */
+  const BUD = { first: 5, gap: 4.5 };
+  const cross3 = (a, b) => ({ x: a.y * b.z - a.z * b.y, y: a.z * b.x - a.x * b.z, z: a.x * b.y - a.y * b.x });
+  function budAt(tree, b, i) {
+    const s = BUD.first + BUD.gap * i, d = dirAt(b, s), a = b.shape * 6.283 + i * (tree.species && tree.species.id === 'leszczyna' ? Math.PI : 2.513);
+    const e = norm(cross3(d, Math.abs(d.y) < 0.95 ? { x: 0, y: 1, z: 0 } : { x: 1, y: 0, z: 0 })), f = cross3(d, e);
+    return { i, s, d, u: add3({ x: e.x * Math.cos(a), y: e.y * Math.cos(a), z: e.z * Math.cos(a) }, f, Math.sin(a)) };
+  }
+  /* Ostatni pąk poniżej miejsca s, czyli ten, z którego ruszy wzrost po cięciu. */
+  function lastBud(tree, b, s) {
+    const i = Math.floor((s - 0.3 - BUD.first) / BUD.gap);
+    if (i < 0) return null;
+    const bud = budAt(tree, b, i);
+    return b.parent >= 0 && b.kind !== 'stem' && bud.s < (b.collar || 0) + 1 ? null : bud;
+  }
+  /* Nowy pęd odchodzi od starego pod kątem ok. 40° w stronę, w którą patrzy pąk. */
+  const budDir = (bud, angle) => add3({ x: bud.d.x * Math.cos(angle * DEG), y: bud.d.y * Math.cos(angle * DEG), z: bud.d.z * Math.cos(angle * DEG) }, bud.u, Math.sin(angle * DEG));
+  /* Strona pąka: 1 na zewnątrz korony, -1 do środka, 0 w bok. */
+  function budSide(b, bud) {
+    const p = pointAt(b, bud.s), r = Math.hypot(p.x, p.z);
+    if (b.parent < 0 || b.mono || r < 3) return 0;
+    const out = { x: (p.x / r) * 0.7, y: -0.7, z: (p.z / r) * 0.7 }, k = out.x * bud.d.x + out.y * bud.d.y + out.z * bud.d.z;
+    const v = norm(add3(out, bud.d, -k)), c = v.x * bud.u.x + v.y * bud.u.y + v.z * bud.u.z;
+    return c > 0.5 ? 1 : c < -0.5 ? -1 : 0;
+  }
+
   /* Miejsce prawidłowego cięcia u nasady: tuż za obrączką, poza grubością rodzica. */
   function collar(tree, b) {
     if (b.parent < 0) return 0;
@@ -624,5 +651,5 @@
     t.species = Sad.SPECIES.find((s) => s.id === t.scenario.species);
     return t.finish();
   };
-  Object.assign(Sad, { pointAt, dirAt, radiusAt, Tree, GOLD, dirOf, norm, add3 });
+  Object.assign(Sad, { BUD, budAt, lastBud, budDir, budSide, pointAt, dirAt, radiusAt, Tree, GOLD, dirOf, norm, add3 });
 })();

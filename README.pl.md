@@ -36,6 +36,7 @@ Kliknij dowolny wpis, a drzewo pokaże, co zrobić inaczej: zielone było do wyc
 W trybie „Upływ czasu” przechodzisz o rok albo o pięć lat dalej. Widzisz liczbę owoców i kilogramy, skutki swoich decyzji
 oraz porównanie z dwoma bliźniakami z tej samej sadzonki: ciętym wzorcowo i nigdy nieciętym.
 Drzewo, którego nie tniesz, dziczeje: przybywa wilków i drobnych gałązek, środek ciemnieje i zamiera, a plon spada.
+Skrócona gałąź rusza z ostatniego pąka pod cięciem i w stronę, w którą ten pąk patrzy. Strzałka przy zaznaczonym cięciu pokazuje to z góry.
 Podczas cięcia obok drzewa stoją skrzynki z zeszłorocznymi zbiorami, więc widać, ile owoców było.
 Leszczynę możesz zacząć w pierwszym roku po posadzeniu. Gdy zostawisz jeden pęd, rośnie jak drzewko: pień z roku na rok się prostuje, a odrosty z ziemi trzeba wycinać.
 „Cofnij czas” wraca do wcześniejszej zimy, więc możesz sprawdzić inną decyzję.
@@ -125,5 +126,5 @@ Gra upraszcza prawdziwe cięcie zimowe; progi liczbowe są przybliżone. Główn
 - [UConn: Apple Trees, Pruning Techniques](https://homegarden.cahnr.uconn.edu/?p=336): zaniedbana korona wypełnia się tłoczącymi się drobnymi gałązkami
 - [RHS: Renovation pruning](https://www.rhs.org.uk/fruit/apples/renovating-old-trees): mocne cięcie w jednym roku wywołuje bujny, bezowocny odrost
 
-Przybliżenia własne, bez źródła: siła wahań plonu co drugi rok, prawdopodobieństwo chorób i złamań, zmiana wielkości owoców, tempo prostowania się pnia leszczyny, to, jak mocno końce gałęzi skręcają ku górze i jak szybko dziczeje niecięte drzewo,
+Przybliżenia własne, bez źródła: siła wahań plonu co drugi rok, prawdopodobieństwo chorób i złamań, zmiana wielkości owoców, tempo prostowania się pnia leszczyny, to, jak mocno końce gałęzi skręcają ku górze i jak szybko dziczeje niecięte drzewo, odstępy między pąkami i kąt, pod jakim rusza z nich pęd,
 pochłanianie światła przez liście i spadek plonu na starość. Pogoda, odmiana i gleba nie są uwzględnione. Porównuj drzewa między sobą i nie traktuj kilogramów jak prognozy.

@@ -734,6 +734,20 @@ globalThis.Sad.EN = {
     'Another year without proper pruning. The branch tips climb upwards, water sprouts break from the tops of the limbs, and small twigs crowd together and take each other\'s light.',
   'Nie naprawiaj wszystkiego naraz: przez 2–3 zimy wycinaj wilki, gałęzie krzyżujące się i te, które rosną do środka.':
     'Do not fix it all at once: over 2–3 winters remove water sprouts, crossing branches and those growing inwards.',
+  'Nowy pęd poszedł do środka':
+    'The new shoot grew inwards',
+  'Skrócone gałęzie, na których ostatni pąk pod cięciem patrzył do środka korony: {0}. Wzrost rusza zawsze z tego pąka i w jego stronę.':
+    'Shortened branches whose last bud below the cut faced the inside of the crown: {0}. Growth always starts from that bud and goes the way it faces.',
+  'Jeśli już skracasz, tnij tuż nad pąkiem zwróconym na zewnątrz. Przy zaznaczaniu cięcia strzałka pokazuje, dokąd pójdzie nowy pęd.':
+    'If you do shorten, cut just above an outward-facing bud. When you mark a cut, the arrow shows where the new shoot will go.',
+  'Ostatni pąk: na zewnątrz':
+    'Last bud: facing outwards',
+  'Ostatni pąk: do środka':
+    'Last bud: facing inwards',
+  'Ostatni pąk: w bok':
+    'Last bud: facing sideways',
+  'Wzrost przejmie boczna gałąź':
+    'The side branch will take over the growth',
   'Zamknij wskazówki':
     'Close hints',
   'Pokaż wskazówki':

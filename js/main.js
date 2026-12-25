@@ -325,6 +325,8 @@
       const b = tree.branches[aimed.b], p = spotOf(aimed);
       view.overlay(aimed, keep, Sad.COL.cut, 0.72);
       view.blade(b, aimed.s, Sad.COL.cut); view.grip(b, aimed.s, Sad.COL.cut);
+      const bud = !b.dead && Sad.place(tree, cuts.concat(aimed), aimed).at === 'mid' && Sad.lastBud(tree, b, aimed.s);
+      if (bud) view.budHint(b, bud, Sad.COL.good);
       $('tip').hidden = false; describe(aimed, $('tip')); placeTip(p, 60); // wyżej, żeby nie zasłaniał gałęzi, po której się przesuwa
       go.hidden = !!(slide && slide.on);
       const w = go.offsetWidth, x = p.x + 30 + w > view.w ? p.x - w - 30 : p.x + 30;
@@ -338,11 +340,14 @@
     const at = Sad.place(tree, cuts.concat(h), h);
     const where = b.parent < 0 ? T('Cięcie na wysokości {0} cm', Math.round(Sad.pointAt(b, h.s).y))
       : at.at === 'base' ? T(b.kind === 'stem' ? 'Cięcie przy samej ziemi' : 'Cięcie przy nasadzie, za obrączką') : at.at === 'lateral' ? T('Cięcie tuż za odgałęzieniem') : T(b.kind === 'stem' ? 'Cięcie {0} cm od ziemi' : 'Cięcie {0} cm od nasady', Math.max(1, Math.round(h.s - b.collar)));
+    const bud = at.at === 'mid' ? Sad.lastBud(tree, b, h.s) : null, side = bud ? Sad.budSide(b, bud) : 0;
     const lines = [where, T('Średnica {0}, {1}', Sad.cm(d), T(d < 2.5 ? 'sekator' : d < 4.5 ? 'nożyce dwuręczne' : 'piła'))];
     if (b.kind === 'stem') lines.push(b.age === 1 ? T('Wiek: 1 rok') : T(b.age < 5 ? 'Wiek: ok. {0} lata' : 'Wiek: ok. {0} lat', b.age));
     if (b.parent === 0 && b.kind === 'limb' && !tree.isVase) {
       lines.push(T('Grubość: {0}% przewodnika', Math.round((100 * b.r0) / Sad.radiusAt(tree.branches[0], b.s0))));
     }
+    if (bud && b.parent >= 0 && !b.dead) lines.push(side > 0 ? T('Ostatni pąk: na zewnątrz') : side < 0 ? T('Ostatni pąk: do środka') : T('Ostatni pąk: w bok'));
+    if (at.at === 'lateral') lines.push(T('Wzrost przejmie boczna gałąź'));
     const t = document.createElement('b');
     t.textContent = Sad.label(b);
     tip.replaceChildren(t, ...lines.flatMap((l, i) => (i ? [document.createElement('br'), l] : [l])));
