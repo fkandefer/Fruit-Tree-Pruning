@@ -93,7 +93,8 @@ Switch languages with the PL/EN toggle.
 
 Tests: `node --test test/`
 
-After changing anything in `js/` or `css/`, run `node tools/version.js`: it refreshes the version numbers in `index.html` so browsers do not use old files.
+The version number is shown in the corner of the start screen. The game compares it with `version.json` on the server and says whether it is the latest.
+After every change in `js/`, `css/` or `index.html`, run `node tools/version.js` before committing: it raises that number and refreshes the file addresses so browsers do not use old ones.
 
 ## Adding a species
 

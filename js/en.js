@@ -748,6 +748,12 @@ globalThis.Sad.EN = {
     'Last bud: facing sideways',
   'Wzrost przejmie boczna gałąź':
     'The side branch will take over the growth',
+  'Wersja {0}':
+    'Version {0}',
+  'Wersja {0}, najnowsza':
+    'Version {0}, latest',
+  'Masz wersję {0}, jest już {1}. Odśwież':
+    'You have version {0}, {1} is out. Refresh',
   'Zamknij wskazówki':
     'Close hints',
   'Pokaż wskazówki':

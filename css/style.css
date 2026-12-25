@@ -35,6 +35,8 @@ h1 { margin: 0 0 .3em; font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1.05;
 .lang button[aria-pressed=true] { background: var(--cream); color: var(--ink); font-weight: 600; }
 .bar .lang { background: #16211a; }
 .intro .lang { position: fixed; top: 16px; right: 16px; z-index: 2; }
+.version { position: fixed; top: 62px; right: 16px; z-index: 2; border: 0; border-radius: 4px; padding: 3px 0; background: none; color: var(--ink); font-size: .82rem; }
+.version:enabled { padding: 8px 12px; background: var(--apple); color: #fff; font-weight: 600; cursor: pointer; }
 .species { display: inline-flex; background: var(--panel); border-radius: 4px; padding: 4px; }
 .species button { border: 0; background: none; color: var(--cream); padding: 8px 16px; min-height: 42px; border-radius: 3px; }
 .species button:hover { background: var(--panel2); }
@@ -129,6 +131,7 @@ h1 { margin: 0 0 .3em; font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1.05;
   .intro .season { min-height: 5.8em; }
   .bar .lang { display: none; }
   .intro .lang { top: 10px; right: 10px; }
+  .version { position: relative; top: 0; right: 0; align-self: flex-start; margin-left: clamp(20px, 5vw, 72px); }
   .choose { gap: 8px; }
   .species { display: flex; width: 100%; }
   .species button { flex: 1 1 auto; padding: 8px 4px; font-size: .92rem; white-space: nowrap; }

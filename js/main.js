@@ -34,10 +34,26 @@
     document.documentElement.lang = l;
     statics.forEach(([key, put]) => put(T(key)));
     document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.lang === l));
-    startLabels();
+    startLabels(); showVersion();
     if (tree) relabel();
     if (Sad.shots) Sad.shots.show();
   }
+  /* Numer wersji w rogu. Najnowszy numer bierzemy z serwera z pominięciem pamięci przeglądarki, więc widać, czy to na pewno nowa gra. */
+  const VERSION = $('version').dataset.version;
+  let newest = null;
+  function showVersion() {
+    const old = newest && newest !== VERSION;
+    $('version').disabled = !old;
+    $('version').textContent = old ? T('Masz wersję {0}, jest już {1}. Odśwież', VERSION, newest) : newest ? T('Wersja {0}, najnowsza', VERSION) : T('Wersja {0}', VERSION);
+  }
+  function checkVersion() {
+    if (!location.protocol.startsWith('http')) return; // gra otwarta z dysku
+    fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then((r) => (r.ok ? r.json() : null)).then((v) => { if (v && v.version) { newest = v.version; showVersion(); } }).catch(() => { /* bez sieci zostaje sam numer */ });
+  }
+  // nowy adres omija stronę zapamiętaną przez przeglądarkę
+  $('version').onclick = () => { const u = new URL(location.href); u.searchParams.set('v', newest); location.replace(u); };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) checkVersion(); });
+  checkVersion();
   document.querySelectorAll('.lang button').forEach((b) => {
     b.onclick = () => {
       try { localStorage.setItem('lang', b.dataset.lang); } catch (e) { /* tryb prywatny */ }

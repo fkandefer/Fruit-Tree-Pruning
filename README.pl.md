@@ -93,7 +93,8 @@ Język zmienisz przełącznikiem PL/EN.
 
 Testy generatora i oceny: `node --test test/`
 
-Po zmianie w `js/` albo `css/` uruchom `node tools/version.js`: odświeża numery wersji w `index.html`, żeby przeglądarki nie używały starych plików.
+Numer wersji widać w rogu ekranu startowego. Gra porównuje go z `version.json` na serwerze i mówi, czy to najnowsza wersja.
+Po każdej zmianie w `js/`, `css/` albo `index.html` uruchom przed commitem `node tools/version.js`: podbija ten numer i odświeża adresy plików, żeby przeglądarki nie używały starych.
 
 ## Nowy gatunek
 

@@ -28,5 +28,5 @@ module.exports = function keys() {
   for (const m of body.matchAll(/(?:aria-label|title)="([^"]+)"/g)) add(m[1]);
   add(html.match(/<title>(.*?)<\/title>/)[1]);
   // odsiewa identyfikatory i wartości techniczne
-  return [...out].filter((s) => s.trim() === s && /[ąćęłńóśźż]|^[A-ZŁŚŻ←]| /i.test(s) && !/^(stem|bad|soso|good|base|lateral|stub|mid|en|pl|spur|shoot|trunk|c|m|auto|smooth|nearest|text|cut|end|mine|ideal|water|sprout|pl-PL|en-GB|http:.*|img|middle|hidden|none|round|visible|th|td|before|after|jablon|B|top|edit|draw|pick|side|front)$/.test(s));
+  return [...out].filter((s) => s.trim() === s && /[ąćęłńóśźż]|^[A-ZŁŚŻ←]| /i.test(s) && !/^(stem|bad|soso|good|base|lateral|stub|mid|en|pl|spur|shoot|trunk|c|m|auto|smooth|nearest|text|cut|end|mine|ideal|water|sprout|pl-PL|en-GB|http:.*|img|middle|hidden|none|round|visible|th|td|before|after|jablon|B|top|edit|draw|pick|side|front|no-store)$/.test(s));
 };
