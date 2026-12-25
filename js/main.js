@@ -118,7 +118,7 @@
     enter(sprout());
   }
   function enter(newTree) {
-    tree = newTree;
+    tree = newTree; spin = null;
     cuts = []; hover = null; falling = []; report = null; season = null; advice = null; mode = 'mine'; sel = null; detail = null; fixes = {};
     $('start').hidden = true; $('play').hidden = false; $('report').hidden = $('year').hidden = true;
     $('showMe').hidden = !!life; $('advice').hidden = true; $('play').classList.remove('advising'); $('ask').setAttribute('aria-pressed', false);

@@ -2,40 +2,65 @@
 
 # Przycinanie drzew owocowych
 
+Naucz się ciąć drzewa owocowe, zanim weźmiesz sekator do ręki. Wybierasz jabłoń, gruszę, śliwę albo leszczynę, tniesz po swojemu,
+a gra tłumaczy, które cięcia pomogły, które zaszkodziły i co z nich wyrośnie za kilka lat.
+
 [![Zagraj w przeglądarce](https://img.shields.io/badge/%E2%96%B6%20Zagraj%20w%20przegl%C4%85darce-2f7d4a?style=for-the-badge)](https://fkandefer.github.io/Fruit-Tree-Pruning/?lang=pl)
 
-Gra przeglądarkowa: wybierasz jabłoń, gruszę, śliwę albo leszczynę w różnym wieku, przycinasz ją,
-a na koniec dowiadujesz się, które cięcia były dobre, które złe i dlaczego.
+![Ekran wyboru: pięć jabłoni w różnym wieku, a obok każdej sadownik dla skali](docs/pl/start.jpg)
+
+- **14 roślin** w różnym wieku, od świeżo posadzonego drzewka po zaniedbaną, czterdziestoletnią jabłoń; każda jest losowana od nowa
+- **Ocena każdego cięcia** z wyjaśnieniem i pokazaniem na drzewie, co zrobić inaczej
+- **Upływ czasu**: plon, choroby i odrosty rok po roku
+- **Twoje własne drzewo** ze zdjęcia albo z rysunku
+- Po polsku i po angielsku, na komputerze i telefonie, bez instalacji i bez konta
+
+## Jak się gra
+
+### Tniesz, a gdy nie wiesz co, bierzesz podpowiedź
+
+Obracasz drzewo, klikasz gałąź i już. Pasek u góry pilnuje, ile korony można bezpiecznie zdjąć w jednym roku.
+Przycisk „Podpowiedź” proponuje po jednym cięciu: po czym poznać kłopot, gdzie ciąć, dlaczego i co się stanie, jeśli go zostawisz.
+Tryb „Pokaż mi, jak ciąć” wykonuje całe wzorcowe cięcie krok po kroku.
+
+![Podpowiedź: gałąź z rakiem podświetlona na zielono, obok opis, gdzie i dlaczego ciąć](docs/pl/hint.jpg)
+
+### Dostajesz ocenę i wiesz, co poprawić
+
+Kliknij dowolny wpis, a drzewo pokaże, co zrobić inaczej: zielone było do wycięcia, niebieskie miało zostać, a czerwona kreska to Twoje cięcie.
+
+![Ocena 39 na 100: zdrowa gałąź ucięta w połowie i rada, żeby zostawić ją w całości](docs/pl/report.jpg)
+
+### Sprawdzasz, co z tego wyrośnie
+
+W trybie „Upływ czasu” przechodzisz o rok albo o pięć lat dalej. Widzisz liczbę owoców i kilogramy, skutki swoich decyzji
+oraz porównanie z dwoma bliźniakami z tej samej sadzonki: ciętym wzorcowo i nigdy nieciętym.
+„Cofnij czas” wraca do wcześniejszej zimy, więc możesz sprawdzić inną decyzję.
+
+![Upływ czasu: jabłoń z owocami, plon w kilogramach i wykres dla trzech drzew](docs/pl/years.jpg)
+
+### Wgrywasz albo rysujesz własne drzewo
+
+Dodaj zdjęcie bezlistnego drzewa, wskaż nasadę pnia i czubek, a program sam poszuka gałęzi i pokaże na zdjęciu, gdzie ciąć i dlaczego.
+Brakujące gałęzie dorysujesz, a każdą ustawisz pod dowolnym kątem, także do przodu i do tyłu. Możesz też narysować całe drzewo bez zdjęcia.
+
+![Edytor: zdjęcie drzewa z ponumerowanymi gałęziami, jedna zaznaczona, z suwakami kąta](docs/pl/my-tree.jpg)
+
+*Na zrzucie jest sztuczne zdjęcie z generatora gry.*
+
+- Wystarczy jedno zdjęcie. Drugie, zrobione pod kątem 90 stopni, daje głębię i prawdziwe kąty. Bez niego podpowiedzi zależne od kąta każą najpierw obejrzeć gałąź z boku.
+- Działa dla jabłoni, gruszy i śliwy z jednym pniem.
+- Zdjęcia nie opuszczają przeglądarki.
+- To pomoc, nie wyrok: drobnych gałązek, chorób i martwego drewna program ze zdjęcia nie rozpozna, a wykrywanie sprawdzono dotąd tylko na sztucznych zdjęciach.
+
+### Także na telefonie
+
+<img src="docs/pl/phone.jpg" width="280" alt="Gra na telefonie: podpowiedź pod drzewem">
 
 ## Uruchomienie
 
-Zagraj [online](https://fkandefer.github.io/Fruit-Tree-Pruning/?lang=pl) albo pobierz repo i otwórz `index.html` w przeglądarce. Bez instalacji, budowania i zewnętrznych zależności.
-
-Interfejs jest po polsku i po angielsku. Język zmienisz przełącznikiem PL/EN.
-
-Tryb „Pokaż mi, jak ciąć” sam wykonuje wzorcowe cięcie krok po kroku i tłumaczy każdy ruch.
-
-Tryb „Upływ czasu” zaczyna od rośliny w wybranym wieku, od sadzonki po zaniedbane stare drzewo. Przytnij ją, przejdź o rok (albo o pięć) dalej i zobacz plon
-(liczbę owoców i kilogramy), skutki swoich decyzji oraz porównanie z dwoma bliźniakami z tej samej sadzonki:
-ciętym wzorcowo i nigdy nieciętym. „Cofnij czas” wraca do wcześniejszej zimy razem z Twoimi cięciami,
-więc można sprawdzić inną decyzję.
-
-Przycisk „Podpowiedź” proponuje po jednym cięciu: po czym poznać kłopot, gdzie ciąć, dlaczego i co się stanie, jeśli go zostawisz.
-
-Po cięciu kliknij dowolny wpis w ocenie, żeby zobaczyć na drzewie, co zrobić inaczej: zielone było do wycięcia, niebieskie miało zostać, a czerwona kreska to Twoje cięcie.
-
-### Moje drzewo ze zdjęć
-
-Dodaj zdjęcie bezlistnego drzewa i wskaż na nim nasadę pnia oraz czubek. Drugie ujęcie, zrobione pod kątem 90 stopni, jest opcjonalne: daje głębię i prawdziwe kąty,
-a bez niego podpowiedzi zależne od kąta każą najpierw obejrzeć gałąź z boku. Program znajdzie gałęzie, zbuduje model 3D
-i pokaże na zdjęciu, gdzie ciąć i dlaczego. Czego nie złapie, to dorysujesz, a pomyłki usuniesz. Działa dla jabłoni, gruszy i śliwy z jednym pniem.
-Zdjęcia nie opuszczają przeglądarki.
-
-Gałęzie można też narysować bez żadnego zdjęcia. Zaznaczoną gałąź obrócisz, wydłużysz, wygniesz i przesuniesz uchwytami, a suwakami ustawisz jej kąt oraz wychylenie do przodu lub do tyłu. Podgląd 3D od razu pokazuje efekt.
-
-To pomoc, nie wyrok: drobnych gałązek, chorób i martwego drewna ze zdjęcia nie widać, a wykrywanie sprawdzono dotąd tylko na sztucznych zdjęciach z generatora.
-
-Obok każdego drzewa stoi sadownik o wzroście 175 cm, w tej samej skali co drzewo.
+Zagraj [online](https://fkandefer.github.io/Fruit-Tree-Pruning/?lang=pl) albo pobierz repo i otwórz `index.html` w przeglądarce. Nie ma budowania ani zewnętrznych zależności.
+Język zmienisz przełącznikiem PL/EN.
 
 ## Sterowanie
 
@@ -54,7 +79,7 @@ Obok każdego drzewa stoi sadownik o wzroście 175 cm, w tej samej skali co drze
 - `js/grow.js`: upływ czasu: światło w koronie, plon, przyrost, odpowiedź na cięcie
 - `js/fix.js`: „co zrobić inaczej” dla każdego wpisu oceny
 - `js/photo.js`: szukanie gałęzi na zdjęciu, łączenie dwóch ujęć w drzewo 3D, kłopoty widoczne z kształtu
-- `js/shots.js`: ekran „Moje drzewo ze zdjęć”
+- `js/shots.js`: ekran „Moje drzewo”: zdjęcie, rysowanie i ustawianie gałęzi
 - `js/render.js`: rysowanie na canvasie
 - `js/main.js`: interfejs
 - `js/i18n.js`, `js/en.js`: obsługa języków i angielskie tłumaczenie (kluczem jest polski tekst)

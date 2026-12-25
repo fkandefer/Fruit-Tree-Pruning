@@ -2,40 +2,65 @@
 
 # Fruit Tree Pruning
 
+Learn to prune fruit trees before you pick up the secateurs. Choose an apple, pear, plum or hazel, cut it your way,
+and the game explains which cuts helped, which did harm, and what will grow from them in a few years.
+
 [![Play in your browser](https://img.shields.io/badge/%E2%96%B6%20Play%20in%20your%20browser-2f7d4a?style=for-the-badge)](https://fkandefer.github.io/Fruit-Tree-Pruning/?lang=en)
 
-A browser game: pick an apple, pear, plum or hazel of a given age, prune it, and find out
-which cuts were good, which were bad, and why.
+![Start screen: five apple trees of different ages, each with a gardener for scale](docs/en/start.jpg)
+
+- **14 plants** of different ages, from a freshly planted tree to a neglected 40-year-old apple; each one is generated anew
+- **Every cut assessed**, with an explanation and a view on the tree of what to do differently
+- **Passing years**: harvest, disease and regrowth year after year
+- **Your own tree** from a photo or a drawing
+- In English and Polish, on desktop and phone, with nothing to install and no account
+
+## How it plays
+
+### Cut, and take a hint when you are unsure
+
+Rotate the tree, click a branch, done. The bar at the top tracks how much of the crown can safely go in one year.
+The "Hint" button suggests one cut at a time: how to spot the problem, where to cut, why, and what happens if you leave it.
+The "Show me how" mode performs the whole model pruning step by step.
+
+![Hint: a branch with canker highlighted in green, with a note on where and why to cut](docs/en/hint.jpg)
+
+### Get a score and see what to improve
+
+Click any entry and the tree shows what to do differently: green should be cut, blue should stay, the red line is your cut.
+
+![Score 39 out of 100: a healthy branch cut in half, with advice to leave it whole](docs/en/report.jpg)
+
+### Find out what grows from it
+
+In the "Passing years" mode you move on by one year or five. You see the number of fruits and kilograms, what your decisions led to,
+and how your tree compares with two twins grown from the same sapling: one pruned by the book, one never pruned.
+"Go back" returns you to the earlier winter, so you can try a different decision.
+
+![Passing years: an apple tree in fruit, the harvest in kilograms and a chart for three trees](docs/en/years.jpg)
+
+### Upload or draw your own tree
+
+Add a photo of a leafless tree, mark the base of the trunk and the top, and the program looks for the branches and shows on the photo where to cut and why.
+Draw any branches it misses and set each one at any angle, forwards and backwards included. You can also draw a whole tree without a photo.
+
+![Editor: a photo of a tree with numbered branches, one selected, with angle sliders](docs/en/my-tree.jpg)
+
+*The screenshot uses an artificial photo made with the game's own generator.*
+
+- One photo is enough. A second one, taken at 90 degrees, adds depth and true angles. Without it, hints that depend on an angle ask you to look at the branch from the side first.
+- Works for apple, pear and plum trees with a single trunk.
+- The photos never leave the browser.
+- Treat it as help, not a verdict: the program cannot recognise small twigs, disease or dead wood in a photo, and detection has so far been checked only on artificial photos.
+
+### On a phone too
+
+<img src="docs/en/phone.jpg" width="280" alt="The game on a phone: a hint below the tree">
 
 ## Running it
 
-Play [online](https://fkandefer.github.io/Fruit-Tree-Pruning/?lang=en), or download the repo and open `index.html` in a browser. No installation, no build step, no external dependencies.
-
-The interface comes in English and Polish. Switch with the PL/EN toggle.
-
-The "Show me how" mode performs the model pruning step by step and explains every cut.
-
-The "Passing years" mode starts from a plant of any age on offer, from a sapling to a neglected old tree. Prune it, move on a year (or five), and see the harvest
-(number of fruits and kilograms), what your decisions led to, and how your tree compares with two twins grown
-from the same sapling: one pruned by the book, one never pruned. "Go back" returns you to the earlier winter
-with your cuts in place, so you can try a different decision.
-
-The "Hint" button suggests one cut at a time: how to spot the problem, where to cut, why, and what happens if you leave it.
-
-After pruning, click any entry in the assessment to see on the tree what to do differently: green should be cut, blue should stay, the red line is your cut.
-
-### My tree from photos
-
-Add a photo of a leafless tree and mark the base of the trunk and the top. A second view, taken at 90 degrees, is optional: it adds depth and true angles,
-and without it, hints that depend on an angle ask you to look at the branch from the side first. The program finds the branches, builds a 3D model
-and shows on the photo where to cut and why. Draw what it misses and delete its mistakes. Works for apple, pear and plum trees with a single trunk.
-The photos never leave the browser.
-
-Branches can also be drawn without any photo. Handles rotate, stretch, bend and move the selected branch, and sliders set its angle and how far it leans forwards or backwards. A 3D preview shows the result at once.
-
-Treat it as help, not a verdict: small twigs, disease and dead wood cannot be seen in a photo, and detection has so far been checked only on artificial photos from the generator.
-
-A 175 cm tall gardener stands next to every tree, drawn to the same scale.
+Play [online](https://fkandefer.github.io/Fruit-Tree-Pruning/?lang=en), or download the repo and open `index.html` in a browser. There is no build step and no external dependencies.
+Switch languages with the PL/EN toggle.
 
 ## Controls
 
@@ -54,7 +79,7 @@ A 175 cm tall gardener stands next to every tree, drawn to the same scale.
 - `js/grow.js`: passing years: light in the crown, yield, growth, response to cuts
 - `js/fix.js`: "what to do differently" for every entry of the assessment
 - `js/photo.js`: finding branches in a photo, merging two views into a 3D tree, problems visible from shape
-- `js/shots.js`: the "My tree from photos" screen
+- `js/shots.js`: the "My tree" screen: photo, drawing and adjusting branches
 - `js/render.js`: canvas drawing
 - `js/main.js`: interface
 - `js/i18n.js`, `js/en.js`: language support and the English translation (keyed by the Polish text)
