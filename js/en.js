@@ -728,6 +728,12 @@ globalThis.Sad.EN = {
     'no fruit',
   'pełna skrzynka to {0} kg':
     'a full crate holds {0} kg',
+  'Korona dziczeje':
+    'The crown is running wild',
+  'Kolejny rok bez porządnego cięcia. Końce gałęzi pną się w górę, z ich grzbietów wybijają wilki, a drobne gałązki tłoczą się i zabierają sobie światło.':
+    'Another year without proper pruning. The branch tips climb upwards, water sprouts break from the tops of the limbs, and small twigs crowd together and take each other\'s light.',
+  'Nie naprawiaj wszystkiego naraz: przez 2–3 zimy wycinaj wilki, gałęzie krzyżujące się i te, które rosną do środka.':
+    'Do not fix it all at once: over 2–3 winters remove water sprouts, crossing branches and those growing inwards.',
   'Zamknij wskazówki':
     'Close hints',
   'Pokaż wskazówki':

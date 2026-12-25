@@ -14,6 +14,7 @@
     osuPlant: ['Oregon State EM 9077: Hazelnut Orchard Design', 'https://extension.oregonstate.edu/catalog/em-9077-growing-hazelnuts-pacific-northwest-orchard-design'],
     murator: ['Murator: leszczyna, krzew ładny i pożyteczny', 'https://muratordom.pl/zakladanie-ogrodu/owoce-i-warzywa-w-ogrodzie/leszczyna-krzew-adny-i-pozyteczny,29_613.html'],
     tilt: ['Annals of Forest Science 2019 (76:78)', 'https://annforsci.biomedcentral.com/articles/10.1007/s13595-019-0899-7'],
+    uconn: ['UConn: Apple Trees, Pruning Techniques', 'https://homegarden.cahnr.uconn.edu/?p=336'],
     rhs: ['RHS: Renovation pruning', 'https://www.rhs.org.uk/fruit/apples/renovating-old-trees'],
   };
 
@@ -49,7 +50,8 @@
   }
   /* Opóźnienie owocowania (w latach) młodej rośliny. Skalibrowane na tabeli 1 z Virginia Tech 422-021:
      coroczne skracanie gałęzi obniżyło łączny plon z 750 do 618 funtów z drzewa (test/grow.test.js). */
-  const YOUNG = { cut: 0.3, head: 0.02, heal: 1 };
+  const YOUNG = { cut: 0.3, head: 0.05, heal: 1 };
+  const UP = 0.06; // jak mocno koniec gałęzi skręca ku górze na każdym odcinku przyrostu (przybliżenie)
   const FRAME = [[1, 3], [3, 6], [6, 9], [10, 12]];
   const TYPICAL = 1.12; // krzywe plonu dotyczą drzew ciętych co roku, więc niecięte startuje trochę wyżej
   const clamp = (x, a, b) => Math.max(a, Math.min(b, x));
@@ -69,6 +71,7 @@
     sproutsMono: ['soso', 'Odrosty przy pniu', 'Nowe pędy z ziemi: {0}. Leszczyna wypuszcza je co roku i próbuje wrócić do formy krzewu.', 'murator', 'Wytnij wszystkie przy samej ziemi, póki są cienkie. Przy jednym pniu nie zostawia się następców.'],
     light: ['good', 'Światło dociera do środka', 'Dość słońca dostaje {0}% korony. Pąki kwiatowe i duże owoce potrzebują co najmniej 30% pełnego słońca.', 'vt', 'Tak trzymaj: lepiej lekko prześwietlać co zimę niż rzadko i mocno.'],
     shade: ['bad', 'Środek korony tonie w cieniu', '{0}% korony dostaje mniej niż 30% słońca. W takim miejscu nie powstają pąki kwiatowe, a owoce są drobne i blade.', 'vt', 'Prześwietl koronę: najpierw wilki i gałęzie rosnące do środka, potem drobne gałązki w gęstych miejscach.'],
+    thicket: ['bad', 'Korona dziczeje', 'Kolejny rok bez porządnego cięcia. Końce gałęzi pną się w górę, z ich grzbietów wybijają wilki, a drobne gałązki tłoczą się i zabierają sobie światło.', 'uconn', 'Nie naprawiaj wszystkiego naraz: przez 2–3 zimy wycinaj wilki, gałęzie krzyżujące się i te, które rosną do środka.'],
     shadeDead: ['bad', 'Zacieniona gałąź zamarła', 'Drugi rok z rzędu miała za mało światła, żeby się utrzymać. Tak łysieje dół i środek zagęszczonej korony.', 'osu', 'Wytnij martwą gałąź u nasady i prześwietlaj koronę co roku, zanim kolejne stracą światło.'],
     offYear: ['soso', 'Rok odpoczynku', 'Po obfitym roku zawiązało się mniej pąków kwiatowych. Regularne cięcie rozkłada plon równiej.', 'osu', 'Tnij trochę każdej zimy. Lekkie, regularne prześwietlanie wyrównuje plon między latami.'],
     onYear: ['soso', 'Rok urodzaju, ale owoce drobne', 'Na zagęszczonej roślinie zawiązało się bardzo dużo owoców. Są małe, a wysiłek odbije się na przyszłym roku.', 'osu', 'Prześwietl koronę tej zimy: owoców będzie mniej, ale większych, a następny rok nie będzie pusty.'],
@@ -175,7 +178,7 @@
     let dir = dirAt(b, b.len);
     while (b.carry >= step) {
       b.carry -= step;
-      dir = norm({ x: dir.x + t.rand.r(-wobble, wobble), y: dir.y + up, z: dir.z + t.rand.r(-wobble, wobble) });
+      dir = norm({ x: dir.x + t.rand.r(-wobble, wobble), y: dir.y + (dir.y > 0.85 ? Math.min(up, 0.01) : up), z: dir.z + t.rand.r(-wobble, wobble) });
       b.pts.push(add3(b.pts[b.pts.length - 1], dir, step));
       b.len += step;
     }
@@ -211,8 +214,8 @@
     tree.sim = true;
     tree.scenario = Object.assign(scenario(tree, age), { limit: own.limit, stake: own.stake, brief: own.brief, tips: own.tips, spare: own.spare }, mine ? { name: own.name } : {});
     // zaniedbane stare rośliny startują już zagęszczone
-    const dense = age >= 20 ? 0.7 : age >= 8 ? 0.3 : 0;
-    return { tree, seed, age, fresh: curve(LIFE[tree.species.id].yield, age - 1) <= 0.2, crown: 1, dense, on: seed % 2 === 0, delay: 0, total: 0, hist: [], events: [], over: false };
+    const dense = age >= 20 ? 0.7 : age >= 8 ? 0.3 : 0, neglect = age >= 20 ? 0.4 : 0;
+    return { tree, seed, age, fresh: curve(LIFE[tree.species.id].yield, age - 1) <= 0.2, crown: 1, dense, neglect, on: seed % 2 === 0, delay: 0, total: 0, hist: [], events: [], over: false };
   }
 
   function step(st, allCuts) {
@@ -272,6 +275,9 @@
     }
     let dense = st.dense;
     if (age >= 6) dense = clamp(dense + (removed < 0.04 ? 0.14 : removed < 0.08 ? 0.02 : -0.2), 0, 1);
+    // zaniedbanie 0..1: rośnie, gdy zostają kłopoty i prawie nic nie wycięto, a porządne cięcie je cofa
+    const tended = removed >= 0.06 || rep.missed.length <= 2;
+    const neglect = clamp((st.neglect || 0) + (tended ? -0.3 : age < 6 ? 0.04 : 0.14), 0, 1), crowded = B.length > 900;
     const swing = dense > 0.3 ? 0.45 * dense : 0; // przybliżenie: jak mocno plon skacze co drugi rok
     const alt = st.on ? 1 + swing * 0.35 : 1 - swing;
     const ill = B.filter((b) => !b.gone && b.tag && ['canker', 'blight', 'gum', 'bigbud'].includes(b.tag.type)).length;
@@ -291,13 +297,14 @@
     if (fatal && !bush) {
       tell('dead');
       const keepAll = t.finish(); keepAll.scenario = scenario(t, age + 1);
-      return { tree: keepAll, seed: st.seed, fresh: st.fresh, age: age + 1, crown: 0, dense: 0, on: true, delay, total, hist, events, rep, over: true };
+      return { tree: keepAll, seed: st.seed, fresh: st.fresh, age: age + 1, crown: 0, dense: 0, neglect: 0, on: true, delay, total, hist, events, rep, over: true };
     }
     if (st.fresh && kg > 0.2 && !st.hist.some((h) => h.kg > 0.2)) tell('first');
     if (kg > 0.2 && age >= 3 && delay < -0.1 && st.delay >= -0.1) tell('young');
     if (age <= youngEnd && lost > 0.2) tell('delay', [Math.round((chosen ? lost : removed) * 100)]);
     else if (lost > 0.12 && kg > 1) tell('smaller', [Math.round(lost * 100)]);
     if (swing && kg > 1) tell(st.on ? 'onYear' : 'offYear');
+    if (neglect >= 0.4 && !tended && !bush) tell('thicket');
     if (sun.share < 0.8) tell('shade', [Math.round((1 - sun.share) * 100)]);
     else if (age > 5 && removed > 0.04 && st.hist.length && sun.share > st.hist[st.hist.length - 1].sun + 0.02) tell('light', [Math.round(sun.share * 100)]);
 
@@ -309,8 +316,8 @@
     const bareLeader = trunk.tag && trunk.tag.type === 'leader' && !leader;
     trunk.tag = null;
     if (!bush && !old.isVase) {
-      const goal = curve(L.height, next);
-      trunkGrow = clamp((goal - trunk.len) * (age < 4 ? 0.8 : 0.35), 0, 60) + (goal - curve(L.height, age)) * 0.6 + 7;
+      const goal = curve(L.height, next) * (1 + 0.25 * neglect);
+      trunkGrow = clamp((goal - trunk.len) * (age < 4 ? 0.8 : 0.35), 0, 60) + Math.max(0, curve(L.height, next) - curve(L.height, age)) * 0.6 + 7;
       extend(t, trunk, trunkGrow, 0.012, 0.03);
       trunk.r0 = Math.max(trunk.r0, curve(L.trunk, next));
     }
@@ -333,28 +340,31 @@
         return;
       }
       if (b.kind === 'stem') {
-        extend(t, b, (curve(L.stem, b.age) - b.len) * 0.7 * vigor, 0.03, -0.01);
+        extend(t, b, (curve(L.stem, b.age) - b.len) * 0.7 * vigor, 0.03, 0.03);
         b.r0 = Math.max(b.r0, curve(L.stemR, b.age) * (type === 'weak' ? 0.6 : 1));
         return;
       }
       b.kind = 'limb';
       const host = radiusAt(p, b.s0), f = b.s0 / p.len;
       if (type === 'water' || type === 'sucker') {
-        if (b.len < 210) extend(t, b, R.r(30, 45), 0.03, 0.03);
+        if (b.len < 210 + 110 * neglect) extend(t, b, R.r(30, 45), 0.03, 0.03);
         b.r0 = Math.max(b.r0, Math.min(b.r0 * 1.6, type === 'sucker' ? 3 : host * 0.8));
       } else if (type === 'cross' || type === 'inward') b.r0 = Math.max(b.r0, Math.min(b.r0 * 1.15, host * 0.6));
       else if (type === 'competitor') { extend(t, b, trunkGrow, 0.02, 0.02); b.r0 = Math.max(b.r0, Math.min(b.r0 * 1.7, host * 0.85)); }
       else if (b.parent === 0) {
         const reach = curve(L.reach, next) * (1.08 - 0.68 * f) * (type === 'low' ? 0.7 : 1);
-        extend(t, b, clamp((reach - b.len) * 0.45, 0, 45) * vigor, 0.05, type === 'steep' ? 0.02 : 0.01);
+        // końce rosną najsilniej, zwłaszcza w górze korony, i skręcają ku światłu
+        const tip = b.len < reach * (1.1 + 0.4 * neglect) ? (8 + 16 * neglect) * (0.7 + 0.8 * f) : 0;
+        extend(t, b, Math.max(tip, clamp((reach - b.len) * 0.45, 0, 45)) * vigor, 0.05, type === 'steep' ? 0.02 : UP);
         b.r0 = Math.max(b.r0, Math.min(b.r0 * 1.35 + 0.05, host * (b.strong || type === 'thick' ? 0.66 : type === 'steep' ? 0.55 : 0.42)));
       } else if (p === pole) {
         const reach = type === 'low' ? 60 : Math.min(175, p.len * 0.55 * (1.15 - 0.65 * f));
-        extend(t, b, clamp((reach - b.len) * 0.45, 0, 45) * vigor, 0.05, 0.01);
+        extend(t, b, clamp((reach - b.len) * 0.45, 0, 45) * vigor, 0.05, UP);
         b.r0 = Math.max(b.r0, Math.min(b.r0 * 1.35 + 0.05, host * 0.45));
       } else {
-        const reach = Math.min(90, p.len * 0.5 * (1.1 - 0.6 * f)) * (depth[b.id] > 2 ? 0.5 : 1);
-        extend(t, b, clamp((reach - b.len) * 0.3, 0, 25) * vigor, 0.05, 0.01);
+        // boczne bliżej końca gałęzi rosną mocniej niż te przy pniu
+        const reach = Math.min(90, p.len * 0.5 * (0.55 + 0.5 * f)) * (depth[b.id] > 2 ? 0.5 : 1) * (1 + 0.5 * neglect);
+        extend(t, b, clamp((reach - b.len) * 0.35, 0, 28) * vigor, 0.05, UP);
         b.r0 = Math.max(b.r0, Math.min(b.r0 * 1.2, host * 0.45));
       }
     });
@@ -362,14 +372,15 @@
     /* Nowe przyrosty i krótkopędy. */
     B.slice(1).forEach((b) => {
       const type = b.tag && b.tag.type;
-      if (!live(b) || b.burnt || b.kind === 'spur' || b.kind === 'shoot' || b.len < 26 || depth[b.id] > 2) return;
+      if (!live(b) || b.burnt || b.kind === 'spur' || b.kind === 'shoot' || b.len < 26 || depth[b.id] > (neglect > 0.5 && !bush && !crowded ? 3 : 2)) return;
       if (['sucker', 'broken', 'sprout', 'cross', 'inward', 'low'].includes(type) || (type === 'water' && b.age < 3)) return;
       const kids = b.kids.map((k) => B[k]).filter((k) => !k.gone), main = depth[b.id] === 1 || b.parent === (pole ? pole.id : -1);
       const spurs = kids.filter((k) => k.kind === 'spur').length, shoots = kids.length - spurs;
       const wantSh = main ? Math.min(b === pole ? 9 : b.kind === 'stem' ? 12 : 6, Math.round(b.len / 26)) : b.len > 40 ? 1 : 0;
+      const extra = crowded || b.kind === 'stem' ? 0 : Math.round((main ? 5 : 2) * neglect); // niecięte drobne gałązki tylko się mnożą
       const wantSp = type === 'steep' || type === 'water' ? 1 : main ? Math.min(11, Math.round(b.len / 14)) : 3;
       const free = (gap) => { for (let i = 0; i < 6; i++) { const f = R.r(0.25, 0.92); if (radiusAt(b, b.len * f) < 5 && !kids.some((k) => Math.abs(k.s0 - b.len * f) < gap)) return f; } return 0; };
-      for (let i = 0; i < Math.min(2, wantSh - shoots); i++) {
+      for (let i = 0; i < Math.min(2 + (extra > 2), wantSh + extra - shoots); i++) {
         const f = free(8); if (!f) continue;
         if (b === pole) {
           const low = b.len * f < 50;
@@ -378,7 +389,7 @@
           kids.push(t.add(b, b.len * f, { kind: 'shoot', az, angle: R.r(42, 62), len: R.r(26, 42), r: Math.min(0.4, radiusAt(b, b.len * f) * 0.6), up: 0.2, age: 1, tag: low ? { type: 'low' } : null }));
           continue;
         }
-        t.add(b, b.len * f, { kind: 'shoot', az: b.az + (R() < 0.5 ? 1 : -1) * R.r(0.7, 1.15), angle: b.kind === 'stem' ? R.r(32, 58) : R.r(62, 90), len: R.r(16, 32) * (b.kind === 'stem' ? 1.5 : 1), r: Math.min(0.32, radiusAt(b, b.len * f) * 0.7), up: 0.2, age: 1 });
+        t.add(b, b.len * f, { kind: 'shoot', az: b.az + (R() < 0.5 ? 1 : -1) * R.r(0.7, 1.15), angle: b.kind === 'stem' ? R.r(32, 58) : R.r(62, 90) - 30 * f, len: R.r(16, 32) * (b.kind === 'stem' ? 1.5 : 0.6 + 0.9 * f), r: Math.min(0.32, radiusAt(b, b.len * f) * 0.7), up: 0.35, age: 1 });
       }
       for (let i = 0; i < Math.min(3, wantSp - spurs); i++) {
         const f = free(3); if (!f) continue;
@@ -434,7 +445,8 @@
 
       /* Wilki: tym więcej, im mocniejsze cięcie. */
       const hosts = limbs().filter((b) => vase || b.s0 < trunk.len * 0.75);
-      const n = hosts.length ? Math.min(14, Math.round((removed * (age < 8 ? 5 : 13) + (removed > rep.limit ? 3 : 0)) * R.r(0.85, 1.15) + (age > 4 ? R.r(0, 0.9) : 0))) : 0;
+      const n = hosts.length ? Math.min(14, Math.round((removed * (age < 8 ? 5 : 13) + (removed > rep.limit ? 3 : 0)) * R.r(0.85, 1.15) + (age > 4 ? R.r(0, 0.9) : 0) + (crowded ? 0 : neglect * 4))) : 0;
+      // bez cięcia wilki wybijają z grzbietów konarów, tym więcej, im bardziej drzewo zdziczało
       for (let i = 0; i < n; i++) t.water(hosts[(i * 2 + age) % hosts.length], R.r(0.2, 0.6), 0.85);
       if (n > 1 && removed > 0.08) tell(rep.over > 0 ? 'regrowMax' : 'regrow', [Math.round(removed * 100), n], B[B.length - 1]);
       // przy odmładzaniu kilka zostawionych wilków po trzech latach staje się nowymi gałęziami
@@ -480,8 +492,8 @@
       else if (age > 3 && R() < 0.07 + 0.12 * Math.min(4, dried)) infect(pickLimb(), 'sick');
       if (kg > 3 && R() < 0.3 + 0.12 * rot) { const h = pickLimb(); if (h) t.mummy(h); }
     } else if (R() < 0.1 && tagged('bigbud').length < 3) { const h = pickLimb(); if (h && h.len > (pole ? 80 : 120)) t.bigbud(h); }
-    if (age >= 3 && tagged('cross').length < 4 && R() < 0.3) t.cross(bush && !pole ? B.filter((b) => b.kind === 'stem' && live(b) && b.age > 1) : limbs());
-    if (age >= 4 && tagged('inward').length < 3 && R() < 0.22) { const h = pickLimb(); if (h && Math.hypot(h.pts[h.pts.length - 1].x, h.pts[h.pts.length - 1].z) > 40) t.inward(h); }
+    if (age >= 3 && tagged('cross').length < 4 + 6 * neglect && R() < 0.3 + 0.5 * neglect) t.cross(bush && !pole ? B.filter((b) => b.kind === 'stem' && live(b) && b.age > 1) : limbs());
+    if (age >= 4 && tagged('inward').length < 3 + 5 * neglect && R() < 0.22 + 0.5 * neglect) { const h = pickLimb(); if (h && Math.hypot(h.pts[h.pts.length - 1].x, h.pts[h.pts.length - 1].z) > 40) t.inward(h); }
 
     /* 6. Cień zabija gałęzie dopiero po dwóch latach. */
     let killed = 0;
@@ -508,9 +520,11 @@
     });
     t.finish();
     t.scenario = scenario(t, next);
+    // wilki mogły w tym samym roku zamrzeć razem z gałęzią, na której rosły
+    if (!B.some((b) => live(b) && b.tag && b.tag.type === 'water')) events.splice(0, events.length, ...events.filter((e) => e.id !== 'waterOld'));
     events.forEach((e) => { e.branch = e.branch && !e.branch.gone ? e.branch.id : null; });
     return {
-      tree: t, seed: st.seed, fresh: st.fresh, age: next, crown: crown + (1 - crown) * (age <= youngEnd ? YOUNG.heal : bush ? 1 : 0.4), dense, on: !st.on, delay, total, hist, events, rep,
+      tree: t, seed: st.seed, fresh: st.fresh, age: next, crown: crown + (1 - crown) * (age <= youngEnd ? YOUNG.heal : bush ? 1 : 0.4), dense, neglect, on: !st.on, delay, total, hist, events, rep,
       over: next > L.end,
     };
   }

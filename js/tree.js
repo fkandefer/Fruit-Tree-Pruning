@@ -280,7 +280,7 @@
       out.push(t.limb(t.top, s, {
         az, angle: R.r(o.angle[0], o.angle[1]), len, age: Math.max(1, Math.round(o.age * (1 - f * 0.6))),
         r: Math.min(o.r[0] + (o.r[1] - o.r[0]) * f, radiusAt(t.top, s) * (o.cap || 0.42)),
-        shoots: Math.round(o.shoots * (1 - f * 0.4)), spurs: Math.round(o.spurs * (1 - f * 0.5)), up: o.up,
+        shoots: Math.round(o.shoots * (1 - f * 0.4)), spurs: Math.round(o.spurs * (1 - f * 0.5)), up: (o.up == null ? 0.15 : o.up) + 0.35, // końce ciągną do światła
       }));
       az += GOLD + R.r(-0.2, 0.2);
     }

@@ -46,10 +46,12 @@ test('wzorcowo cięte drzewo mieści się w plonach ze źródeł', () => {
 });
 
 test('coroczne skracanie gałęzi obniża plon młodej jabłoni jak w doświadczeniu (15–18%)', () => {
+  // obie grupy pielęgnowane tak samo, różni je tylko skracanie
   let free = 0, headed = 0;
+  const heads = (st) => (st.age < 2 || st.age > 7 ? [] : st.tree.branches.filter((b) => b.parent === 0 && b.kind === 'limb' && !b.dead && b.len > 25).map((b) => ({ b: b.id, s: b.len * 0.88 })));
   for (let seed = 1; seed <= 20; seed++) {
-    free += sum(run('jablon', seed, 8, () => []).hist);
-    headed += sum(run('jablon', seed, 8, (st) => (st.age < 2 || st.age > 7 ? [] : st.tree.branches.filter((b) => b.parent === 0 && b.kind === 'limb' && !b.dead && b.len > 25).map((b) => ({ b: b.id, s: b.len * 0.88 })))).hist);
+    free += sum(run('jablon', seed, 8, Sad.yearPlan).hist);
+    headed += sum(run('jablon', seed, 8, (st) => { const plan = Sad.yearPlan(st); return plan.concat(heads(st).filter((c) => !plan.some((x) => x.b === c.b))); }).hist);
   }
   const loss = 1 - headed / free;
   assert.ok(loss > 0.1 && loss < 0.22, String(loss));
@@ -119,4 +121,27 @@ test('podpowiedzi prowadzą do dobrego cięcia i mieszczą się w granicy', () =
     assert.ok(!r.items.some((i) => i.verdict === 'bad'), `${s.id}#${seed} ${r.items.filter((i) => i.verdict === 'bad').map((i) => i.title)}`);
     if (!sim) assert.strictEqual(r.score, 100);
   })));
+});
+
+test('końce gałęzi rosną ku górze', () => {
+  SPECIES.filter((s) => s !== 'leszczyna').forEach((sp) => {
+    let base = 0, tip = 0, n = 0;
+    for (let seed = 1; seed <= 4; seed++) run(sp, seed, 14, Sad.yearPlan).tree.branches.filter((b) => b.parent === 0 && b.kind === 'limb' && !b.tag && b.len > 80).forEach((b) => { base += Sad.dirAt(b, 5).y; tip += Sad.dirAt(b, b.len - 1).y; n++; });
+    assert.ok(tip / n > base / n + 0.2, `${sp} ${base / n} → ${tip / n}`);
+  });
+});
+
+test('nigdy niecięte drzewo dziczeje: wilki, tłok i ciemny środek', () => {
+  SPECIES.filter((s) => s !== 'leszczyna').forEach((sp) => {
+    const kg = [0, 0];
+    for (let seed = 1; seed <= 4; seed++) {
+      const wild = run(sp, seed, 14, () => []), model = run(sp, seed, 14, Sad.yearPlan);
+      const last = (st) => st.hist[st.hist.length - 1], bad = (st) => st.tree.branches.filter((b) => b.tag).length;
+      assert.ok(bad(wild) > bad(model) * 3 && bad(wild) >= 20, `${sp}#${seed} ${bad(wild)} ${bad(model)}`);
+      assert.ok(last(wild).sun < last(model).sun - 0.15, `${sp}#${seed} światło ${last(wild).sun} ${last(model).sun}`);
+      kg[0] += sum(wild.hist.slice(-4)); kg[1] += sum(model.hist.slice(-4)); // cztery lata, bo plon skacze co drugi rok
+      assert.ok(wild.tree.height > model.tree.height, `${sp}#${seed} wysokość`);
+    }
+    assert.ok(kg[0] < kg[1] * 0.75, `${sp} plon ${kg}`);
+  });
 });

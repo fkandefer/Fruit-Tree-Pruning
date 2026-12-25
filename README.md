@@ -35,6 +35,7 @@ Click any entry and the tree shows what to do differently: green should be cut, 
 
 In the "Passing years" mode you move on by one year or five. You see the number of fruits and kilograms, what your decisions led to,
 and how your tree compares with two twins grown from the same sapling: one pruned by the book, one never pruned.
+A tree you never prune runs wild: water sprouts and small twigs multiply, the inside darkens and dies, and the harvest drops.
 While you cut, crates with last year's harvest stand next to the tree, so you can see how much fruit there was.
 You can start a hazel in its first year after planting. Keep one stem and it grows as a small tree: the trunk straightens year by year, and suckers from the ground have to be removed.
 "Go back" returns you to the earlier winter, so you can try a different decision.
@@ -121,7 +122,8 @@ The game simplifies real pruning, and its numeric thresholds are approximate. Ma
 - [Oregon State EM 9077](https://extension.oregonstate.edu/catalog/em-9077-growing-hazelnuts-pacific-northwest-orchard-design): shortening a newly planted hazel to 76–91 cm
 - [Murator: hazel on a trunk](https://muratordom.pl/zakladanie-ogrodu/owoce-i-warzywa-w-ogrodzie/leszczyna-krzew-adny-i-pozyteczny,29_613.html) (one main stem, suckers removed every year) and [varieties and training](https://muratordom.pl/ogrod/rosliny/orzechy-laskowe-z-ogrodu-jakie-wybrac-odmiany-leszczyny-na-orzechy-laskowe-aa-cHLw-Y5po-XCwu.html) (clear trunk up to 50–60 cm), both in Polish
 - [Annals of Forest Science 2019](https://annforsci.biomedcentral.com/articles/10.1007/s13595-019-0899-7): how tilted young trees return to vertical (tropical species, not hazel)
+- [UConn: Apple Trees, Pruning Techniques](https://homegarden.cahnr.uconn.edu/?p=336): a neglected crown fills with small branches crowding one another
 - [RHS: Renovation pruning](https://www.rhs.org.uk/fruit/apples/renovating-old-trees): cutting hard in one year provokes vigorous, fruitless regrowth
 
-Approximations of mine, not taken from a source: how strongly crops alternate, the odds of disease and breakage, the change in fruit size, how fast a hazel trunk straightens,
+Approximations of mine, not taken from a source: how strongly crops alternate, the odds of disease and breakage, the change in fruit size, how fast a hazel trunk straightens, how strongly branch tips turn upwards and how fast an unpruned tree runs wild,
 how much light foliage absorbs, and the decline in old age. Weather, variety and soil are not modelled. Compare the trees with each other; do not read the kilograms as a forecast.

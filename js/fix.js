@@ -61,7 +61,7 @@
     if (e.id === 'delay' || e.id === 'smaller') return join(items.filter((i) => i.verdict !== 'good'));
     if (e.id === 'regrowMax') return make(text, { stay: postpone(before.tree, before.rep) });
     if (e.id === 'leaderLeft') return make(text, { cut: [Sad.rightCut(before.tree, before.tree.branches[0])] });
-    if (['shade', 'onYear', 'offYear'].includes(e.id)) return make(text, { scene: 'after', cut: Sad.yearPlan(after) });
+    if (['shade', 'thicket', 'onYear', 'offYear'].includes(e.id)) return make(text, { scene: 'after', cut: Sad.yearPlan(after) });
     if (NOW[e.id]) {
       const fits = (c) => NOW[e.id].includes(tree.branches[c.b].tag.type);
       let cut = Sad.ideal(tree).filter(fits);
