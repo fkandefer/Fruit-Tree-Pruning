@@ -10,6 +10,7 @@ a gra tłumaczy, które cięcia pomogły, które zaszkodziły i co z nich wyroś
 ![Ekran wyboru: pięć jabłoni w różnym wieku, a obok każdej sadownik dla skali](docs/pl/start.jpg)
 
 - **15 roślin** w różnym wieku, od świeżo posadzonego drzewka po zaniedbaną, czterdziestoletnią jabłoń; każda jest losowana od nowa
+- **Trzy podkładki**: karłowa, półkarłowa i silnie rosnąca, czyli od drzewka z palikiem po wielkie drzewo o grubych konarach
 - **Ocena każdego cięcia** z wyjaśnieniem i pokazaniem na drzewie, co zrobić inaczej
 - **Upływ czasu**: plon, choroby i odrosty rok po roku
 - **Twoje własne drzewo** ze zdjęcia albo z rysunku
@@ -40,6 +41,7 @@ Każde drzewo rośnie po swojemu: ma inne pochylenie pnia, mocniejszą i słabsz
 Skrócona gałąź rusza z ostatniego pąka pod cięciem i w stronę, w którą ten pąk patrzy. Strzałka przy zaznaczonym cięciu pokazuje to z góry.
 Podczas cięcia obok drzewa stoją skrzynki z zeszłorocznymi zbiorami, więc widać, ile owoców było.
 Leszczynę możesz zacząć w pierwszym roku po posadzeniu. Gdy zostawisz jeden pęd, rośnie jak drzewko: pień z roku na rok się prostuje, a odrosty z ziemi trzeba wycinać.
+Na ekranie startowym wybierasz podkładkę. Karłowa daje małe drzewo, które rodzi wcześnie, ale mało. Silnie rosnąca daje wielkie drzewo na wysokim pniu: pierwszy plon jest później, za to dorosłe rodzi kilka razy więcej. Leszczyna podkładki nie ma.
 „Cofnij czas” wraca do wcześniejszej zimy, więc możesz sprawdzić inną decyzję.
 
 ![Upływ czasu: jabłoń z owocami, plon w kilogramach i wykres dla trzech drzew](docs/pl/years.jpg)
@@ -99,7 +101,7 @@ Po każdej zmianie w `js/`, `css/` albo `index.html` uruchom przed commitem `nod
 
 ## Nowy gatunek
 
-W `js/grow.js` dodaj krzywe plonu i wzrostu do `LIFE` oraz `STAGE`. W `js/tree.js` dopisz go do `Sad.SPECIES`, dodaj wpisy w `Sad.SCENARIOS` i funkcje w `make`.
+W `js/grow.js` dodaj krzywe plonu i wzrostu do `LIFE` oraz `STAGE`, a dla podkładek do `ROOT`. W `js/tree.js` dopisz go do `Sad.SPECIES`, dodaj wpisy w `Sad.SCENARIOS`, funkcje w `make`, a dla podkładek w `SMALL`, `BIG` i `Sad.STOCKS`.
 Odmienne wyjaśnienia trafiają do `LOCAL` w `js/judge.js`, a kolory kory do `BARK` w `js/render.js`.
 Nowe teksty przetłumacz w `js/en.js`. Testy same sprawdzą, czy niczego nie brakuje, a wzorcowe cięcie dostaje 100 punktów i mieści się w limicie.
 
@@ -118,7 +120,11 @@ Gra upraszcza prawdziwe cięcie zimowe; progi liczbowe są przybliżone. Główn
 ### Plon i wzrost w czasie
 
 - [Virginia Tech 422-021: Training and Pruning Apple Trees](https://pubs.ext.vt.edu/422/422-021/422-021.html): cięcie opóźnia owocowanie młodych drzew i obniża plon dojrzałych, odrost jest proporcjonalny do siły cięcia, pąki kwiatowe potrzebują co najmniej 30% pełnego słońca, a coroczne skracanie gałęzi obniżyło łączny plon z 750 do 618 funtów z drzewa (do tego skalibrowany jest model, pilnuje tego `test/grow.test.js`)
-- [Cummins Nursery: Time to Productivity & Maturity](https://www.cumminsnursery.com/learn-trees/growing-trees/harvesting/time-to-productivity-maturity): plony jabłoni i gruszy według wieku (szkółka, nie badanie naukowe)
+- [Cummins Nursery: Time to Productivity & Maturity](https://www.cumminsnursery.com/learn-trees/growing-trees/harvesting/time-to-productivity-maturity): plony jabłoni i gruszy według wieku i podkładki (szkółka, nie badanie naukowe)
+- [Penn State: odstępy i plony na różnych podkładkach](https://extension.psu.edu/home-orchards-table-4-3-apple-and-pear-tree-spacings-on-various-rootstocks): wielkość drzewa względem siewki i plon z drzewa po 10 latach
+- [RHS: Rootstocks](https://www.rhs.org.uk/advice/beginners-guide/fruit-basics/rootstocks): wysokość jabłoni, grusz i śliw na popularnych podkładkach
+- [University of Minnesota](https://fruit.umn.edu/getting-to-the-root-of-it): wielkość drzew na siewkach, ciętych i nieciętych
+- [University of Maryland FS-2022-0638](https://extension.umd.edu/resource/all-about-apple-rootstocks-fs-2022-0638): które podkładki jabłoni potrzebują podpory
 - [UMaine Extension 2034: Plum Production](https://extension.umaine.edu/publications/2034e/): pierwszy plon śliwy w 3. roku, pełnia ok. 8. roku, 50–80 funtów z drzewa
 - [Oregon State AEB 0068](https://appliedecon.oregonstate.edu/sites/agscid7/files/oaeb/pdf/aeb0068.pdf): plony leszczyny rok po roku (podzielone przez 108 drzew na akr)
 - [Oregon State EM 9078](https://extension.oregonstate.edu/catalog/pub/em9078): regularne cięcie leszczyny a owocowanie co drugi rok
@@ -131,5 +137,5 @@ Gra upraszcza prawdziwe cięcie zimowe; progi liczbowe są przybliżone. Główn
 - [Natural England](https://publications.naturalengland.org.uk/file/84036): jak wygląda niecięte drzewo owocowe (parasol żywych gałęzi na obrzeżu, ogołocony dół)
 - [RHS: Renovation pruning](https://www.rhs.org.uk/fruit/apples/renovating-old-trees): mocne cięcie w jednym roku wywołuje bujny, bezowocny odrost
 
-Przybliżenia własne, bez źródła: siła wahań plonu co drugi rok, prawdopodobieństwo chorób i złamań, zmiana wielkości owoców, tempo prostowania się pnia leszczyny, to, jak mocno końce gałęzi skręcają ku górze i jak szybko dziczeje niecięte drzewo, różnice między drzewami i gałęziami, to, ile z ugięcia gałęzi zostaje na stałe, wiek utraty przewodnika, odstępy między pąkami i kąt, pod jakim rusza z nich pęd,
+Przybliżenia własne, bez źródła: długość życia na poszczególnych podkładkach, plony śliwy na podkładce karłowej i silnej oraz gruszy na pigwie C, czysty pień do 120 cm na silnej podkładce, siła wahań plonu co drugi rok, prawdopodobieństwo chorób i złamań, zmiana wielkości owoców, tempo prostowania się pnia leszczyny, to, jak mocno końce gałęzi skręcają ku górze i jak szybko dziczeje niecięte drzewo, różnice między drzewami i gałęziami, to, ile z ugięcia gałęzi zostaje na stałe, wiek utraty przewodnika, odstępy między pąkami i kąt, pod jakim rusza z nich pęd,
 pochłanianie światła przez liście i spadek plonu na starość. Pogoda, odmiana i gleba nie są uwzględnione. Porównuj drzewa między sobą i nie traktuj kilogramów jak prognozy.

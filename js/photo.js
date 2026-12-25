@@ -400,6 +400,7 @@
 
     t.photo = true;
     t.species = Sad.SPECIES.find((s) => s.id === my.species);
+    t.stock = Sad.stockOf(my.species, my.stock);
     t.single = !S; t.drawn = !!F.blank;
     t.branches.forEach((b) => diagnose(t, b, my, unsure));
     if (my.age === 1) {
@@ -417,7 +418,7 @@
   const flatAngle = (d, e) => (Math.acos(clamp(d.x * e.x + d.y * e.y + d.z * e.z, -1, 1)) * 180) / Math.PI;
   function diagnose(t, b, my, unsure) {
     if (b.parent < 0) return;
-    const p = t.branches[b.parent], tip = b.pts[b.pts.length - 1], foot = b.pts[0];
+    const thick = Sad.life(my.species, my.stock).thick, p = t.branches[b.parent], tip = b.pts[b.pts.length - 1], foot = b.pts[0];
     const seen = (d) => (t.single && !b.set ? norm({ x: d.x, y: d.y, z: 0 }) : d);
     const head = pointAt(b, b.len * 0.45), go = seen(norm({ x: head.x - foot.x, y: head.y - foot.y, z: head.z - foot.z }));
     const angle = flatAngle(go, seen(dirAt(p, b.s0))), lean = flatAngle(go, { x: 0, y: 1, z: 0 });
@@ -460,7 +461,7 @@
       if (b.s0 < 15 && lean < 55) return void tag('sucker');
       if (b.s0 < 45) return void tag('low');
       if (angle < 28 && f > 0.6 && tip.y > t.top.pts[t.top.pts.length - 1].y - my.height * 0.18) return void claim('competitor');
-      if (f > 0.5 && my.age > 3 && b.r0 > host * 0.55 && b.r0 > 1 && b.len > my.height * 0.12) return void (b.guess ? doubt : tag)('thick');
+      if (f > thick[0] && my.age > 3 && b.r0 > host * (thick[1] + 0.04) && b.r0 > 1 && b.len > my.height * 0.12) return void (b.guess ? doubt : tag)('thick');
       if (angle < (my.species === 'grusza' ? 27 : 32)) return void claim('steep');
     } else {
       const hostLean = flatAngle(seen(dirAt(p, b.s0)), { x: 0, y: 1, z: 0 });
@@ -498,7 +499,7 @@
   /* Puste płótno z samym pniem, do rysowania bez zdjęcia. */
   function blank(my) {
     const ph = { w: 900, h: 1000, blank: true, base: { x: 450, y: 920 }, top: { x: 450, y: 80 }, lines: [] }, k = 840 / my.height;
-    ph.lines.push({ id: 0, parent: -1, pts: resample([ph.base, ph.top], 24), r: (Sad.curve(Sad.LIFE[my.species].trunk, my.age) * k) / 1.12, r1: 0.4 * k });
+    ph.lines.push({ id: 0, parent: -1, pts: resample([ph.base, ph.top], 24), r: (Sad.curve(Sad.life(my.species, my.stock).trunk, my.age) * k) / 1.12, r1: 0.4 * k });
     return ph;
   }
 

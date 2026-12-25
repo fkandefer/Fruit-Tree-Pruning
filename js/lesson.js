@@ -33,6 +33,8 @@
     ['leader', 'Nad najwyższym pędem bocznym sterczy długi, goły odcinek przewodnika.', '30–70 cm nad najwyższym zostawionym pędem bocznym.'],
   ];
 
+  const spotFor = (tree, type, spot) => T(type === 'low' && tree.stock === 'silna' ? 'Pęd wyrasta z pnia niżej niż ok. 120 cm nad ziemią, pod właściwą koroną.' : spot);
+
   function lesson(tree) {
     const cuts = Sad.ideal(tree), sc = tree.scenario, steps = [];
     const cutIds = new Set(cuts.map((c) => c.b));
@@ -56,7 +58,7 @@
       const p = Sad.info(tree, type);
       steps.push({
         kind: 'cut', type, cuts: group, title: p.name + (group.length > 1 ? ` (${group.length})` : ''),
-        parts: [[T('Po czym poznać'), T(spot)], [T('Gdzie ciąć'), T(how)]], after: [T('Dlaczego'), p.why],
+        parts: [[T('Po czym poznać'), spotFor(tree, type, spot)], [T('Gdzie ciąć'), T(how)]], after: [T('Dlaczego'), p.why],
       });
     });
 
@@ -113,7 +115,7 @@
       const cost = percent < 1 ? T('To cięcie zabierze mniej niż 1% korony.') : T('To cięcie zabierze ok. {0}% korony.', percent);
       if (g) {
         const p = Sad.info(tree, g.type), [, spot, how] = GUIDE.find((x) => x[0] === g.type);
-        out.push({ cut, title: p.name, parts: [...(g.check ? [[T('Zanim zetniesz'), T(CHECK)]] : []), [T('Po czym poznać'), T(spot)], [T('Gdzie ciąć'), T(how)], [T('Dlaczego warto'), REASON[g.type] ? T(REASON[g.type]) : p.why], [T('Co, jeśli zostawisz'), p.left], [null, cost]] });
+        out.push({ cut, title: p.name, parts: [...(g.check ? [[T('Zanim zetniesz'), T(CHECK)]] : []), [T('Po czym poznać'), spotFor(tree, g.type, spot)], [T('Gdzie ciąć'), T(how)], [T('Dlaczego warto'), REASON[g.type] ? T(REASON[g.type]) : p.why], [T('Co, jeśli zostawisz'), p.left], [null, cost]] });
       } else {
         out.push({ cut, title: T('Drobna gałązka w gęstym miejscu'), parts: [
           [T('Po czym poznać'), T('Rośnie w zagęszczonej części korony i dostaje ok. {0}% pełnego słońca.', Math.round((sun[cut.b] == null ? 1 : sun[cut.b]) * 100))],

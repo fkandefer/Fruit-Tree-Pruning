@@ -19,7 +19,7 @@ test('ocena i lekcja po angielsku nie przepuszczają polskiego tekstu', () => {
   try {
     Sad.SCENARIOS.forEach((s) => {
       for (let seed = 1; seed <= 12; seed++) {
-        const t = Sad.generate(s.id, seed), texts = [];
+        const t = Sad.generate(s.id, seed, Sad.STOCKS[seed % 3].id), texts = [];
         Sad.lesson(t).forEach((x) => { texts.push(x.title); x.parts.concat(x.after ? [x.after] : []).forEach((p) => texts.push(p[0] || '', p[1])); });
         // każda gałąź cięta osobno, w trzech miejscach
         t.branches.forEach((b) => [b.collar, b.collar + 5, b.len * 0.6].forEach((at) => {

@@ -106,8 +106,13 @@
     low: { why: 'Pień leszczyny do ok. 50–60 cm ma być czysty. Łatwiej wtedy zbierać orzechy i wycinać odrosty.',
       left: 'Rośnie za nisko: przeszkodzi w zbiorze orzechów i w wycinaniu odrostów przy ziemi.' },
   };
+  /* Silna podkładka: korona zaczyna się wyżej. */
+  LOCAL.silna = {
+    low: { why: 'Korona dużego drzewa ma się zaczynać ok. 120 cm nad ziemią. Pęd z tego miejsca zrobiłby się z czasem konarem, pod którym nie da się przejść ani kosić.',
+      left: 'Rośnie za nisko. Za kilka lat będzie grubym konarem tuż nad ziemią, a jego wycięcie zostawi dużą ranę na pniu.' },
+  };
   const info = (tree, type) => {
-    const p = Object.assign({}, PROBLEMS[type], (LOCAL[tree.species.id] || {})[type], tree.isBush && mono(tree) ? LOCAL.pien[type] : null);
+    const p = Object.assign({}, PROBLEMS[type], (LOCAL[tree.species.id] || {})[type], tree.isBush && mono(tree) ? LOCAL.pien[type] : null, tree.stock === 'silna' ? LOCAL.silna[type] : null);
     p.fem = /^(Gałąź|Gałązka)|^\S*[aą] /.test(p.name);
     ['name', 'why', 'left', 'disease'].forEach((f) => { if (p[f]) p[f] = T(p[f]); });
     return p;

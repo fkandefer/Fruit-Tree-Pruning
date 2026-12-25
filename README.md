@@ -10,6 +10,7 @@ and the game explains which cuts helped, which did harm, and what will grow from
 ![Start screen: five apple trees of different ages, each with a gardener for scale](docs/en/start.jpg)
 
 - **15 plants** of different ages, from a freshly planted tree to a neglected 40-year-old apple; each one is generated anew
+- **Three rootstocks**: dwarf, semi-dwarf and vigorous, from a small staked tree to a big one with thick limbs
 - **Every cut assessed**, with an explanation and a view on the tree of what to do differently
 - **Passing years**: harvest, disease and regrowth year after year
 - **Your own tree** from a photo or a drawing
@@ -40,6 +41,7 @@ Every tree grows its own way: its own lean, a stronger and a weaker side, strong
 A shortened branch regrows from the last bud below the cut, the way that bud faces. An arrow on the marked cut shows it in advance.
 While you cut, crates with last year's harvest stand next to the tree, so you can see how much fruit there was.
 You can start a hazel in its first year after planting. Keep one stem and it grows as a small tree: the trunk straightens year by year, and suckers from the ground have to be removed.
+You choose the rootstock on the start screen. A dwarf one gives a small tree that bears early but little. A vigorous one gives a big tree on a tall trunk: the first crop comes later, but once mature it bears several times more. Hazel has no rootstock.
 "Go back" returns you to the earlier winter, so you can try a different decision.
 
 ![Passing years: an apple tree in fruit, the harvest in kilograms and a chart for three trees](docs/en/years.jpg)
@@ -99,7 +101,7 @@ After every change in `js/`, `css/` or `index.html`, run `node tools/version.js`
 
 ## Adding a species
 
-In `js/grow.js`, add its yield and size curves to `LIFE` and `STAGE`. In `js/tree.js`, add it to `Sad.SPECIES`, add entries to `Sad.SCENARIOS` and functions to `make`.
+In `js/grow.js`, add its yield and size curves to `LIFE` and `STAGE`, and those for rootstocks to `ROOT`. In `js/tree.js`, add it to `Sad.SPECIES`, add entries to `Sad.SCENARIOS`, functions to `make`, and rootstocks to `SMALL`, `BIG` and `Sad.STOCKS`.
 Species-specific explanations go into `LOCAL` in `js/judge.js`, bark colours into `BARK` in `js/render.js`.
 Translate new texts in `js/en.js`. The tests check that nothing is missing, and that the model pruning scores 100 points and stays within the limit.
 
@@ -118,7 +120,11 @@ The game simplifies real pruning, and its numeric thresholds are approximate. Ma
 ### Yield and growth over time
 
 - [Virginia Tech 422-021: Training and Pruning Apple Trees](https://pubs.ext.vt.edu/422/422-021/422-021.html): pruning delays fruiting of young trees and lowers yield of mature ones, regrowth is proportional to severity, flower buds need at least 30% of full sun, and heading branches every year cut cumulative yield from 750 to 618 lb per tree (the model is calibrated to this and `test/grow.test.js` checks it)
-- [Cummins Nursery: Time to Productivity & Maturity](https://www.cumminsnursery.com/learn-trees/growing-trees/harvesting/time-to-productivity-maturity): apple and pear yields by age (a nursery, not a research trial)
+- [Cummins Nursery: Time to Productivity & Maturity](https://www.cumminsnursery.com/learn-trees/growing-trees/harvesting/time-to-productivity-maturity): apple and pear yields by age and rootstock (a nursery, not a research trial)
+- [Penn State: spacings and yields on various rootstocks](https://extension.psu.edu/home-orchards-table-4-3-apple-and-pear-tree-spacings-on-various-rootstocks): tree size relative to a seedling and yield per tree after 10 years
+- [RHS: Rootstocks](https://www.rhs.org.uk/advice/beginners-guide/fruit-basics/rootstocks): heights of apples, pears and plums on common rootstocks
+- [University of Minnesota](https://fruit.umn.edu/getting-to-the-root-of-it): size of trees on seedling roots, pruned and unpruned
+- [University of Maryland FS-2022-0638](https://extension.umd.edu/resource/all-about-apple-rootstocks-fs-2022-0638): which apple rootstocks need support
 - [UMaine Extension 2034: Plum Production](https://extension.umaine.edu/publications/2034e/): first crop in year 3, full production around year 8, 50–80 lb per tree
 - [Oregon State AEB 0068](https://appliedecon.oregonstate.edu/sites/agscid7/files/oaeb/pdf/aeb0068.pdf): hazelnut yields by year (divided by 108 trees per acre)
 - [Oregon State EM 9078](https://extension.oregonstate.edu/catalog/pub/em9078): regular pruning of hazels and biennial bearing
@@ -131,5 +137,5 @@ The game simplifies real pruning, and its numeric thresholds are approximate. Ma
 - [Natural England](https://publications.naturalengland.org.uk/file/84036): what an unpruned fruit tree looks like (an umbrella of live branches outside, bare below)
 - [RHS: Renovation pruning](https://www.rhs.org.uk/fruit/apples/renovating-old-trees): cutting hard in one year provokes vigorous, fruitless regrowth
 
-Approximations of mine, not taken from a source: how strongly crops alternate, the odds of disease and breakage, the change in fruit size, how fast a hazel trunk straightens, how strongly branch tips turn upwards and how fast an unpruned tree runs wild, differences between trees and branches, how much of a bend stays for good, the age at which the leader is lost, the spacing of buds and the angle at which shoots leave them,
+Approximations of mine, not taken from a source: lifespan on each rootstock, yields of plum on dwarf and vigorous rootstocks and of pear on Quince C, the 120 cm clear trunk on vigorous rootstocks, how strongly crops alternate, the odds of disease and breakage, the change in fruit size, how fast a hazel trunk straightens, how strongly branch tips turn upwards and how fast an unpruned tree runs wild, differences between trees and branches, how much of a bend stays for good, the age at which the leader is lost, the spacing of buds and the angle at which shoots leave them,
 how much light foliage absorbs, and the decline in old age. Weather, variety and soil are not modelled. Compare the trees with each other; do not read the kilograms as a forecast.

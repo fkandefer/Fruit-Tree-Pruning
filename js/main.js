@@ -78,8 +78,18 @@
     b.onclick = () => { plant(sp); drawStart(); };
     $('species').append(b);
   });
+  /* Podkładka: decyduje o wielkości drzewa, jego pokroju, plonie i tym, kiedy zacznie rodzić. */
+  let stock = 'polkarlowa';
+  Sad.STOCKS.forEach((s) => {
+    const b = document.createElement('button');
+    b.dataset.id = s.id;
+    b.onclick = () => { stock = s.id; plant(growing); drawStart(); };
+    $('stock').append(b);
+  });
   function plant(sp) {
-    const list = Sad.SCENARIOS.filter((s) => s.species === sp.id);
+    const list = Sad.SCENARIOS.filter((s) => s.species === sp.id).map((s) => Sad.scenarioFor(s.id, stock)).filter(Boolean);
+    $('stock').hidden = $('stockInfo').hidden = sp.id === 'leszczyna';
+    document.querySelectorAll('#stock button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === stock));
     document.querySelectorAll('#species button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === sp.id));
     growing = sp;
     bg.spring = sp.spring;
@@ -90,7 +100,13 @@
   }
   function startLabels() {
     document.querySelectorAll('#species button').forEach((b, i) => (b.textContent = T(Sad.SPECIES[i].name)));
+    document.querySelectorAll('#stock button').forEach((b, i) => (b.textContent = T(Sad.STOCKS[i].name)));
     if (growing) $('season').textContent = T(growing.intro);
+    if (growing && growing.id !== 'leszczyna') {
+      const s = Sad.STOCKS.find((x) => x.id === stock), b = document.createElement('b'), name = T(s.label);
+      b.textContent = name[0].toUpperCase() + name.slice(1) + '. ';
+      $('stockInfo').replaceChildren(b, T(s.about[growing.id]));
+    }
     picks.forEach((p) => p.label());
   }
   function addPick(sc) {
@@ -101,7 +117,7 @@
     const label = () => { b.textContent = T(sc.age); m.textContent = T(sc.name); };
     s.append(b, m); el.append(c, s); $('row').append(el);
     const view = new Sad.View(c), seed = newSeed();
-    view.setTree(Sad.generate(sc.id, seed));
+    view.setTree(Sad.generate(sc.id, seed, stock));
     el.onclick = () => ({ play: open, lesson: startLesson, life: openLife }[how](sc.id, seed));
     return { view, el, label };
   }
@@ -127,7 +143,7 @@
   let fixes = {}, detail = null; // „co zrobić inaczej” dla każdego wpisu i to, co teraz widać na drzewie // tryb „Upływ czasu”
 
   Sad.openMine = (my) => { $('mine').hidden = true; open('photo', 1, my); };
-  const sprout = () => (own ? Sad.photo.build(own, seed) : Sad.generate(id, seed));
+  const sprout = () => (own ? Sad.photo.build(own, seed) : Sad.generate(id, seed, stock));
   function open(newId, newSeedValue, mine) {
     own = mine || null; id = newId; seed = newSeedValue; run++; lesson = null; spin = null;
     $('lesson').hidden = true; $('play').classList.remove('learning');
@@ -174,9 +190,10 @@
   }
   $('hintOff').onclick = () => { if (basic(hinted)) { closed('hint', true); hint(hinted); } else hint(''); };
   $('hintOn').onclick = () => { closed('hint', false); hint(hinted); };
+  const rootName = () => (tree.isBush ? '' : ', ' + T(Sad.STOCKS.find((s) => s.id === tree.stock).label));
   function labels() {
     const sc = tree.scenario;
-    $('treeName').textContent = T(sc.name); $('treeAge').textContent = `${T(tree.species.name)}, ${life ? Sad.years(life.now.me.age) : own ? Sad.years(sc.years) : T(sc.age)}`;
+    $('treeName').textContent = T(sc.name); $('treeAge').textContent = `${T(tree.species.name)}, ${life ? Sad.years(life.now.me.age) : own ? Sad.years(sc.years) : T(sc.age)}${rootName()}`;
     $('done').textContent = T(life ? 'Rok później' : 'Gotowe, oceń');
     $('brief').textContent = T(sc.brief);
     $('tips').replaceChildren(...sc.tips.map((t) => { const li = document.createElement('li'); li.textContent = T(t); return li; }));
@@ -714,7 +731,7 @@
   function openLife(newId, newSeedValue, mine) {
     own = mine || null; id = newId; seed = newSeedValue; run++; lesson = null; spin = null;
     $('lesson').hidden = true; $('play').classList.remove('learning');
-    const now = Sad.lifeStart(id, seed, own && sprout());
+    const now = Sad.lifeStart(id, seed, own && sprout(), stock);
     life = { now, past: [] };
     enter(now.me.tree);
   }
@@ -746,7 +763,7 @@
     tree = old ? season.before.tree : life.now.me.tree;
     cuts = old ? season.before.cuts : [];
     spin = null; view.setTree(tree); view.yaw = yaw;
-    $('treeAge').textContent = `${T(tree.species.name)}, ${Sad.years(old ? season.before.age : life.now.me.age)}`;
+    $('treeAge').textContent = `${T(tree.species.name)}, ${Sad.years(old ? season.before.age : life.now.me.age)}${rootName()}`;
     hint(old ? HINT_BEFORE : '');
     refresh();
   }

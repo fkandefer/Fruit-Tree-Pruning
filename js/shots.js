@@ -7,7 +7,7 @@
   const MAX = 1200, KEY = 'myTree';
   const canvas = $('shot'), g = canvas.getContext('2d');
   const imgs = [null, null], thick = [null, null];
-  let my = { species: 'jablon', age: 6, height: 350, turn: 1, photos: [null, null] };
+  let my = { species: 'jablon', stock: 'polkarlowa', age: 6, height: 350, turn: 1, photos: [null, null] };
   let drag = null, editing = null, model = null; // drag: chwycony uchwyt, editing: stan sprzed ruchu suwaka, model: podgląd 3D
   let side = 0, tool = 'pick', sel = 0, spot = 0, form = true, past = [], sens = [0, 0], poor = [false, false], cam = { z: 1, x: 0, y: 0 }, stroke = null, busy = false;
 
@@ -61,7 +61,7 @@
     start(true);
   };
   function start(drawn) {
-    const age = Math.round(+$('mAge').value), height = Math.round(parseFloat($('mHeight').value) * 100), end = Sad.LIFE[$('mSpecies').value].end;
+    const age = Math.round(+$('mAge').value), height = Math.round(parseFloat($('mHeight').value) * 100), end = Sad.life($('mSpecies').value, $('mStock').value).end;
     let bad = '';
     if (!my.photos[0] && my.photos[1]) { my.photos.reverse(); imgs.reverse(); thick.reverse(); } // jedyne zdjęcie to zawsze przód
     if (!drawn && !my.photos[0]) bad = T('Dodaj zdjęcie drzewa.');
@@ -69,7 +69,7 @@
     else if (!(height >= 80 && height <= 1200)) bad = T('Podaj wysokość od 0,8 do 12 metrów.');
     $('mError').textContent = bad;
     if (bad) return;
-    Object.assign(my, { species: $('mSpecies').value, age, height, turn: +$('mTurn').value });
+    Object.assign(my, { species: $('mSpecies').value, stock: $('mStock').value, age, height, turn: +$('mTurn').value });
     form = false; side = marked(my.photos[0]) && !ready() ? 1 : 0; sel = 0; cam = { z: 1, x: 0, y: 0 };
     if (drawn) return sheet();
     tool = my.photos[0].blank ? 'draw' : 'pick';
@@ -87,6 +87,7 @@
   }
   // wpisane dane mają przetrwać dodanie zdjęcia i zmianę języka
   $('mSpecies').onchange = (e) => { my.species = e.target.value; };
+  $('mStock').onchange = (e) => { my.stock = e.target.value; };
   $('mTurn').onchange = (e) => { my.turn = +e.target.value; };
   $('mAge').onchange = (e) => { my.age = Math.round(+e.target.value) || my.age; };
   $('mHeight').onchange = (e) => { my.height = Math.round(parseFloat(e.target.value) * 100) || my.height; };
@@ -150,6 +151,7 @@
   function show() {
     $('mStart').hidden = !form; $('mEdit').hidden = form; canvas.hidden = form;
     options($('mSpecies'), Sad.SPECIES.filter((s) => s.id !== 'leszczyna').map((s) => [s.id, T(s.name)]), my.species);
+    options($('mStock'), Sad.STOCKS.map((s) => [s.id, T(s.name)]), Sad.stockOf(my.species, my.stock));
     options($('mTurn'), [['1', T('W lewo, z drzewem po prawej ręce')], ['-1', T('W prawo, z drzewem po lewej ręce')]], String(my.turn));
     [0, 1].forEach((i) => { const p = my.photos[i], t = $('mThumb' + i); t.hidden = !p; if (p && t.src !== p.url) t.src = p.url; });
     $('mNoSide').hidden = $('mTurnRow').hidden = single();

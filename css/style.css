@@ -128,7 +128,9 @@ h1 { margin: 0 0 .3em; font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1.05;
 @media (max-width: 760px) {
   .row { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 46vw; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 14px; }
   .pick { scroll-snap-align: center; }
-  .intro .season { min-height: 5.8em; }
+  .intro > p:not(.season) { display: none; }
+  .intro .season { font-size: .9rem; min-height: 0; margin-bottom: 4px; }
+  .intro #stockInfo { min-height: 5.8em; }
   .bar .lang { display: none; }
   .intro .lang { top: 10px; right: 10px; }
   .version { position: relative; top: 0; right: 0; align-self: flex-start; margin-left: clamp(20px, 5vw, 72px); }
@@ -206,7 +208,6 @@ h1 { margin: 0 0 .3em; font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1.05;
 #mine label span { display: block; font-size: .88rem; }
 #mine label .btn { font-size: 1rem; }
 #mine select, .mgrid input { width: 100%; min-height: 42px; padding: 6px 10px; font: inherit; color: inherit; background: #fffaf0; border: 1px solid #a89f80; border-radius: 4px; }
-.mgrid { grid-template-columns: repeat(3, 1fr); }
 .mgrid .wide { grid-column: 1 / -1; }
 .merror { color: #a02a18; font-size: .92rem; margin: 0 0 8px; }
 .merror:empty { display: none; }
@@ -235,8 +236,6 @@ h1 { margin: 0 0 .3em; font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1.05;
 #goLife { width: 100%; margin-top: 6px; }
 @media (max-width: 760px) {
   #openMine { width: 100%; min-height: 42px; }
-  .mgrid { grid-template-columns: 1fr 1fr; }
-  .mgrid label:first-child { grid-column: 1 / -1; }
   #shot { width: 100%; height: calc(58% - 58px); }
   .medit { top: 58%; left: 0; width: auto; }
   .medit > .modes { margin: 8px 12px 2px; }

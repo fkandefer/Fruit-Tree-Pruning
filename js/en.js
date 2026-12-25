@@ -712,8 +712,8 @@ globalThis.Sad.EN = {
     'cuts corrected',
   'Przycinanie drzew owocowych':
     'Fruit Tree Pruning',
-  'Wybierz gatunek i wiek, przytnij po swojemu, a na koniec zobacz, które cięcia pomogły, a które zaszkodziły.':
-    'Pick a species and an age, prune it your way, then see which cuts helped and which did harm.',
+  'Wybierz gatunek, podkładkę i wiek, przytnij po swojemu, a na koniec zobacz, które cięcia pomogły, a które zaszkodziły.':
+    'Pick a species, a rootstock and an age, prune it your way, then see which cuts helped and which did harm.',
   'Tnę samodzielnie':
     'I\'ll do the cutting',
   'Pokaż mi, jak ciąć':
@@ -1408,4 +1408,58 @@ globalThis.Sad.EN = {
     'The crown needs only 3–5 main branches spread all round.',
   'Pnia już nie skracaj.':
     'Do not shorten the trunk any more.',
+  'Podkładka':
+    'Rootstock',
+  'Podkładka (nie wiesz: półkarłowa)':
+    'Rootstock (not sure: semi-dwarf)',
+  'Karłowa':
+    'Dwarf',
+  'Półkarłowa':
+    'Semi-dwarf',
+  'Silnie rosnąca':
+    'Vigorous',
+  'podkładka karłowa':
+    'dwarf rootstock',
+  'podkładka półkarłowa':
+    'semi-dwarf rootstock',
+  'podkładka silnie rosnąca':
+    'vigorous rootstock',
+  'Np. M9. Dorosła ma ok. 2,5–3 m, rodzi już od 2.–3. roku, ale daje tylko ok. 40 kg rocznie i całe życie potrzebuje palika.':
+    'For example M9. Grows to about 2.5–3 m and bears from year 2–3, but gives only about 40 kg a year and needs a stake all its life.',
+  'Np. pigwa C. Dorosła ma ok. 3,5 m, zaczyna rodzić trochę wcześniej i potrzebuje podpory przez całe życie.':
+    'For example Quince C. Grows to about 3.5 m, starts to bear a little earlier and needs support all its life.',
+  'Np. Pixy. Drzewo jest o ok. jedną trzecią mniejsze, więc zbierasz z ziemi, ale plon też jest mniejszy.':
+    'For example Pixy. The tree is about a third smaller, so you pick from the ground, but the harvest is smaller too.',
+  'Np. M26 albo słabiej rosnące drzewo na MM106. Dorosła ma ok. 4 m i daje ok. 100 kg rocznie. Palik tylko za młodu.':
+    'For example M26, or a less vigorous tree on MM106. Grows to about 4 m and gives about 100 kg a year. Staked only when young.',
+  'Np. pigwa A. Dorosła ma ok. 4–5 m i daje ok. 100 kg rocznie.':
+    'For example Quince A. Grows to about 4–5 m and gives about 100 kg a year.',
+  'Np. St. Julien A. Dorosła ma ok. 3,5–4 m i daje ok. 30 kg rocznie.':
+    'For example St. Julien A. Grows to about 3.5–4 m and gives about 30 kg a year.',
+  'Np. siewka Antonówki. Wielkie drzewo o grubych konarach na wysokim pniu: na jabłka czekasz dłużej, ale potem daje ok. 300 kg rocznie i żyje najdłużej.':
+    'For example an Antonovka seedling. A big tree with thick limbs on a tall trunk: you wait longer for apples, but then it gives about 300 kg a year and lives the longest.',
+  'Siewka gruszy. Wielkie drzewo, dorosłe ma ok. 8 m. Na gruszki czekasz dłużej, za to potem zbierasz ich najwięcej.':
+    'A pear seedling. A big tree, about 8 m when mature. You wait longer for pears, but then you pick the most.',
+  'Np. siewka ałyczy. Dorosła ma ok. 6 m, grube konary i wysoki pień. Do prowadzenia bez pośpiechu, z dużym plonem z drzewa.':
+    'For example a myrobalan seedling. Grows to about 6 m, with thick limbs and a tall trunk. For unhurried growing, with a large harvest per tree.',
+  'Czysty pień do ok. 120 cm: korona ma być wysoko.':
+    'Clean trunk up to about 120 cm: the crown should start high.',
+  'Korona opiera się na 5–7 konarach rozłożonych dookoła pnia. Ich nie ruszaj.':
+    'The crown rests on 5–7 main limbs spread round the trunk. Leave those alone.',
+  'Gałąź w górze korony, która dorównuje grubością przewodnikowi, jest do wycięcia.':
+    'A branch high in the crown that is nearly as thick as the leader should go.',
+  'Palik zostaje na całe życie: korzenie podkładki karłowej same nie utrzymają drzewa z owocami.':
+    'The stake stays for life: the roots of a dwarf rootstock cannot hold up a tree in fruit on their own.',
+  'Młode drzewo z pierwszymi konarami':
+    'Young tree with its first main limbs',
+  'Wybrane teraz gałęzie za kilkanaście lat będą grubymi konarami. Na owoce trzeba jeszcze chwilę poczekać.':
+    'The branches you choose now will be thick limbs in a dozen years or so. Fruit is still a little way off.',
+  'Wyrosła na osiem metrów i owocuje głównie na czubku. Obniż ją i oczyść, ale nie wszystko naraz.':
+    'It has grown to eight metres and fruits mostly at the top. Lower it and clean it up, but not all at once.',
+  'Korona dużego drzewa ma się zaczynać ok. 120 cm nad ziemią. Pęd z tego miejsca zrobiłby się z czasem konarem, pod którym nie da się przejść ani kosić.':
+    'The crown of a big tree should start about 120 cm above the ground. In time this shoot would become a limb you could neither walk nor mow under.',
+  'Rośnie za nisko. Za kilka lat będzie grubym konarem tuż nad ziemią, a jego wycięcie zostawi dużą ranę na pniu.':
+    'It grows too low. In a few years it will be a thick limb just above the ground, and removing it will leave a large wound on the trunk.',
+  'Pęd wyrasta z pnia niżej niż ok. 120 cm nad ziemią, pod właściwą koroną.':
+    'The shoot leaves the trunk lower than about 120 cm above the ground, below the proper crown.',
 };

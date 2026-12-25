@@ -670,11 +670,136 @@
       tips: ['Najstarsze, grube pędy wytnij przy samej ziemi.', 'Zostaw trzy odrosty: zastąpią wycięte pędy.', 'Usuń to, co martwe, złamane, leżące i rosnące do środka.', 'Kuliste, rozdęte pąki wytnij razem z gałązką.'] },
   ];
 
-  Sad.generate = function (id, seed) {
-    const t = new Tree(id, seed);
-    make[id](t);
-    t.scenario = Sad.SCENARIOS.find((s) => s.id === id);
-    t.species = Sad.SPECIES.find((s) => s.id === t.scenario.species);
+  /* ---------- podkładki ---------- */
+  /* Podkładka decyduje o wielkości drzewa. Półkarłowa to drzewa z make; karłowa to te same drzewa, pomniejszone;
+     silna ma własny pokrój: wysoki pień i kilka wielkich konarów. Leszczyna rośnie na własnych korzeniach. */
+  const HALF = 'polkarlowa';
+  /* Wysokość drzewa karłowego względem półkarłowego w danym wieku. */
+  const SMALL = {
+    jablon: { okulant: 0.9, trzylatek: 0.82, szesciolatek: 0.76, pietnastolatek: 0.72 },
+    grusza: { grusza4: 0.9, grusza10: 0.85 },
+    sliwa: { sliwa3: 0.85, sliwa8: 0.72 },
+  };
+  /* Skaluje gotowe drzewo. Przy pomniejszaniu dolne gałęzie zostają na swojej wysokości, żeby pień był dalej czysty. */
+  function resize(t, k) {
+    const B = t.branches, low = k < 1 ? 60 : 0, H = B[0].len, old = B.map((b) => b.pts[0]);
+    const onTrunk = (s) => (s <= low ? s : low + ((s - low) * (k * H - low)) / (H - low));
+    B.forEach((b) => {
+      const p = B[b.parent], f = b.parent < 0 ? onTrunk : (s) => s * k;
+      if (p) b.s0 = p.parent < 0 ? onTrunk(b.s0) : b.s0 * k;
+      const from = old[b.id], to = p ? (b.len *= k, pointAt(p, b.s0)) : (b.len *= k, from);
+      b.pts = b.pts.map((q) => add3(to, sub3(q, from), k));
+      b.r0 *= k; b.r1 = Math.max(0.2, b.r1 * k);
+      const g = b.tag;
+      if (!g) return;
+      if (g.site != null) g.site *= k;
+      if (g.zone) { g.zone = g.zone.map(f); g.ideal = f(g.ideal); }
+      if (g.touch != null) g.touch *= k;
+    });
+  }
+  /* Drzewo na silnej podkładce. big: konary [ile, od, do wysokości], subs: odgałęzienia każdego konara, upper: słabsze gałęzie nad nimi. */
+  const BIG = {
+    okulant: { len: 240, r: 1.1, age: 1, big: [5, 124, 158], long: [44, 30], thick: [0.42, 0.34], shoots: 0, spurs: 0 },
+    trzylatek: { len: 330, r: 2.9, age: 3, big: [6, 122, 222], long: [98, 56], thick: [1.25, 0.75], shoots: 4, spurs: 2, twigs: [252, 288] },
+    szesciolatek: { len: 440, r: 5, age: 6, big: [6, 122, 258], long: [172, 118], thick: [2.5, 1.7], shoots: 3, spurs: 4, subs: [3, 62], upper: [4, 300, 372, [84, 46], [1, 0.6]], twigs: [392, 418] },
+    pietnastolatek: { len: 580, r: 10, age: 15, big: [6, 124, 300], long: [272, 205], thick: [5.6, 4], shoots: 1, spurs: 5, subs: [5, 112], upper: [6, 350, 500, [165, 78], [2.6, 1.1]], twigs: [525, 560] },
+    staruszka: { len: 720, r: 21, age: 40, big: [6, 128, 310], long: [372, 290], thick: [11, 8.2], shoots: 0, spurs: 4, subs: [7, 150], upper: [8, 380, 590, [235, 105], [5, 1.8]], twigs: [630, 690] },
+    grusza4: { len: 360, r: 3, age: 4, big: [6, 122, 250], long: [92, 52], thick: [1.25, 0.75], shoots: 4, spurs: 2, twigs: [282, 320] },
+    grusza10: { len: 560, r: 7.2, age: 10, big: [6, 122, 310], long: [205, 150], thick: [3.6, 2.5], shoots: 2, spurs: 5, subs: [4, 80], upper: [6, 355, 470, [115, 55], [1.6, 0.8]], twigs: [500, 538] },
+    grusza35: { len: 800, r: 19, age: 35, big: [7, 126, 390], long: [315, 235], thick: [9, 6.2], shoots: 0, spurs: 5, subs: [6, 122], upper: [8, 440, 670, [185, 85], [3.8, 1.5]], twigs: [705, 765] },
+    sliwa3: { len: 300, r: 2.6, age: 3, big: [5, 120, 205], long: [94, 56], thick: [1.15, 0.7], shoots: 4, spurs: 3, twigs: [230, 262] },
+    sliwa8: { len: 450, r: 6.2, age: 8, big: [6, 120, 262], long: [190, 128], thick: [3.2, 2.1], shoots: 2, spurs: 6, subs: [4, 76], upper: [5, 300, 385, [92, 50], [1.3, 0.7]], twigs: [402, 430] },
+  };
+  const WIDE = { jablon: [58, 72], grusza: [42, 56], sliwa: [48, 62] };
+  function big(t, o) {
+    const R = t.rand, sp = Sad.SCENARIOS.find((s) => s.id === t.id).species, angle = WIDE[sp], old = o.age >= 30, young = o.age < 5;
+    t.trunk({ len: o.len, r: o.r, r1: young ? 0.35 : 0.6, age: o.age, wobble: 0.014 });
+    if (o.age < 7) t.top.graft = 13;
+    const [n, lo, hi] = o.big, main = whorl(t, n, lo, hi, { len: o.long, r: o.thick, angle, age: o.age, shoots: o.shoots, spurs: o.spurs, up: 0.3, cap: 0.62 });
+    const subs = [];
+    if (o.subs) main.forEach((k) => {
+      let side = R() < 0.5 ? 1 : -1;
+      for (let i = 0; i < o.subs[0]; i++) {
+        const f = 0.3 + (0.6 * (i + R.r(0.2, 0.8))) / o.subs[0]; side = -side;
+        subs.push(t.limb(k, k.len * f, { az: k.az + side * R.r(0.65, 1.1), angle: R.r(54, 78), len: o.subs[1] * R.r(0.8, 1.15) * (1.15 - f * 0.45), r: radiusAt(k, k.len * f) * 0.46,
+          age: Math.ceil(o.age * 0.5), shoots: o.age > 8 ? 4 : 2, spurs: o.age > 8 ? 6 : 3, up: 0.15 }));
+      }
+    });
+    const upper = o.upper ? whorl(t, o.upper[0], o.upper[1], o.upper[2], { len: o.upper[3], r: o.upper[4], angle, age: Math.ceil(o.age * 0.45), shoots: 4, spurs: 5, up: 0.2 }) : [];
+    if (o.twigs) whorl(t, 4, o.twigs[0], o.twigs[1], { len: [34, 20], r: [0.4, 0.3], angle: [50, 68], age: 1, shoots: 0, spurs: 0 });
+    const take = (l) => R.pick(l.filter((b) => !b.tag)), sick = { jablon: 'canker', grusza: 'blight', sliwa: 'gum' }[sp], first = Math.max(...main.map((b) => b.s0));
+    const rival = (s, len) => t.add(t.top, s, { kind: 'limb', az: R.r(0, 6.28), angle: 16, len, r: 0.55, up: 0.2, wobble: 0.04, age: 1, tag: { type: 'competitor' } });
+    // pień ma być czysty do 120 cm, więc pędy pod koroną są zbędne
+    if (young) for (let i = 0; i < 2; i++) t.limb(t.top, 50 + i * 30 + R.r(-6, 6), { az: R.r(0, 6.28), angle: R.r(58, 72), len: o.age === 1 ? R.r(24, 34) : R.r(32, 44), r: o.age === 1 ? 0.34 : 0.55, age: Math.min(2, o.age) }).tag = { type: 'low' };
+    if (o.age === 1) {
+      rival(first + 7, 60); if (R() < 0.6) t.sucker();
+      t.top.tag = { type: 'leader', zone: [first + 27, first + 72], ideal: first + 42 };
+      return;
+    }
+    if (young) {
+      rival(o.twigs[0] + 14, 58); t.sucker(); t.cross(main);
+      t.limb(t.top, R.r(150, 180), { az: R.r(0, 6.28), angle: 21, len: 112, r: 1, up: 0.25, age: 2, shoots: 3, spurs: 0 }).tag = { type: 'steep' };
+      return;
+    }
+    t[sick](take(subs)); t.cross(subs); t.inward(take(subs));
+    for (let i = 0, m = old ? 10 : o.age > 9 ? 7 : 4; i < m; i++) t.water(main[(i * 2 + 1) % main.length], R.r(0.2, 0.6), old ? 1.2 : 1);
+    if (o.age > 7) { t.kill(take(subs)); for (let i = 0; i < 2; i++) t.mummy(take(subs)); }
+    if (o.age < 11) rival(o.twigs[0] + 10, 60);
+    if (R() < 0.6 || old) t.sucker();
+    if (old) {
+      t.kill(take(subs)); t.kill(take(upper.slice(0, 5))); t.snap(take(subs)); t.cross(subs); t.mummy(take(subs));
+      const k = R.pick(main), last = upper[upper.length - 1].s0;
+      t.droop(k, k.len * 0.5, { az: k.az, angle: 78, len: 150, r: 2.4, age: 20 });
+      t.top.tag = { type: 'top', zone: [last, last + 14], ideal: last + 3.5 };
+    }
+  }
+
+  Sad.STOCKS = [
+    { id: 'karlowa', name: 'Karłowa', label: 'podkładka karłowa', about: {
+      jablon: 'Np. M9. Dorosła ma ok. 2,5–3 m, rodzi już od 2.–3. roku, ale daje tylko ok. 40 kg rocznie i całe życie potrzebuje palika.',
+      grusza: 'Np. pigwa C. Dorosła ma ok. 3,5 m, zaczyna rodzić trochę wcześniej i potrzebuje podpory przez całe życie.',
+      sliwa: 'Np. Pixy. Drzewo jest o ok. jedną trzecią mniejsze, więc zbierasz z ziemi, ale plon też jest mniejszy.' } },
+    { id: HALF, name: 'Półkarłowa', label: 'podkładka półkarłowa', about: {
+      jablon: 'Np. M26 albo słabiej rosnące drzewo na MM106. Dorosła ma ok. 4 m i daje ok. 100 kg rocznie. Palik tylko za młodu.',
+      grusza: 'Np. pigwa A. Dorosła ma ok. 4–5 m i daje ok. 100 kg rocznie.',
+      sliwa: 'Np. St. Julien A. Dorosła ma ok. 3,5–4 m i daje ok. 30 kg rocznie.' } },
+    { id: 'silna', name: 'Silnie rosnąca', label: 'podkładka silnie rosnąca', about: {
+      jablon: 'Np. siewka Antonówki. Wielkie drzewo o grubych konarach na wysokim pniu: na jabłka czekasz dłużej, ale potem daje ok. 300 kg rocznie i żyje najdłużej.',
+      grusza: 'Siewka gruszy. Wielkie drzewo, dorosłe ma ok. 8 m. Na gruszki czekasz dłużej, za to potem zbierasz ich najwięcej.',
+      sliwa: 'Np. siewka ałyczy. Dorosła ma ok. 6 m, grube konary i wysoki pień. Do prowadzenia bez pośpiechu, z dużym plonem z drzewa.' } },
+  ];
+  /* Co podkładka zmienia w opisach scenariuszy. */
+  const CLEAR = 'Czysty pień do ok. 120 cm: korona ma być wysoko.', FRAME = 'Korona opiera się na 5–7 konarach rozłożonych dookoła pnia. Ich nie ruszaj.', RIVAL = 'Gałąź w górze korony, która dorównuje grubością przewodnikowi, jest do wycięcia.';
+  const TIPS = { 'Czysty pień do ok. 50 cm: niżej nic nie zostaje.': CLEAR, 'Czysty pień do ok. 50 cm.': CLEAR, 'Korona ma być stożkiem, z najdłuższymi gałęziami na dole.': FRAME,
+    'Gałąź grubsza niż połowa przewodnika w tym miejscu: do wycięcia.': RIVAL, 'Gałąź grubsza niż połowa przewodnika: do wycięcia.': RIVAL };
+  const TALL = {
+    szesciolatek: { name: 'Młode drzewo z pierwszymi konarami', brief: 'Wybrane teraz gałęzie za kilkanaście lat będą grubymi konarami. Na owoce trzeba jeszcze chwilę poczekać.' },
+    grusza35: { brief: 'Wyrosła na osiem metrów i owocuje głównie na czubku. Obniż ją i oczyść, ale nie wszystko naraz.' },
+  };
+  const STAKED = 'Palik zostaje na całe życie: korzenie podkładki karłowej same nie utrzymają drzewa z owocami.';
+  Sad.STOCK_TEXTS = [CLEAR, FRAME, RIVAL, STAKED, ...Object.values(TALL).flatMap((t) => [t.name, t.brief])];
+  /* Podkładka, która naprawdę obowiązuje: leszczyna jej nie ma. */
+  Sad.stockOf = (species, stock) => (species === 'leszczyna' || !Sad.STOCKS.some((s) => s.id === stock) ? HALF : stock);
+  /* Scenariusz dopasowany do podkładki albo null, gdy takich drzew nie ma: karłowe nie dożywają późnej starości. */
+  Sad.scenarioFor = function (id, stock) {
+    const s = Sad.SCENARIOS.find((x) => x.id === id);
+    stock = Sad.stockOf(s.species, stock);
+    if (stock === 'karlowa') {
+      if (!SMALL[s.species][id]) return null;
+      return s.species === 'sliwa' ? s : Object.assign({}, s, { stake: Math.round(200 * SMALL[s.species][id]), tips: s.tips.concat(STAKED) });
+    }
+    return stock === 'silna' ? Object.assign({}, s, TALL[id], { tips: s.tips.map((t) => TIPS[t] || t) }) : s;
+  };
+
+  Sad.generate = function (id, seed, stock) {
+    const t = new Tree(id, seed), kind = Sad.SCENARIOS.find((s) => s.id === id).species;
+    stock = Sad.stockOf(kind, stock);
+    if (!Sad.scenarioFor(id, stock)) stock = HALF;
+    if (stock === 'silna' && BIG[id]) big(t, BIG[id]); else make[id](t);
+    if (stock === 'karlowa') resize(t, SMALL[kind][id]); else if (stock === 'silna' && t.isVase) resize(t, 1.3);
+    t.stock = stock;
+    t.scenario = Sad.scenarioFor(id, stock);
+    t.species = Sad.SPECIES.find((s) => s.id === kind);
     return t.finish();
   };
   Object.assign(Sad, { nature, vigor, twisty, BUD, budAt, lastBud, budDir, budSide, pointAt, dirAt, radiusAt, Tree, GOLD, dirOf, norm, add3 });

@@ -201,7 +201,7 @@
     crates(kg, lines) {
       const { g, k } = this, sp = this.tree.species.id, list = fills(sp, kg), step = CRATE.w + 3;
       const half = (this.w - this.inset.l - this.inset.r) / 2 / (k / this.zoom);
-      const cols = Math.min(list.length, Math.max(1, Math.min(3, Math.floor((half - 14) / step)))), wide = cols * step;
+      const cols = Math.min(list.length, Math.max(1, Math.min(list.length > 12 ? 5 : 3, Math.floor((half - 14) / step)))), wide = cols * step;
       const mid = Math.max(wide / 2 + 14, Math.min(this.reach + 20 + wide / 2, half - wide / 2)), x0 = this.cx - mid * k;
       g.fillStyle = '#00000026'; g.beginPath(); g.ellipse(x0, this.gy, (wide / 2 + 5) * k, 4 * k, 0, 0, TAU); g.fill();
       list.forEach((f, i) => {

@@ -6,7 +6,7 @@
 <title>Przycinanie drzew owocowych</title>
 <meta name="description" content="Gra przeglądarkowa: przytnij jabłoń, gruszę, śliwę albo leszczynę i dowiedz się, które cięcia były dobre, a które złe i dlaczego.">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><circle cx='16' cy='19' r='11' fill='%23c23a26'/><path d='M16 10V3' stroke='%2362442f' stroke-width='3'/><path d='M17 7q6-5 10-2-4 5-10 2' fill='%232f7d4a'/></svg>">
-<link rel="stylesheet" href="css/style.css?v=9559a4b2">
+<link rel="stylesheet" href="css/style.css?v=746c1b2f">
 </head>
 <body>
 
@@ -15,9 +15,10 @@
   <header class="intro">
     <div class="lang" role="group" aria-label="Język / Language"><button data-lang="pl" lang="pl" aria-label="Polski">PL</button><button data-lang="en" lang="en" aria-label="English">EN</button></div>
     <h1>Przycinanie drzew owocowych</h1>
-    <p>Wybierz gatunek i wiek, przytnij po swojemu, a na koniec zobacz, które cięcia pomogły, a które zaszkodziły.</p>
+    <p>Wybierz gatunek, podkładkę i wiek, przytnij po swojemu, a na koniec zobacz, które cięcia pomogły, a które zaszkodziły.</p>
     <div class="choose">
       <div id="species" class="species" role="group" aria-label="Gatunek"></div>
+      <div id="stock" class="species" role="group" aria-label="Podkładka"></div>
       <div id="how" class="species" role="group" aria-label="Tryb">
         <button data-how="play" aria-pressed="true">Tnę samodzielnie</button>
         <button data-how="lesson" aria-pressed="false">Pokaż mi, jak ciąć</button>
@@ -26,8 +27,9 @@
       <button id="openMine" class="btn main">Moje drzewo: zdjęcie lub rysunek</button>
     </div>
     <p id="season" class="season" aria-live="polite"></p>
+    <p id="stockInfo" class="season" aria-live="polite"></p>
   </header>
-  <button id="version" class="version" data-version="1.1" disabled></button>
+  <button id="version" class="version" data-version="1.2" disabled></button>
   <div id="row" class="row" role="group" aria-label="Wybór drzewka"></div>
 </main>
 
@@ -52,7 +54,8 @@
     <button id="mNoSide" class="btn quiet" hidden>Usuń zdjęcie z boku</button>
     <div class="mgrid">
       <label><span>Gatunek</span><select id="mSpecies"></select></label>
-      <label><span>Wiek w latach</span><input id="mAge" type="number" min="1" max="59" inputmode="numeric"></label>
+      <label><span>Podkładka (nie wiesz: półkarłowa)</span><select id="mStock"></select></label>
+      <label><span>Wiek w latach</span><input id="mAge" type="number" min="1" max="84" inputmode="numeric"></label>
       <label><span>Wysokość w metrach</span><input id="mHeight" type="number" min="0.8" max="12" step="0.1" inputmode="decimal"></label>
       <label id="mTurnRow" class="wide"><span>Kierunek przejścia do drugiego zdjęcia</span><select id="mTurn"></select></label>
     </div>
@@ -187,15 +190,15 @@
 </main>
 
 <script src="js/i18n.js?v=7ecaaf9d"></script>
-<script src="js/en.js?v=6269af42"></script>
-<script src="js/tree.js?v=5084f157"></script>
-<script src="js/judge.js?v=fd1cbf56"></script>
-<script src="js/lesson.js?v=87905ebb"></script>
-<script src="js/grow.js?v=6b2e5aa8"></script>
+<script src="js/en.js?v=fc15bd0b"></script>
+<script src="js/tree.js?v=9ad1510b"></script>
+<script src="js/judge.js?v=8bea0a5f"></script>
+<script src="js/lesson.js?v=e17d252c"></script>
+<script src="js/grow.js?v=ea5021cc"></script>
 <script src="js/fix.js?v=e15e6f14"></script>
-<script src="js/photo.js?v=7d7fdfae"></script>
-<script src="js/render.js?v=437cefdd"></script>
-<script src="js/main.js?v=4e8ce781"></script>
-<script src="js/shots.js?v=2ec62bd3"></script>
+<script src="js/photo.js?v=1deab2c2"></script>
+<script src="js/render.js?v=dd62859a"></script>
+<script src="js/main.js?v=21182732"></script>
+<script src="js/shots.js?v=a1a8cc4e"></script>
 </body>
 </html>
