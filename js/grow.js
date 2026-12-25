@@ -53,7 +53,7 @@
   }
   /* Opóźnienie owocowania (w latach) młodej rośliny. Skalibrowane na tabeli 1 z Virginia Tech 422-021:
      coroczne skracanie gałęzi obniżyło łączny plon z 750 do 618 funtów z drzewa (test/grow.test.js). */
-  const YOUNG = { cut: 0.3, head: 0.055, heal: 1 };
+  const YOUNG = { cut: 0.3, head: 0.062, heal: 1 };
   const UP = 0.045; // jak mocno koniec gałęzi skręca ku górze na każdym odcinku przyrostu (przybliżenie)
   const FRAME = [[1, 3], [3, 6], [6, 9], [10, 12]];
   /* Podkładki: krzywe, które różnią się od półkarłowej (LIFE). Wysokości: RHS i University of Minnesota, plony: Cummins i Penn State.
@@ -61,10 +61,11 @@
      clear: do jakiej wysokości pień jest czysty, gap: co ile cm nowe gałęzie na przewodniku, frame: ile konarów niesie koronę,
      dome: 0 stożek, 1 kopuła, limb/sub: grubość konarów i odgałęzień względem nosiciela, side: najdłuższe odgałęzienie konara,
      fill: gęstość odgałęzień, rise: o ile wyżej ucieka przewodnik bez cięcia, roof: ile razy wyższe od ciętego może być całe drzewo zdziczałe,
-     bright: jaka część korony wzorcowego drzewa jest oświetlona (wielka korona ma zawsze ciemniejszy środek), power: siła wilków. */
+     bright: jaka część korony wzorcowego drzewa jest oświetlona (wielka korona ma zawsze ciemniejszy środek), power: siła wilków,
+     hollow: jaką część plonu traci zdziczałe drzewo, bo rodzi już tylko na obrzeżu, a środek ma pusty. */
   const scale = (tab, ks) => tab.map(([x, y], i) => [x, y * (ks[i] == null ? ks[ks.length - 1] : ks[i])]);
-  const FORM = { clear: 50, gap: [13, 17, 24], frame: FRAME, dome: 0, limb: [0.3, 0.12], sub: 0.45, side: 90, spread: 0.5, fill: 0, rise: 0.16, roof: 1.6, bright: 0.92, power: 1, thick: [0.5, 0.51], busy: 1200, late: 0 };
-  const GRAND = { clear: 120, gap: [24, 36, 52], frame: [[1, 3], [3, 4], [10, 6]], dome: 0.65, limb: [0.44, 0.14], sub: 0.52, side: 230, spread: 0.55, fill: 1, rise: 0.25, roof: 1.45, bright: 0.76, power: 1.1, thick: [0.72, 0.72], busy: 2200, late: 3 };
+  const FORM = { clear: 50, gap: [13, 17, 24], frame: FRAME, dome: 0, limb: [0.3, 0.12], sub: 0.45, side: 90, spread: 0.5, fill: 0, rise: 0.16, roof: 1.6, bright: 0.89, hollow: 0.15, power: 1, thick: [0.5, 0.51], busy: 1200, late: 0 };
+  const GRAND = { clear: 120, gap: [24, 36, 52], frame: [[1, 3], [3, 4], [10, 6]], dome: 0.65, limb: [0.44, 0.14], sub: 0.52, side: 230, spread: 0.55, fill: 1, rise: 0.25, roof: 1.45, bright: 0.86, hollow: 0.32, power: 1.1, thick: [0.72, 0.72], busy: 2200, late: 3 };
   const J = LIFE.jablon, P = LIFE.grusza, S = LIFE.sliwa;
   const ROOT = {
     karlowa: {
@@ -146,16 +147,20 @@
         grid.set(k, (grid.get(k) || 0) + m);
       }
     });
-    const sum = tree.branches.map(() => [0, 0]);
-    let all = 0, lit = 0;
-    pts.forEach(({ b, p, m }) => {
+    /* Światło w dowolnym miejscu korony (0..1), nie tylko średnio na całej gałęzi. */
+    const at = (p) => {
       let l = 0, w = 0;
       DIRS.forEach(([dx, dy, dz, dw]) => {
         let d = 0;
         for (let i = 1; i < 14; i++) d += grid.get(key(cell(p.x + dx * CELL * i), cell(p.y + dy * CELL * i), cell(p.z + dz * CELL * i))) || 0;
         l += dw * Math.exp(-ABSORB * d * (tree.isBush ? 1.9 : 3)); w += dw;
       });
-      l /= w;
+      return l / w;
+    };
+    const sum = tree.branches.map(() => [0, 0]);
+    let all = 0, lit = 0;
+    pts.forEach(({ b, p, m }) => {
+      const l = at(p);
       sum[b.id][0] += l * m; sum[b.id][1] += m;
       if (idle(b)) return;
       all += m;
@@ -171,8 +176,12 @@
       });
       return norm(v);
     };
-    return { of: sum.map(([a, m]) => (m ? a / m : 1)), share: all ? lit / all : 1, toward };
+    return { of: sum.map(([a, m]) => (m ? a / m : 1)), share: all ? lit / all : 1, toward, at };
   }
+  /* Ile rośnie pęd przy danym świetle, względem dobrze oświetlonego (1): w głębokim cieniu prawie nic, w pełnym słońcu najwięcej.
+     Próg 30% jest ze źródeł, dokładny kształt krzywej to przybliżenie. */
+  const SUNNY = [[0.08, 0.05], [0.2, 0.2], [0.3, 0.42], [0.5, 0.85], [0.7, 1.1], [1, 1.4]];
+  const thrive = (l) => curve(SUNNY, l);
   const NOFRUIT = ['water', 'sucker', 'sprout', 'weak'];
   const idle = (b) => !!b.tag && NOFRUIT.includes(b.tag.type);
 
@@ -280,12 +289,13 @@
     kids.forEach((x, i) => { const d = add3(pointAt(b, x.s0), at[i], -1); t.subtree(x).forEach((y) => (y.pts = y.pts.map((p) => add3(p, d, 1)))); });
   }
   /* Pąk, który obudzi się na nowy pęd: najchętniej bliżej końca, z boku lub z wierzchu, a nie od środka korony. */
-  function wake(t, b, kids, gap, inner) {
+  function wake(t, b, kids, gap, inner, sun) {
     const R = t.rand;
     for (let i = 0; i < 9; i++) {
       const s = b.len * (1 - (1 - inner) * R() * R() - 0.03), bud = Sad.lastBud(t, b, s + 0.3);
       if (!bud || radiusAt(b, bud.s) >= 5 || kids.some((k) => Math.abs(k.s0 - bud.s) < gap)) continue;
       if ((bud.u.y < -0.6 || Sad.budSide(b, bud) < 0) && R() < 0.75) continue;
+      if (R() > 0.9 * thrive(sun.at(pointAt(b, bud.s)))) continue; // w cieniu większość pąków śpi dalej
       return bud;
     }
     return null;
@@ -392,7 +402,7 @@
     const frame = Math.min(1, mains / (pole ? 4 : bush ? 6 : old.isVase ? 5 : curve(L.frame, age)));
     const crown = st.crown * (1 - lost), sunny = 0.25 + 0.75 * Math.min(1, sun.share / L.bright);
     const fatal = rep.fatal || !B.some((b) => b.parent === 0 && live(b));
-    const kg = fatal && !bush ? 0 : curve(L.yield, age - delay) * crown * (bush ? 1.25 : TYPICAL) * frame * sunny * alt * health;
+    const kg = fatal && !bush ? 0 : curve(L.yield, age - delay) * crown * (bush ? 1.25 : TYPICAL) * frame * sunny * alt * health * (bush ? 1 : 1 - L.hollow * Math.max(0, neglect - 0.25) / 0.75);
     // przybliżenie: owoc mniejszy w cieniu i przy przeładowaniu, trochę większy po przerzedzeniu
     const grams = L.grams * (0.7 + 0.3 * sunny) * (st.on ? 1 - 0.3 * swing : 1) * (1 + 0.1 * Math.min(1, removed / 0.25));
     const harvest = { age, kg, grams, count: Math.round((kg * 1000) / grams), sun: sun.share };
@@ -453,34 +463,34 @@
         return;
       }
       if (b.kind === 'stem') {
-        extend(t, b, (curve(L.stem, b.age) * clamp(Sad.vigor(b), 0.75, 1.2) - b.len) * 0.7 * vigor, 0.03 * Sad.twisty(b), -0.012);
+        extend(t, b, (curve(L.stem, b.age) * clamp(Sad.vigor(b), 0.75, 1.2) - b.len) * 0.7 * vigor * Math.min(1.1, 0.35 + 0.75 * thrive(sun.at(b.pts[b.pts.length - 1]))), 0.03 * Sad.twisty(b), -0.012);
         b.r0 = Math.max(b.r0, curve(L.stemR, b.age) * (type === 'weak' ? 0.6 : clamp(Sad.vigor(b), 0.7, 1.3)));
         return;
       }
       b.kind = 'limb';
       const host = radiusAt(p, b.s0), f = b.s0 / p.len, own = Sad.vigor(b), w = 0.04 * Sad.twisty(b);
-      const lit = 0.55 + 0.6 * Math.min(1, sun.of[b.id] == null ? 1 : sun.of[b.id]); // w cieniu przyrosty są krótsze
+      const lit = thrive(sun.at(b.pts[b.pts.length - 1])), room = 0.55 + 0.45 * lit; // światło przy końcu pędu: ile urośnie w tym roku i jak daleko w ogóle dojdzie
       if (type === 'water' || type === 'sucker') {
-        if (b.len < (210 + 140 * neglect) * L.power) extend(t, b, R.r(30, 45) * L.power * air(b), 0.03, 0.03);
+        if (b.len < (210 + 140 * neglect) * L.power) extend(t, b, R.r(30, 45) * L.power * air(b) * lit, 0.03, 0.03);
         b.r0 = Math.max(b.r0, Math.min(b.r0 * 1.6, type === 'sucker' ? 3 : host * 0.8));
       } else if (type === 'cross' || type === 'inward') b.r0 = Math.max(b.r0, Math.min(b.r0 * 1.15, host * 0.6));
       else if (type === 'competitor') { extend(t, b, trunkGrow, 0.02, 0.02); b.r0 = Math.max(b.r0, Math.min(b.r0 * 1.7, host * 0.85)); }
       else if (b.parent === 0) {
         const cone = 1.08 - 0.68 * f, dome = 1.02 - 0.5 * Math.abs(f - 0.5);
-        const reach = curve(L.reach, next) * (cone + (dome - cone) * Math.max(loss, L.dome)) * (type === 'low' ? 0.7 : 1) * N.side(b.az) * (0.35 + 0.65 * own) * (1 + wide);
+        const reach = curve(L.reach, next) * (cone + (dome - cone) * Math.max(loss, L.dome)) * (type === 'low' ? 0.7 : 1) * N.side(b.az) * (0.35 + 0.65 * own) * (1 + wide) * room;
         // końce rosną najsilniej, zwłaszcza w górze korony, i skręcają ku światłu
         const tip = b.len < reach * (1.1 + 0.4 * neglect) ? (8 + 16 * neglect) * (0.7 + 0.8 * f) : 0;
-        const room = b.co && b.pts[b.pts.length - 1].y < curve(L.height, next) * (1 + L.rise * neglect);
-        extend(t, b, Math.max(room ? 34 * own : 0, tip * own, clamp((reach - b.len) * 0.45, 0, 45)) * vigor * lit * air(b), w, type === 'steep' ? 0 : b.co ? 0.07 : UP, sky(b));
+        const free = b.co && b.pts[b.pts.length - 1].y < curve(L.height, next) * (1 + L.rise * neglect);
+        extend(t, b, Math.max(free ? 34 * own : 0, tip * own, clamp((reach - b.len) * 0.45, 0, 45)) * vigor * lit * air(b), w, type === 'steep' ? 0 : b.co ? 0.07 : UP, sky(b));
         b.r0 = Math.max(b.r0, Math.min(b.r0 * 1.35 + 0.05, host * (b.co ? 0.75 : b.strong || type === 'thick' ? 0.66 : type === 'steep' ? 0.55 : L.limb[0] + L.limb[1] * Math.min(1.3, own))));
       } else if (p === pole) {
         const reach = type === 'low' ? 60 : Math.min(175, p.len * 0.55 * (1.15 - 0.65 * f)) * (0.4 + 0.6 * own);
-        extend(t, b, clamp((reach - b.len) * 0.45, 0, 45) * vigor, w, UP, sky(b));
+        extend(t, b, clamp((reach * room - b.len) * 0.45, 0, 45) * vigor * lit, w, UP, sky(b));
         b.r0 = Math.max(b.r0, Math.min(b.r0 * 1.35 + 0.05, host * 0.45));
       } else {
         // boczne bliżej końca gałęzi rosną mocniej niż te przy pniu
         const reach = Math.min(L.side, p.len * L.spread * (0.55 + 0.5 * f)) * (depth[b.id] > 2 ? 0.5 : 1) * (1 + 0.5 * neglect);
-        extend(t, b, Math.max(b.woke ? R.r(14, 26) : 0, clamp((reach * own * (b.lead ? 1.6 : 1) - b.len) * 0.35, 0, L.fill ? 38 : 28)) * vigor * lit * air(b), w * 1.2, UP * 0.7, sky(b));
+        extend(t, b, Math.max(b.woke ? R.r(14, 26) : 0, clamp((reach * room * own * (b.lead ? 1.6 : 1) - b.len) * 0.35, 0, L.fill ? 38 : 28)) * vigor * lit * air(b), w * 1.2, UP * 0.7, sky(b));
         b.r0 = Math.max(b.r0, Math.min(b.r0 * (L.fill ? 1.3 : 1.2), host * L.sub));
       }
     });
@@ -509,9 +519,9 @@
       const free = (gap) => { for (let i = 0; i < 6; i++) { const f = R.r(0.25, 0.92); if (radiusAt(b, b.len * f) < 5 && !kids.some((k) => Math.abs(k.s0 - b.len * f) < gap)) return f; } return 0; };
       for (let i = 0; i < Math.min(2 + (extra > 2), wantSh + extra - shoots); i++) {
         if (b !== pole) {
-          const stem = b.kind === 'stem', bud = wake(t, b, kids, stem ? 8 : 6, stem ? 0.4 : 0.3); if (!bud || (!bush && pointAt(b, bud.s).y > roof)) continue;
+          const stem = b.kind === 'stem', bud = wake(t, b, kids, stem ? 8 : 6, stem ? 0.4 : 0.3, sun); if (!bud || (!bush && pointAt(b, bud.s).y > roof)) continue;
           const f = bud.s / b.len, dir = Sad.budDir(bud, stem ? R.r(28, 52) : R.r(40, 68) - 14 * f);
-          kids.push(t.add(b, bud.s, { kind: 'shoot', dir, az: Math.atan2(dir.z, dir.x), len: R.r(12, 34) * (stem ? 1.45 : 0.6 + 0.9 * f), r: Math.min(0.32, radiusAt(b, bud.s) * 0.7), up: 0.3, age: 1 }));
+          kids.push(t.add(b, bud.s, { kind: 'shoot', dir, az: Math.atan2(dir.z, dir.x), len: Math.max(6, R.r(12, 34) * (stem ? 1.45 : 0.6 + 0.9 * f) * Math.min(1.3, 0.25 + 0.75 * thrive(sun.at(pointAt(b, bud.s))))), r: Math.min(0.32, radiusAt(b, bud.s) * 0.7), up: 0.3, age: 1 }));
           continue;
         }
         const f = free(8); if (!f) continue;
@@ -524,7 +534,7 @@
         }
       }
       for (let i = 0; i < Math.min(3, wantSp - spurs); i++) {
-        const f = free(3); if (!f) continue;
+        const f = free(3); if (!f || R() > 2 * thrive(sun.at(pointAt(b, b.len * f)))) continue;
         t.add(b, b.len * f, { kind: 'spur', az: b.az + R.r(-2.2, 2.2), angle: R.r(25, 100), len: R.r(2.5, 6), n: 2, r: Math.min(0.32, radiusAt(b, b.len * f) * 0.7), r1: 0.2, age: 1 });
       }
     });
@@ -593,7 +603,9 @@
       const hosts = limbs().filter((b) => vase || b.s0 < trunk.len * 0.75);
       const n = hosts.length ? Math.min(14, Math.round((removed * (age < 8 ? 5 : 13) + (removed > rep.limit ? 3 : 0)) * R.r(0.85, 1.15) + (age > 4 ? R.r(0, 0.9) : 0) + (crowded ? 0 : neglect * 6))) : 0;
       // bez cięcia wilki wybijają z grzbietów konarów, tym więcej, im bardziej drzewo zdziczało
-      for (let i = 0; i < n; i++) t.water(hosts[(i * 2 + age) % hosts.length], R.r(0.2, 0.6), 0.85 * L.power);
+      // z dwóch miejsc wygrywa to, do którego dochodzi więcej światła
+      const spot = (i) => { const h = hosts[i % hosts.length], f = R.r(0.2, 0.6); return { h, f, l: sun.at(pointAt(h, h.len * f)) }; };
+      for (let i = 0; i < n; i++) { const a = spot(i * 2 + age), b = spot(i * 2 + age + 1), w = a.l > b.l ? a : b; t.water(w.h, w.f, 0.85 * L.power * (0.6 + 0.4 * Math.min(1, thrive(w.l)))); }
       if (n > 1 && removed > 0.08) tell(rep.over > 0 ? 'regrowMax' : 'regrow', [Math.round(removed * 100), n], B[B.length - 1]);
       // przy odmładzaniu kilka zostawionych wilków po trzech latach staje się nowymi gałęziami
       const spare = old.scenario.spare;

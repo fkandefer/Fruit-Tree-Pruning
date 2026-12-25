@@ -171,3 +171,26 @@ test('stare drzewo bez cięcia robi się szersze niż cięte', () => {
     assert.ok(wild > model * 1.15, `${sp} ${wild} ${model}`);
   });
 });
+
+test('pędy w słońcu rosną dużo mocniej niż w cieniu', () => {
+  SPECIES.filter((s) => s !== 'leszczyna').forEach((sp) => ['karlowa', 'polkarlowa', 'silna'].forEach((stock) => {
+    const dark = [], bright = [], buds = [0, 0], hosts = [0, 0];
+    for (let seed = 1; seed <= 3; seed++) {
+      let st = Sad.growStart(sp, seed, null, stock);
+      while (st.age < 14) {
+        const next = Sad.growStep(st, []), sun = Sad.light(st.tree), old = new Map(st.tree.branches.map((b) => [b.shape, b]));
+        next.tree.branches.forEach((b) => {
+          const o = old.get(b.shape), at = (x, s) => sun.at(Sad.pointAt(x, s));
+          if (b.dead || b.kind === 'spur' || b.parent < 0) return;
+          if (o) { if (!b.tag && b.age < 7 && b.len >= o.len) { const l = at(o, o.len); if (l < 0.25) dark.push(b.len - o.len); else if (l > 0.7) bright.push(b.len - o.len); } if (o.kind !== 'spur') hosts[at(o, o.len * 0.7) > 0.5 ? 1 : 0]++; return; }
+          const p = old.get(next.tree.branches[b.parent].shape);
+          if (p && p.parent >= 0 && b.kind === 'shoot' && !b.tag) buds[at(p, p.len * 0.7) > 0.5 ? 1 : 0]++;
+        });
+        st = next;
+      }
+    }
+    const mean = (a) => a.reduce((x, y) => x + y, 0) / a.length;
+    assert.ok(dark.length > 20 && bright.length > 20 && mean(bright) > mean(dark) * 5, `${sp} ${stock} ${mean(dark)} ${mean(bright)}`);
+    assert.ok(buds[1] / hosts[1] > (buds[0] / hosts[0]) * 2, `${sp} ${stock} pąki ${buds} ${hosts}`);
+  }));
+});
