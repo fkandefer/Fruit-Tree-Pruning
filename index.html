@@ -23,10 +23,77 @@
         <button data-how="lesson" aria-pressed="false">Pokaż mi, jak ciąć</button>
         <button data-how="life" aria-pressed="false">Upływ czasu</button>
       </div>
+      <button id="openMine" class="btn main">Moje drzewo: zdjęcie lub rysunek</button>
     </div>
     <p id="season" class="season" aria-live="polite"></p>
   </header>
   <div id="row" class="row" role="group" aria-label="Wybór drzewka"></div>
+</main>
+
+<main id="mine" class="screen" hidden>
+  <div class="bar">
+    <button id="mBack" class="btn quiet" aria-label="Wróć do sadu">← Sad</button>
+    <div class="who"><strong>Moje drzewo</strong></div>
+    <div class="lang" role="group" aria-label="Język / Language"><button data-lang="pl" lang="pl" aria-label="Polski">PL</button><button data-lang="en" lang="en" aria-label="English">EN</button></div>
+  </div>
+
+  <div id="mStart" class="mstart">
+    <h2>Wystarczy jedno zdjęcie, dwa są dokładniejsze</h2>
+    <ol>
+      <li>Fotografuj zimą albo wczesną wiosną, bez liści, najlepiej na tle jasnego nieba.</li>
+      <li>Stań daleko, co najmniej dwie wysokości drzewa od pnia, i użyj zoomu. Całe drzewo ma być w kadrze razem z nasadą pnia.</li>
+      <li>Drugie zdjęcie nie jest konieczne, ale pokaże głębię i prawdziwe kąty gałęzi. Zrób je z tej samej odległości po przejściu ćwierci okręgu wokół drzewa, czyli pod kątem 90 stopni.</li>
+    </ol>
+    <div class="mfiles">
+      <label class="mfile"><b>Zdjęcie z przodu</b><img id="mThumb0" alt="" hidden><span class="btn">Wybierz zdjęcie</span><input id="mFile0" type="file" accept="image/*"></label>
+      <label class="mfile"><b>Zdjęcie z boku (opcjonalne)</b><img id="mThumb1" alt="" hidden><span class="btn">Wybierz zdjęcie</span><input id="mFile1" type="file" accept="image/*"></label>
+    </div>
+    <button id="mNoSide" class="btn quiet" hidden>Usuń zdjęcie z boku</button>
+    <div class="mgrid">
+      <label><span>Gatunek</span><select id="mSpecies"></select></label>
+      <label><span>Wiek w latach</span><input id="mAge" type="number" min="1" max="59" inputmode="numeric"></label>
+      <label><span>Wysokość w metrach</span><input id="mHeight" type="number" min="0.8" max="12" step="0.1" inputmode="decimal"></label>
+      <label id="mTurnRow" class="wide"><span>Kierunek przejścia do drugiego zdjęcia</span><select id="mTurn"></select></label>
+    </div>
+    <p id="mError" class="merror" role="alert"></p>
+    <button id="mGo" class="btn main">Dalej</button>
+    <button id="mBlank" class="btn">Narysuj drzewo bez zdjęcia</button>
+    <p class="mnote">Zdjęcia zostają na Twoim urządzeniu, nic nie jest wysyłane. Leszczyna nie jest tu obsługiwana, bo to krzew z wieloma pędami.</p>
+  </div>
+
+  <canvas id="shot" aria-label="Zdjęcie drzewa z zaznaczonymi gałęziami" hidden></canvas>
+  <section id="mEdit" class="medit" aria-label="Poprawianie gałęzi" hidden>
+    <div class="modes" id="mSide" role="group" aria-label="Które zdjęcie">
+      <button data-side="0" aria-pressed="true">Przód</button>
+      <button data-side="1" aria-pressed="false">Bok</button>
+    </div>
+    <div class="modes" id="mTool" role="group" aria-label="Narzędzie">
+      <button data-tool="pick" aria-pressed="true">Wskaż i ustaw</button>
+      <button data-tool="draw" aria-pressed="false">Dorysuj gałąź</button>
+    </div>
+    <div class="mbody">
+      <h2 id="mTitle" aria-live="polite"></h2>
+      <p id="mText"></p>
+      <p id="mWarn" class="merror"></p>
+      <div id="mBranch">
+        <div id="mAngles">
+          <label><span id="mAngleText"></span><input id="mAngle" type="range" min="0" max="170" step="1"></label>
+          <label id="mDepthRow"><span id="mDepthText"></span><input id="mDepth" type="range" min="-75" max="75" step="1"></label>
+          <p id="mReal"></p>
+        </div>
+        <label id="mPairRow"><span>Na drugim zdjęciu to</span><select id="mPair"></select></label>
+        <label id="mFlagRow"><span>Co jej dolega</span><select id="mFlag"></select></label>
+        <div class="mwide"><span id="mWide"></span><button id="mThin" class="btn" aria-label="Cieńsza">−</button><button id="mFat" class="btn" aria-label="Grubsza">+</button></div>
+        <div class="lnav"><button id="mDrop" class="btn">Usuń linię</button><button id="mDone" class="btn">Gotowe</button></div>
+      </div>
+      <figure id="mPreview" class="mview" hidden><canvas id="mView" aria-label="Podgląd drzewa w 3D"></canvas><figcaption>Podgląd 3D: przeciągnij, żeby obrócić</figcaption></figure>
+      <div id="mTools">
+        <label id="mSensRow"><span>Czułość: mniej lub więcej gałęzi</span><input id="mSens" type="range" min="-1" max="1" step="0.25"></label>
+        <div class="lnav"><button id="mUndo" class="btn">Cofnij</button><button id="mRedo" class="btn">Wskaż pień od nowa</button></div>
+      </div>
+    </div>
+    <div class="next"><button id="mForm" class="btn">Zmień dane</button><button id="mNext" class="btn main"></button></div>
+  </section>
 </main>
 
 <main id="play" class="screen" hidden>
@@ -44,7 +111,7 @@
 
   <aside id="help" class="help">
     <button id="helpToggle" aria-expanded="true" aria-controls="helpBody">Ściąga</button>
-    <div id="helpBody"><p id="brief"></p><ul id="tips"></ul><button id="showMe" class="btn">Pokaż krok po kroku</button></div>
+    <div id="helpBody"><p id="brief"></p><ul id="tips"></ul><div id="checks" hidden><b>Sprawdź na miejscu</b><ul id="checkList"></ul></div><button id="showMe" class="btn">Pokaż krok po kroku</button><button id="goLife" class="btn" hidden>Zobacz, co będzie za rok</button></div>
   </aside>
 
   <section id="lesson" class="lesson" aria-label="Pokaz cięcia" hidden>
@@ -64,6 +131,7 @@
 
   <section id="advice" class="lesson" aria-label="Podpowiedź cięcia" hidden>
     <p id="aStep" class="lstep"></p>
+    <figure id="aShot" class="ashot" hidden><canvas id="aPhoto"></canvas><figcaption id="aCap"></figcaption></figure>
     <div id="aBody" class="lbody" aria-live="polite"></div>
     <div class="lnav">
       <button id="aClose" class="btn quiet">Zamknij</button>
@@ -123,7 +191,9 @@
 <script src="js/lesson.js"></script>
 <script src="js/grow.js"></script>
 <script src="js/fix.js"></script>
+<script src="js/photo.js"></script>
 <script src="js/render.js"></script>
 <script src="js/main.js"></script>
+<script src="js/shots.js"></script>
 </body>
 </html>

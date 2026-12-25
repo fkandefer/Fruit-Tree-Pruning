@@ -95,6 +95,7 @@
 
   /* Podpowiedzi: co jeszcze warto wyciąć po dotychczasowych cięciach, od najpilniejszego.
      full = coś zostało, ale nie mieści się już w bezpiecznej granicy na ten rok. */
+  const CHECK = 'Kąt odczytany z jednego zdjęcia może mylić. Stań z boku drzewa: jeśli gałąź wyraźnie odchyla się do przodu albo do tyłu, zostaw ją.';
   function advise(tree, plan, cuts) {
     const keep = Sad.keep(tree, cuts), before = Sad.removedFraction(tree, cuts), sun = tree.sim ? Sad.light(tree).of : [];
     const weight = (c) => { const g = tree.branches[c.b].tag; return g ? Sad.PROBLEMS[g.type].w : 0; };
@@ -110,7 +111,7 @@
       const cost = percent < 1 ? T('To cięcie zabierze mniej niż 1% korony.') : T('To cięcie zabierze ok. {0}% korony.', percent);
       if (g) {
         const p = Sad.info(tree, g.type), [, spot, how] = GUIDE.find((x) => x[0] === g.type);
-        out.push({ cut, title: p.name, parts: [[T('Po czym poznać'), T(spot)], [T('Gdzie ciąć'), T(how)], [T('Dlaczego warto'), REASON[g.type] ? T(REASON[g.type]) : p.why], [T('Co, jeśli zostawisz'), p.left], [null, cost]] });
+        out.push({ cut, title: p.name, parts: [...(g.check ? [[T('Zanim zetniesz'), T(CHECK)]] : []), [T('Po czym poznać'), T(spot)], [T('Gdzie ciąć'), T(how)], [T('Dlaczego warto'), REASON[g.type] ? T(REASON[g.type]) : p.why], [T('Co, jeśli zostawisz'), p.left], [null, cost]] });
       } else {
         out.push({ cut, title: T('Drobna gałązka w gęstym miejscu'), parts: [
           [T('Po czym poznać'), T('Rośnie w zagęszczonej części korony i dostaje ok. {0}% pełnego słońca.', Math.round((sun[cut.b] == null ? 1 : sun[cut.b]) * 100))],

@@ -24,6 +24,19 @@ The "Hint" button suggests one cut at a time: how to spot the problem, where to 
 
 After pruning, click any entry in the assessment to see on the tree what to do differently: green should be cut, blue should stay, the red line is your cut.
 
+### My tree from photos
+
+Add a photo of a leafless tree and mark the base of the trunk and the top. A second view, taken at 90 degrees, is optional: it adds depth and true angles,
+and without it, hints that depend on an angle ask you to look at the branch from the side first. The program finds the branches, builds a 3D model
+and shows on the photo where to cut and why. Draw what it misses and delete its mistakes. Works for apple, pear and plum trees with a single trunk.
+The photos never leave the browser.
+
+Branches can also be drawn without any photo. Handles rotate, stretch, bend and move the selected branch, and sliders set its angle and how far it leans forwards or backwards. A 3D preview shows the result at once.
+
+Treat it as help, not a verdict: small twigs, disease and dead wood cannot be seen in a photo, and detection has so far been checked only on artificial photos from the generator.
+
+A 175 cm tall gardener stands next to every tree, drawn to the same scale.
+
 ## Controls
 
 - click a branch: cut (on a phone, the first tap previews the cut and the second makes it)
@@ -40,6 +53,8 @@ After pruning, click any entry in the assessment to see on the tree what to do d
 - `js/lesson.js`: steps of the demonstration mode
 - `js/grow.js`: passing years: light in the crown, yield, growth, response to cuts
 - `js/fix.js`: "what to do differently" for every entry of the assessment
+- `js/photo.js`: finding branches in a photo, merging two views into a 3D tree, problems visible from shape
+- `js/shots.js`: the "My tree from photos" screen
 - `js/render.js`: canvas drawing
 - `js/main.js`: interface
 - `js/i18n.js`, `js/en.js`: language support and the English translation (keyed by the Polish text)

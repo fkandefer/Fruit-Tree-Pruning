@@ -24,6 +24,19 @@ Przycisk „Podpowiedź” proponuje po jednym cięciu: po czym poznać kłopot,
 
 Po cięciu kliknij dowolny wpis w ocenie, żeby zobaczyć na drzewie, co zrobić inaczej: zielone było do wycięcia, niebieskie miało zostać, a czerwona kreska to Twoje cięcie.
 
+### Moje drzewo ze zdjęć
+
+Dodaj zdjęcie bezlistnego drzewa i wskaż na nim nasadę pnia oraz czubek. Drugie ujęcie, zrobione pod kątem 90 stopni, jest opcjonalne: daje głębię i prawdziwe kąty,
+a bez niego podpowiedzi zależne od kąta każą najpierw obejrzeć gałąź z boku. Program znajdzie gałęzie, zbuduje model 3D
+i pokaże na zdjęciu, gdzie ciąć i dlaczego. Czego nie złapie, to dorysujesz, a pomyłki usuniesz. Działa dla jabłoni, gruszy i śliwy z jednym pniem.
+Zdjęcia nie opuszczają przeglądarki.
+
+Gałęzie można też narysować bez żadnego zdjęcia. Zaznaczoną gałąź obrócisz, wydłużysz, wygniesz i przesuniesz uchwytami, a suwakami ustawisz jej kąt oraz wychylenie do przodu lub do tyłu. Podgląd 3D od razu pokazuje efekt.
+
+To pomoc, nie wyrok: drobnych gałązek, chorób i martwego drewna ze zdjęcia nie widać, a wykrywanie sprawdzono dotąd tylko na sztucznych zdjęciach z generatora.
+
+Obok każdego drzewa stoi sadownik o wzroście 175 cm, w tej samej skali co drzewo.
+
 ## Sterowanie
 
 - klik w gałąź: cięcie (na telefonie pierwsze dotknięcie pokazuje cięcie, drugie tnie)
@@ -40,6 +53,8 @@ Po cięciu kliknij dowolny wpis w ocenie, żeby zobaczyć na drzewie, co zrobić
 - `js/lesson.js`: kroki trybu pokazowego
 - `js/grow.js`: upływ czasu: światło w koronie, plon, przyrost, odpowiedź na cięcie
 - `js/fix.js`: „co zrobić inaczej” dla każdego wpisu oceny
+- `js/photo.js`: szukanie gałęzi na zdjęciu, łączenie dwóch ujęć w drzewo 3D, kłopoty widoczne z kształtu
+- `js/shots.js`: ekran „Moje drzewo ze zdjęć”
 - `js/render.js`: rysowanie na canvasie
 - `js/main.js`: interfejs
 - `js/i18n.js`, `js/en.js`: obsługa języków i angielskie tłumaczenie (kluczem jest polski tekst)

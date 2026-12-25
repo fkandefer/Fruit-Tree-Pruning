@@ -1114,4 +1114,194 @@ globalThis.Sad.EN = {
     'Leave some of the cuts for later winters. First remove what is dead, diseased or broken, and do not touch healthy branches.',
   'Zostaw kilka mocnych odrostów rozłożonych dookoła. Za kilka lat zastąpią najstarsze pędy.':
     'Keep a few strong suckers spread around the bush. In a few years they will replace the oldest stems.',
+
+  /* ---------- moje drzewo ze zdjęć ---------- */
+  'Popraw gałęzie':
+    'Edit branches',
+  'Gałęzie, które mogą rosnąć za stromo albo do środka: nr {0}. Widać je pewnie tylko na jednym zdjęciu, więc kąt oceń na żywo.':
+    'Branches that may grow too upright or inwards: no. {0}. Only one photo shows them reliably, so judge the angle at the tree.',
+  'Gałęzie, które mogą być za grube w górze korony: nr {0}. Porównaj je z przewodnikiem.':
+    'Branches that may be too thick for the upper crown: no. {0}. Compare them with the leader.',
+  'Gałęzie, które mogą ocierać się o sąsiednie: nr {0}. Na zdjęciach mogą się tylko mijać.':
+    'Branches that may be rubbing against others: no. {0}. In the photos they may only be passing each other.',
+  'Martwe drewno, choroby i zaschnięte owoce poznasz tylko z bliska. Martwe i chore gałęzie zaznacz w edytorze, żeby trafiły do podpowiedzi.':
+    'Dead wood, disease and dried-up fruit can only be recognised up close. Mark dead and diseased branches in the editor to include them in the hints.',
+  'Twoje drzewo ze zdjęć':
+    'Your tree from photos',
+  'Drzewo odtworzone z Twoich zdjęć. Podpowiedzi opierają się tylko na tym, co na nich widać, więc każde cięcie sprawdź jeszcze na żywo.':
+    'A tree rebuilt from your photos. The hints rely only on what they show, so check every cut at the tree itself.',
+  'Nie udało się otworzyć tego pliku. Zapisz zdjęcie jako JPG albo PNG i spróbuj ponownie.':
+    'This file could not be opened. Save the photo as JPG or PNG and try again.',
+  'Dodaj zdjęcie drzewa.':
+    'Add a photo of the tree.',
+  'Podaj wiek od 1 do {0} lat.':
+    'Enter an age from 1 to {0} years.',
+  'Podaj wysokość od 0,8 do 12 metrów.':
+    'Enter a height from 0.8 to 12 metres.',
+  'W lewo, z drzewem po prawej ręce':
+    'To the left, with the tree on the right-hand side',
+  'W prawo, z drzewem po lewej ręce':
+    'To the right, with the tree on the left-hand side',
+  'Szukam gałęzi…':
+    'Looking for branches…',
+  'Dotknij miejsca, gdzie pień wychodzi z ziemi':
+    'Tap where the trunk leaves the ground',
+  'Teraz dotknij samego czubka drzewa':
+    'Now tap the very top of the tree',
+  'Gałąź {0}':
+    'Branch {0}',
+  'Popraw to, czego program nie złapał':
+    'Fix what the program missed',
+  'Te dwa punkty ustalają skalę i oś drzewa. Zdjęcie przybliżysz kółkiem albo dwoma palcami.':
+    'These two points set the scale and axis of the tree. Zoom the photo with the wheel or two fingers.',
+  'Przeciągnij po gałęzi od nasady do końca. Zacznij tam, gdzie wyrasta z pnia albo z innej gałęzi.':
+    'Drag along the branch from base to tip. Start where it grows out of the trunk or another branch.',
+  'Dotknij linii, żeby ją usunąć albo opisać. Ten sam numer na obu zdjęciach to ta sama gałąź. Pomarańczowe widać tylko tutaj, żółte mają niepewną parę.':
+    'Tap a line to delete or describe it. The same number in both photos means the same branch. Orange ones are seen only here, yellow ones have an uncertain match.',
+  'Program słabo widzi to drzewo: przeszkadza tło, liście, mały kontrast albo źle wskazany pień. Wskaż pień od nowa, dorysuj gałęzie ręcznie albo zrób zdjęcie bezlistnego drzewa na tle nieba.':
+    'The program can barely see this tree because of the background, leaves, low contrast or a wrongly marked trunk. Mark the trunk again, draw the branches by hand or photograph the leafless tree against the sky.',
+  'Pokaż podpowiedzi':
+    'Show hints',
+  'Zdjęcie z przodu':
+    'Front photo',
+  'Dalej: zdjęcie z boku':
+    'Next: side photo',
+  'Nie widać jej tam':
+    'Not visible there',
+  'Grubość: ok. {0}':
+    'Thickness: about {0}',
+  'Ta linia nie zaczyna się przy żadnej gałęzi. Zacznij rysować tam, gdzie gałąź wyrasta.':
+    'This line does not start at any branch. Start drawing where the branch grows out.',
+  'Czubek musi być wyraźnie wyżej niż nasada pnia. Dotknij jeszcze raz.':
+    'The top has to be clearly higher than the base of the trunk. Tap again.',
+  'Na zdjęciu z boku, gałąź {0}. Czerwona kreska: tu ciąć.':
+    'In the side photo, branch {0}. Red line: cut here.',
+  'Na zdjęciu z przodu, gałąź {0}. Czerwona kreska: tu ciąć.':
+    'In the front photo, branch {0}. Red line: cut here.',
+  'Na zdjęciu z przodu, przewodnik. Czerwona kreska: tu ciąć.':
+    'In the front photo, the leader. Red line: cut here.',
+  'Oceń z kształtu':
+    'Judge from shape',
+  'Zdrowa, zostaje':
+    'Healthy, keep it',
+  'Martwa':
+    'Dead',
+  'Rak w dotkniętym miejscu':
+    'Canker where tapped',
+  'Zaraza ogniowa w dotkniętym miejscu':
+    'Fire blight where tapped',
+  'Wyciek gumy w dotkniętym miejscu':
+    'Gum leaking where tapped',
+  'Złamana w dotkniętym miejscu':
+    'Broken where tapped',
+  'Ociera się o inną':
+    'Rubs against another',
+  'Moje drzewo: zdjęcie lub rysunek':
+    'My tree: photo or drawing',
+  'Moje drzewo':
+    'My tree',
+  'Wystarczy jedno zdjęcie, dwa są dokładniejsze':
+    'One photo is enough, two are more accurate',
+  'Fotografuj zimą albo wczesną wiosną, bez liści, najlepiej na tle jasnego nieba.':
+    'Take the photos in winter or early spring, without leaves, ideally against a bright sky.',
+  'Stań daleko, co najmniej dwie wysokości drzewa od pnia, i użyj zoomu. Całe drzewo ma być w kadrze razem z nasadą pnia.':
+    'Stand far back, at least two tree heights from the trunk, and use zoom. The whole tree must be in the frame, including the base of the trunk.',
+  'Drugie zdjęcie nie jest konieczne, ale pokaże głębię i prawdziwe kąty gałęzi. Zrób je z tej samej odległości po przejściu ćwierci okręgu wokół drzewa, czyli pod kątem 90 stopni.':
+    'A second photo is not required, but it reveals depth and the true branch angles. Take it from the same distance after walking a quarter circle around the tree, that is at 90 degrees.',
+  'Wybierz zdjęcie':
+    'Choose a photo',
+  'Zdjęcie z boku (opcjonalne)':
+    'Side photo (optional)',
+  'Wiek w latach':
+    'Age in years',
+  'Wysokość w metrach':
+    'Height in metres',
+  'Kierunek przejścia do drugiego zdjęcia':
+    'Direction walked to the second photo',
+  'Zdjęcia zostają na Twoim urządzeniu, nic nie jest wysyłane. Leszczyna nie jest tu obsługiwana, bo to krzew z wieloma pędami.':
+    'The photos stay on your device and nothing is uploaded. Hazel is not supported here because it is a bush with many stems.',
+  'Przód':
+    'Front',
+  'Bok':
+    'Side',
+  'Na drugim zdjęciu to':
+    'In the other photo this is',
+  'Co jej dolega':
+    'What is wrong with it',
+  'Usuń linię':
+    'Delete line',
+  'Wskaż i ustaw':
+    'Select and adjust',
+  'Twoje narysowane drzewo':
+    'Your drawn tree',
+  'Drzewo zbudowane z Twojego rysunku. Podpowiedzi oceniają kąty, grubości i miejsca gałęzi dokładnie tak, jak je ustawiono.':
+    'A tree built from your drawing. The hints judge the angles, thickness and position of branches exactly as they were set.',
+  'Przeciągnij koniec, żeby zmienić kąt i długość, środek, żeby wygiąć, a nasadę, żeby przesunąć gałąź po pniu.':
+    'Drag the tip to change the angle and length, the middle to bend, and the base to slide the branch along the trunk.',
+  'Przełącz na „Wskaż i ustaw”, żeby przeciągać jej koniec, środek i nasadę.':
+    'Switch to "Select and adjust" to drag its tip, middle and base.',
+  'Kąt od pnia lub gałęzi: {0}°':
+    'Angle from the trunk or branch: {0}°',
+  'Do tyłu lub do przodu: nie ustawiono':
+    'Backwards or forwards: not set',
+  'Do przodu, w Twoją stronę: {0}°':
+    'Forwards, towards you: {0}°',
+  'Do tyłu, od Ciebie: {0}°':
+    'Backwards, away from you: {0}°',
+  'Ani do przodu, ani do tyłu: 0°':
+    'Neither forwards nor backwards: 0°',
+  'Prawdziwy kąt w przestrzeni: {0}°':
+    'True angle in space: {0}°',
+  'Na Twoim rysunku, gałąź {0}. Czerwona kreska: tu ciąć.':
+    'In your drawing, branch {0}. Red line: cut here.',
+  'Na Twoim rysunku, przewodnik. Czerwona kreska: tu ciąć.':
+    'In your drawing, the leader. Red line: cut here.',
+  'Kliknij jeszcze raz: usunie dodane zdjęcia':
+    'Click again: this removes the added photos',
+  'Wróć do rysunku':
+    'Back to the drawing',
+  'Usuń wszystkie gałęzie':
+    'Delete all branches',
+  'Narysuj gałęzie':
+    'Draw the branches',
+  'Narysuj drzewo bez zdjęcia':
+    'Draw a tree without a photo',
+  'Podgląd drzewa w 3D':
+    '3D preview of the tree',
+  'Podgląd 3D: przeciągnij, żeby obrócić':
+    '3D preview: drag to rotate',
+  'Dorysuj gałąź':
+    'Draw a branch',
+  'Czułość: mniej lub więcej gałęzi':
+    'Sensitivity: fewer or more branches',
+  'Wskaż pień od nowa':
+    'Mark the trunk again',
+  'Usuń zdjęcie z boku':
+    'Remove the side photo',
+  'Dotknij linii, żeby ją usunąć albo opisać. Brakujące gałęzie dorysuj.':
+    'Tap a line to delete or describe it. Draw any missing branches.',
+  'Jedno zdjęcie nie pokazuje głębi, więc w modelu jest ona umowna. Gałęzie rosnące do Ciebie i od Ciebie obejrzyj z boku.':
+    'One photo does not show depth, so the depth in the model is only assumed. Look from the side at branches growing towards or away from you.',
+  'Zanim zetniesz':
+    'Before you cut',
+  'Kąt odczytany z jednego zdjęcia może mylić. Stań z boku drzewa: jeśli gałąź wyraźnie odchyla się do przodu albo do tyłu, zostaw ją.':
+    'An angle read from one photo can mislead. Stand to the side of the tree: if the branch clearly leans forwards or backwards, leave it.',
+  'Zmień dane':
+    'Change details',
+  'Sprawdź na miejscu':
+    'Check at the tree',
+  'Zobacz, co będzie za rok':
+    'See what happens in a year',
+  'Zdjęcie drzewa z zaznaczonymi gałęziami':
+    'Photo of the tree with branches marked',
+  'Poprawianie gałęzi':
+    'Editing branches',
+  'Które zdjęcie':
+    'Which photo',
+  'Cieńsza':
+    'Thinner',
+  'Grubsza':
+    'Thicker',
+  'Narzędzie':
+    'Tool',
 };

@@ -29,6 +29,26 @@
     return [[52, 42, 34], [98, 82, 67], [134, 117, 98]];
   }
 
+  /* Sadownik dla skali: stopy w (x, y), k = piksele na centymetr. */
+  const PERSON = 175;
+  function person(g, x, y, k) {
+    const at = (cx, cy) => [x + cx * k, y - cy * k];
+    const limb = (color, wide, ...pts) => { g.strokeStyle = color; g.lineWidth = wide * k; g.beginPath(); pts.forEach((p, i) => (i ? g.lineTo(...at(...p)) : g.moveTo(...at(...p)))); g.stroke(); };
+    const oval = (color, cx, cy, rx, ry) => { g.fillStyle = color; g.beginPath(); g.ellipse(...at(cx, cy), rx * k, ry * k, 0, 0, TAU); g.fill(); };
+    g.save(); g.lineCap = g.lineJoin = 'round';
+    oval('#00000026', 0, 0, 30, 4);
+    limb('#3d3a30', 13, [-7, 82], [-9, 44], [-10, 7]); limb('#3d3a30', 13, [7, 82], [9, 44], [10, 7]);
+    limb('#4a3226', 9, [-10, 5], [-15, 5]); limb('#4a3226', 9, [10, 5], [15, 5]);
+    // jedna ręka na biodrze, druga opuszczona
+    limb('#48697f', 9, [-16, 134], [-29, 112], [-17, 94]); limb('#48697f', 9, [16, 134], [23, 112], [24, 94]);
+    oval('#d6a57e', 24, 87, 5, 6);
+    limb('#4f7389', 30, [0, 130], [0, 92]);
+    limb('#d6a57e', 9, [0, 146], [0, 152]);
+    oval('#d6a57e', 0, 158, 10, 12);
+    oval('#c9a552', 0, 164, 21, 4); oval('#d8b765', 0, 168, 11, 7);
+    g.restore();
+  }
+
   class View {
     constructor(canvas) {
       this.canvas = canvas;
@@ -52,7 +72,7 @@
     layout(inset) {
       this.inset = inset = inset || this.inset || { t: 0, r: 0, b: 0, l: 0 };
       const w = Math.max(80, this.w - inset.l - inset.r), h = Math.max(80, this.h - inset.t - inset.b);
-      const base = Math.min((h * 0.86) / this.tree.height, (w * 0.94) / (this.reach * 2));
+      const base = Math.min((h * 0.86) / Math.max(PERSON + 10, this.tree.height), (w * 0.94) / (this.reach * 2));
       this.k = base * this.zoom;
       // w bok najdalej tak, by na środku znalazł się koniec najdłuższej gałęzi
       const grow = this.k - base, side = this.reach * this.k;
@@ -116,6 +136,11 @@
         g.fillRect(x, y, 8 + q * 22, 1 + q * 1.5);
       }
     }
+    /* Zaraz za koroną, a gdy brakuje miejsca, przy brzegu widoku. Nie obraca się z drzewem. */
+    personX() {
+      const half = (this.w - this.inset.l - this.inset.r) / 2 / (this.k / this.zoom);
+      return Math.max(45, Math.min(this.reach + 40, half - 32));
+    }
     ground() {
       const { g } = this;
       const r = Math.max(26, this.reach * 0.55) * this.k;
@@ -127,6 +152,12 @@
         const a = this.project({ x: -7, y: 0, z: -6 }), b = this.project({ x: -7, y: stake, z: -6 });
         g.lineCap = 'butt'; g.lineWidth = 4.5 * this.k; g.strokeStyle = '#a58a5f';
         g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+      }
+      const x = this.cx + this.personX() * this.k;
+      person(g, x, this.gy, this.k);
+      if (this.label && PERSON * this.k > 80) {
+        g.font = '600 12px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillStyle = '#23281f';
+        g.fillText(PERSON + ' cm', x, this.gy - (PERSON + 4) * this.k);
       }
     }
 
@@ -404,5 +435,5 @@
     }
   }
 
-  Object.assign(Sad, { View, COL });
+  Object.assign(Sad, { View, COL, person });
 })();

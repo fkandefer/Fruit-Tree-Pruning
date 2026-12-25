@@ -132,7 +132,7 @@
     leszczyna: [[3, 'leszczyna3'], [6, 'leszczyna8'], [16, 'leszczyna20']],
   };
   function scenario(tree, age) {
-    const stage = tree.isVase ? 'sliwa20' : STAGE[tree.species.id].filter(([a]) => a <= age).pop()[1];
+    const stage = tree.isVase ? 'sliwa20' : STAGE[tree.species.id].filter(([a], i) => !i || a <= age).pop()[1];
     const base = Sad.SCENARIOS.find((s) => s.id === stage);
     return {
       id: base.id, species: base.species, wide: 1, years: age, name: 'Twoje drzewo w czasie', age: '', stake: age < 6 && !tree.isBush ? base.stake || 180 : 0,
@@ -176,11 +176,12 @@
   };
 
   /* ---------- jeden rok ---------- */
-  /* id: scenariusz (np. 'pietnastolatek') albo gatunek, czyli jego najmłodsza roślina. */
-  function start(id, seed) {
-    const from = LIFE[id] ? LIFE[id].from : id, tree = Sad.generate(from, seed), age = START[from], own = tree.scenario;
+  /* id: scenariusz (np. 'pietnastolatek') albo gatunek, czyli jego najmłodsza roślina; mine: gotowe drzewo ze zdjęć. */
+  function start(id, seed, mine) {
+    const from = LIFE[id] ? LIFE[id].from : id, tree = mine ? clone(mine, seed) : Sad.generate(from, seed), age = mine ? mine.scenario.years : START[from], own = (mine || tree).scenario;
+    if (mine) { tree.finish(); tree.scenario = own; }
     tree.sim = true;
-    tree.scenario = Object.assign(scenario(tree, age), { limit: own.limit, stake: own.stake, brief: own.brief, tips: own.tips, spare: own.spare });
+    tree.scenario = Object.assign(scenario(tree, age), { limit: own.limit, stake: own.stake, brief: own.brief, tips: own.tips, spare: own.spare }, mine ? { name: own.name } : {});
     // zaniedbane stare rośliny startują już zagęszczone
     const dense = age >= 20 ? 0.7 : age >= 8 ? 0.3 : 0;
     return { tree, seed, age, fresh: curve(LIFE[tree.species.id].yield, age - 1) <= 0.2, crown: 1, dense, on: seed % 2 === 0, delay: 0, total: 0, hist: [], events: [], over: false };
@@ -468,12 +469,12 @@
   }
 
   /* Trzy drzewa z tej samej sadzonki: Twoje, cięte wzorcowo i nigdy niecięte. */
-  function lifeStart(id, seed) {
-    return { me: start(id, seed), model: start(id, seed), wild: start(id, seed) };
+  function lifeStart(id, seed, mine) {
+    return { me: start(id, seed, mine), model: start(id, seed, mine), wild: start(id, seed, mine) };
   }
   function lifeStep(life, cuts) {
     return { me: step(life.me, cuts), model: step(life.model, yearPlan(life.model)), wild: step(life.wild, []) };
   }
 
-  Object.assign(Sad, { LIFE, START, EVENTS, SOURCES, light, years, yearPlan, eventText, growStart: start, growStep: step, lifeStart, lifeStep });
+  Object.assign(Sad, { scenario, curve, LIFE, START, EVENTS, SOURCES, light, years, yearPlan, eventText, growStart: start, growStep: step, lifeStart, lifeStep });
 })();
