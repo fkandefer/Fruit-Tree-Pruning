@@ -49,6 +49,42 @@
     g.restore();
   }
 
+  const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+  /* Owoc: kolor, połysk i promień w cm. */
+  const FRUIT = { jablon: ['#b8331f', '#e2745a', 3.7], grusza: ['#b9a53a', '#e0d27c', 3.8], sliwa: ['#4b3a78', '#8a7ab8', 2], leszczyna: ['#8a5a2b', '#c4935a', 1.6] };
+  function fruit(g, sp, x, y, r) {
+    const [dark, shine] = FRUIT[sp], pear = sp === 'grusza';
+    g.fillStyle = dark; g.beginPath(); g.ellipse(x, y, r * (pear ? 0.8 : 1), r * (pear ? 1.2 : 1), 0, 0, TAU); g.fill();
+    g.fillStyle = shine; g.beginPath(); g.arc(x - r * 0.3, y - r * 0.3, r * 0.3, 0, TAU); g.fill();
+  }
+
+  /* Skrzynka na zbiory: szerokość i wysokość w cm oraz ile kg owoców danego gatunku się w niej mieści. */
+  const CRATE = { w: 50, h: 28, kg: { jablon: 15, grusza: 15, sliwa: 10, leszczyna: 5 } };
+  /* Na ile skrzynek rozkłada się plon; ostatnia bywa niepełna. Bez plonu stoi jedna pusta. */
+  function fills(sp, kg) {
+    const all = kg / CRATE.kg[sp], out = [];
+    for (let left = all; left > 0.005; left--) out.push(Math.min(1, left));
+    return out.length ? out : [0];
+  }
+  function crate(g, sp, x, y, k, fill, seed) {
+    const w = CRATE.w * k, h = CRATE.h * k, r = FRUIT[sp][2] * k, plank = (px, py, pw, ph, c) => { g.fillStyle = c; g.fillRect(px, py, pw, ph); };
+    plank(x - w / 2, y - h, w, h, '#4a3320');
+    if (fill > 0) {
+      // pełna skrzynka jest z lekką górką; niżej owoce widać między deskami
+      const cols = Math.floor((w - 4 * k) / (r * 1.9)), rows = Math.max(1, Math.round((h * fill) / (r * 1.7)));
+      for (let i = 0; i < rows + (fill > 0.95 ? 1 : 0); i++) for (let j = 0; j < cols; j++) {
+        const heap = i >= rows;
+        if (heap && (j < cols * 0.15 || j >= cols * 0.85)) continue;
+        const n = seed * 97 + i * 31 + j;
+        fruit(g, sp, x + (j - (cols - 1) / 2) * r * 1.9 + (rnd(n) - 0.5) * r * 0.5, y - 2 * k - r - i * r * 1.7 + (rnd(n + 0.5) - 0.5) * r * 0.5, r);
+      }
+    }
+    // pod dolną deską zostaje szpara, żeby było widać też resztkę na dnie
+    [0.99, 0.69, 0.39].forEach((f) => { plank(x - w / 2, y - h * f, w, h * 0.14, '#b98d56'); plank(x - w / 2, y - h * (f - 0.12), w, h * 0.03, '#8c6538'); });
+    plank(x - w / 2, y - h * 0.05, w, h * 0.05, '#8c6538');
+    [-1, 1].forEach((s) => plank(x + s * (w / 2 - 2 * k) - 2 * k, y - h, 4 * k, h, '#9c7343'));
+  }
+
   class View {
     constructor(canvas) {
       this.canvas = canvas;
@@ -159,6 +195,25 @@
         g.font = '600 12px system-ui, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'bottom'; g.fillStyle = '#23281f';
         g.fillText(PERSON + ' cm', x, this.gy - (PERSON + 4) * this.k);
       }
+    }
+
+    /* Zbiory z zeszłego lata w skrzynkach po drugiej stronie drzewa niż sadownik. lines: podpis nad skrzynkami. */
+    crates(kg, lines) {
+      const { g, k } = this, sp = this.tree.species.id, list = fills(sp, kg), step = CRATE.w + 3;
+      const half = (this.w - this.inset.l - this.inset.r) / 2 / (k / this.zoom);
+      const cols = Math.min(list.length, Math.max(1, Math.min(3, Math.floor((half - 14) / step)))), wide = cols * step;
+      const mid = Math.max(wide / 2 + 14, Math.min(this.reach + 20 + wide / 2, half - wide / 2)), x0 = this.cx - mid * k;
+      g.fillStyle = '#00000026'; g.beginPath(); g.ellipse(x0, this.gy, (wide / 2 + 5) * k, 4 * k, 0, 0, TAU); g.fill();
+      list.forEach((f, i) => {
+        const row = Math.floor(i / cols), inRow = Math.min(cols, list.length - row * cols);
+        crate(g, sp, x0 + ((i % cols) - (inRow - 1) / 2) * step * k, this.gy - row * CRATE.h * k, k, f, i + 1);
+      });
+      const font = (i) => (g.font = `${i ? 500 : 700} 12px system-ui, sans-serif`);
+      const w = Math.max(...lines.map((t, i) => { font(i); return g.measureText(t).width; })) + 14, h = lines.length * 15 + 8;
+      const x = Math.max(w / 2 + 4, x0), y = this.gy - (Math.ceil(list.length / cols) * CRATE.h + 8) * k - h;
+      g.fillStyle = '#f1ead6e6'; g.fillRect(x - w / 2, y, w, h);
+      g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = '#23281f';
+      lines.forEach((t, i) => { font(i); g.fillText(t, x, y + 12 + i * 15); });
     }
 
     /* Kopczyk ziemi zasłaniający dół pnia. */
@@ -339,7 +394,6 @@
     /* Koniec lata: liście na cienkich gałązkach i owoce. count = ile naprawdę jest na drzewie. */
     summer(count) {
       const { g, k, tree } = this, sp = tree.species.id, sites = [];
-      const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
       const L = Math.max(2.2, (sp === 'leszczyna' ? 5 : 3.6) * k);
       const greens = [[72, 104, 52], [92, 126, 60], [112, 146, 74]];
       let left = 5000;
@@ -357,14 +411,12 @@
           if ((b.kind === 'spur' || (sp === 'leszczyna' && s > b.len * 0.5)) && !t) sites.push({ h: rnd(b.id * 3.1 + i * 7), p, f });
         }
       });
-      const FRUIT = { jablon: ['#b8331f', '#e2745a', 3.7], grusza: ['#b9a53a', '#e0d27c', 3.8], sliwa: ['#4b3a78', '#8a7ab8', 2], leszczyna: ['#8a5a2b', '#c4935a', 1.6] };
-      const [dark, lightC, size] = FRUIT[sp], r = Math.max(2, size * k);
+      const r = Math.max(2, FRUIT[sp][2] * k);
       sites.sort((a, b) => a.h - b.h);
       const n = Math.min(count, 420);
       for (let i = 0; i < n && sites.length; i++) {
-        const q = sites[i % sites.length], x = q.p.x + (rnd(i + q.h) - 0.5) * r * 2.4, y = q.p.y + r * (0.8 + rnd(i * 2.3));
-        g.fillStyle = dark; g.beginPath(); g.ellipse(x, y, r * (sp === 'grusza' ? 0.8 : 1), r * (sp === 'grusza' ? 1.2 : 1), 0, 0, TAU); g.fill();
-        g.fillStyle = lightC; g.beginPath(); g.arc(x - r * 0.3, y - r * 0.3, r * 0.3, 0, TAU); g.fill();
+        const q = sites[i % sites.length];
+        fruit(g, sp, q.p.x + (rnd(i + q.h) - 0.5) * r * 2.4, q.p.y + r * (0.8 + rnd(i * 2.3)), r);
       }
     }
     /* Wszystko, co odpada przy danym cięciu, jednym kolorem. */
@@ -459,5 +511,5 @@
     }
   }
 
-  Object.assign(Sad, { View, COL, person });
+  Object.assign(Sad, { View, COL, person, CRATE, fills });
 })();

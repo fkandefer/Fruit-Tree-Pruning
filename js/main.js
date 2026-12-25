@@ -210,6 +210,8 @@
     v.layout(inset());
     g.setTransform(v.d, 0, 0, v.d, 0, 0);
     v.background(); v.ground();
+    const past = life && !season && !lesson && life.now.me.hist.slice(-1)[0];
+    if (past) v.crates(past.kg, [T('Zeszły rok: {0} kg', num(past.kg)), past.count ? `${T(tree.species.fruit)}: ${num(past.count, 0)}` : T('bez owoców'), ...(past.count && !small.matches ? [T('pełna skrzynka to {0} kg', Sad.CRATE.kg[tree.species.id])] : [])]);
     const shown = report && mode === 'ideal' ? idealCuts : report ? Sad.effective(tree, cuts) : cuts;
     const keep = Sad.keep(tree, shown);
     if (report && mode === 'mine' && !detail) report.items.forEach((i, n) => v.overlay(i.cut, null, Sad.COL[i.verdict], sel === 'c' + n ? 0.85 : 0.3));

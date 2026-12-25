@@ -35,6 +35,7 @@ Kliknij dowolny wpis, a drzewo pokaże, co zrobić inaczej: zielone było do wyc
 
 W trybie „Upływ czasu” przechodzisz o rok albo o pięć lat dalej. Widzisz liczbę owoców i kilogramy, skutki swoich decyzji
 oraz porównanie z dwoma bliźniakami z tej samej sadzonki: ciętym wzorcowo i nigdy nieciętym.
+Podczas cięcia obok drzewa stoją skrzynki z zeszłorocznymi zbiorami, więc widać, ile owoców było.
 Leszczynę możesz zacząć w pierwszym roku po posadzeniu. Gdy zostawisz jeden pęd, rośnie jak drzewko: pień z roku na rok się prostuje, a odrosty z ziemi trzeba wycinać.
 „Cofnij czas” wraca do wcześniejszej zimy, więc możesz sprawdzić inną decyzję.
 

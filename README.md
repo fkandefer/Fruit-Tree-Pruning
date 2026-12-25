@@ -35,6 +35,7 @@ Click any entry and the tree shows what to do differently: green should be cut, 
 
 In the "Passing years" mode you move on by one year or five. You see the number of fruits and kilograms, what your decisions led to,
 and how your tree compares with two twins grown from the same sapling: one pruned by the book, one never pruned.
+While you cut, crates with last year's harvest stand next to the tree, so you can see how much fruit there was.
 You can start a hazel in its first year after planting. Keep one stem and it grows as a small tree: the trunk straightens year by year, and suckers from the ground have to be removed.
 "Go back" returns you to the earlier winter, so you can try a different decision.
 

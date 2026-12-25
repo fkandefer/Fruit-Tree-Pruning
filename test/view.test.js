@@ -33,3 +33,14 @@ test('zaznaczone cięcie przesuwa się tylko wzdłuż swojej gałęzi, od nasady
     assert.ok(v.slide({ b: b.id, s: 30 }, end.x, end.y, keep).s < b.len);
   });
 });
+
+test('skrzynki mieszczą dokładnie zeszłoroczny plon', () => {
+  Object.entries(Sad.CRATE.kg).forEach(([sp, full]) => {
+    [0.3, 5, 29, 109].forEach((kg) => {
+      const list = Sad.fills(sp, kg);
+      assert.ok(Math.abs(list.reduce((a, f) => a + f * full, 0) - kg) < 0.1, `${sp} ${kg}`);
+      assert.ok(list.slice(0, -1).every((f) => f === 1));
+    });
+    assert.deepStrictEqual(Sad.fills(sp, 0), [0]);
+  });
+});

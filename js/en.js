@@ -722,6 +722,12 @@ globalThis.Sad.EN = {
     '← Orchard',
   'Zdjęte z korony':
     'Crown removed',
+  'Zeszły rok: {0} kg':
+    'Last year: {0} kg',
+  'bez owoców':
+    'no fruit',
+  'pełna skrzynka to {0} kg':
+    'a full crate holds {0} kg',
   'Zamknij wskazówki':
     'Close hints',
   'Pokaż wskazówki':
