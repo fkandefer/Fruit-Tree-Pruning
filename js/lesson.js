@@ -79,5 +79,49 @@
     return steps;
   }
 
-  Object.assign(Sad, { lesson, GUIDE });
+  /* Uzasadnienia przed cięciem: opisy z PROBLEMS mówią o cięciu już wykonanym. */
+  const REASON = {
+    competitor: 'Drzewo ma mieć jeden wyraźny wierzchołek. Ten pęd ściga się z przewodnikiem i zabiera mu siłę.',
+    thick: 'Tak silna gałąź u góry zabiera wzrost przewodnikowi i zacienia dół. Po jej wycięciu światło dotrze do niższych pięter.',
+    cross: 'Tarcie otwiera w korze rany, przez które wchodzą choroby. Wycięcie jednej z gałęzi kończy ocieranie i rozluźnia koronę.',
+    inward: 'Środek ma być jasny i przewiewny: liście szybciej schną po deszczu, a światło dociera do gałęzi, które rodzą.',
+    canker: 'Usuniesz całe ognisko infekcji, zanim zarazi inne gałęzie. Wyciętą gałąź najlepiej spalić.',
+    blight: 'Usuniesz bakterie razem z zapasem zdrowego drewna, bo w środku sięgają dalej, niż widać. Gałąź spal, a sekator odkaź przed następnym cięciem.',
+    gum: 'Guma wycieka tam, gdzie choruje drewno pod korą. Cięcie przed tym miejscem usunie cały chory odcinek.',
+    mummy: 'Zaschnięty owoc przechowuje zarodniki brunatnej zgnilizny. Zdejmując go teraz, chronisz tegoroczne owoce.',
+    lean: 'Orzechy z leżącego pędu gniją w trawie i trudno je zebrać. Po wycięciu siła pójdzie w pędy, które rosną w górę.',
+    bigbud: 'W rozdętych pąkach zimują tysiące szpecieli. Wycięte przed wiosną nie rozejdą się po krzewie. Gałązkę spal.',
+  };
+
+  /* Podpowiedzi: co jeszcze warto wyciąć po dotychczasowych cięciach, od najpilniejszego.
+     full = coś zostało, ale nie mieści się już w bezpiecznej granicy na ten rok. */
+  function advise(tree, plan, cuts) {
+    const keep = Sad.keep(tree, cuts), before = Sad.removedFraction(tree, cuts), sun = tree.sim ? Sad.light(tree).of : [];
+    const weight = (c) => { const g = tree.branches[c.b].tag; return g ? Sad.PROBLEMS[g.type].w : 0; };
+    const left = plan.filter((c) => {
+      const g = tree.branches[c.b].tag;
+      return keep[c.b] > c.s + 0.5 && !(g && g.partner != null && keep[g.partner] < g.touch);
+    }).sort((a, b) => weight(b) - weight(a));
+    const out = [];
+    left.forEach((cut) => {
+      const takes = Sad.removedFraction(tree, cuts.concat(cut)) - before;
+      if (before + takes > tree.scenario.limit) return;
+      const g = tree.branches[cut.b].tag, percent = Math.round(takes * 100);
+      const cost = percent < 1 ? T('To cięcie zabierze mniej niż 1% korony.') : T('To cięcie zabierze ok. {0}% korony.', percent);
+      if (g) {
+        const p = Sad.info(tree, g.type), [, spot, how] = GUIDE.find((x) => x[0] === g.type);
+        out.push({ cut, title: p.name, parts: [[T('Po czym poznać'), T(spot)], [T('Gdzie ciąć'), T(how)], [T('Dlaczego warto'), REASON[g.type] ? T(REASON[g.type]) : p.why], [T('Co, jeśli zostawisz'), p.left], [null, cost]] });
+      } else {
+        out.push({ cut, title: T('Drobna gałązka w gęstym miejscu'), parts: [
+          [T('Po czym poznać'), T('Rośnie w zagęszczonej części korony i dostaje ok. {0}% pełnego słońca.', Math.round((sun[cut.b] == null ? 1 : sun[cut.b]) * 100))],
+          [T('Gdzie ciąć'), T(BASE)],
+          [T('Dlaczego warto'), T('Lekkie prześwietlanie co roku wpuszcza światło do środka. Pąki kwiatowe i duże owoce potrzebują co najmniej 30% pełnego słońca.')],
+          [T('Co, jeśli zostawisz'), T('W tym roku nic złego. Bez prześwietlania korona z czasem się zagęści, a plon zacznie skakać co drugi rok.')],
+          [null, cost]] });
+      }
+    });
+    return { list: out, full: left.length > out.length };
+  }
+
+  Object.assign(Sad, { lesson, advise, GUIDE, REASON });
 })();

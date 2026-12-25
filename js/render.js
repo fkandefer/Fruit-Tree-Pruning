@@ -6,7 +6,7 @@
 
   const COL = {
     sky: '#c3cfd0', far: '#9fafa8', mid: '#84968a', grass: '#8c9660', grassDark: '#7a8551', soil: '#7d6a50',
-    good: '#2f7d4a', soso: '#c98a12', bad: '#c23a26', cut: '#d8361f', wood: '#ecd3a2',
+    good: '#2f7d4a', soso: '#c98a12', bad: '#c23a26', cut: '#d8361f', stay: '#2a6fb0', wood: '#ecd3a2',
   };
   const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
   const SKY = hex(COL.sky);
@@ -304,6 +304,37 @@
         if (k < b.len && at.has(b.id)) this.wound(b, k);
       });
       this.mound();
+    }
+    /* Koniec lata: liście na cienkich gałązkach i owoce. count = ile naprawdę jest na drzewie. */
+    summer(count) {
+      const { g, k, tree } = this, sp = tree.species.id, sites = [];
+      const rnd = (n) => { const x = Math.sin(n * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
+      const L = Math.max(2.2, (sp === 'leszczyna' ? 5 : 3.6) * k);
+      const greens = [[72, 104, 52], [92, 126, 60], [112, 146, 74]];
+      let left = 5000;
+      tree.branches.forEach((b) => {
+        if (b.dead || b.burnt || b.parent < 0) return;
+        const gap = b.kind === 'spur' ? b.len : 9;
+        for (let s = b.kind === 'spur' ? b.len : 5, i = 0; s <= b.len && left > 0; s += gap, i++) {
+          if (radiusAt(b, s) > 1.3) continue;
+          left--;
+          const p = this.project(pointAt(b, s)), h = rnd(b.id * 13.7 + i);
+          const f = Math.max(0, Math.min(0.4, 0.14 - (p.d / this.reach) * 0.24));
+          g.fillStyle = fog(greens[Math.floor(h * 3)], f);
+          g.beginPath(); g.ellipse(p.x + (h - 0.5) * L * 2.4, p.y + (rnd(h * 99) - 0.4) * L * 1.8, L, L * 0.55, h * 6.28, 0, TAU); g.fill();
+          const t = b.tag && b.tag.type;
+          if ((b.kind === 'spur' || (sp === 'leszczyna' && s > b.len * 0.5)) && !t) sites.push({ h: rnd(b.id * 3.1 + i * 7), p, f });
+        }
+      });
+      const FRUIT = { jablon: ['#b8331f', '#e2745a', 3.7], grusza: ['#b9a53a', '#e0d27c', 3.8], sliwa: ['#4b3a78', '#8a7ab8', 2], leszczyna: ['#8a5a2b', '#c4935a', 1.6] };
+      const [dark, lightC, size] = FRUIT[sp], r = Math.max(2, size * k);
+      sites.sort((a, b) => a.h - b.h);
+      const n = Math.min(count, 420);
+      for (let i = 0; i < n && sites.length; i++) {
+        const q = sites[i % sites.length], x = q.p.x + (rnd(i + q.h) - 0.5) * r * 2.4, y = q.p.y + r * (0.8 + rnd(i * 2.3));
+        g.fillStyle = dark; g.beginPath(); g.ellipse(x, y, r * (sp === 'grusza' ? 0.8 : 1), r * (sp === 'grusza' ? 1.2 : 1), 0, 0, TAU); g.fill();
+        g.fillStyle = lightC; g.beginPath(); g.arc(x - r * 0.3, y - r * 0.3, r * 0.3, 0, TAU); g.fill();
+      }
     }
     /* Wszystko, co odpada przy danym cięciu, jednym kolorem. */
     overlay(cut, keepNow, style, alpha) {

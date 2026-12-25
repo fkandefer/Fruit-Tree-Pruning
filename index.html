@@ -21,6 +21,7 @@
       <div id="how" class="species" role="group" aria-label="Tryb">
         <button data-how="play" aria-pressed="true">Tnę samodzielnie</button>
         <button data-how="lesson" aria-pressed="false">Pokaż mi, jak ciąć</button>
+        <button data-how="life" aria-pressed="false">Upływ czasu</button>
       </div>
     </div>
     <p id="season" class="season" aria-live="polite"></p>
@@ -61,6 +62,16 @@
     </div>
   </section>
 
+  <section id="advice" class="lesson" aria-label="Podpowiedź cięcia" hidden>
+    <p id="aStep" class="lstep"></p>
+    <div id="aBody" class="lbody" aria-live="polite"></div>
+    <div class="lnav">
+      <button id="aClose" class="btn quiet">Zamknij</button>
+      <button id="aNext" class="btn quiet">Inna</button>
+      <button id="aDo" class="btn main">Tnij tutaj</button>
+    </div>
+  </section>
+
   <div id="tip" class="tip" hidden></div>
   <p id="hint" class="hint"></p>
 
@@ -70,6 +81,7 @@
     <button id="zin" class="btn quiet" aria-label="Przybliż">+</button>
     <button id="zout" class="btn quiet" aria-label="Oddal">−</button>
     <button id="center" class="btn quiet" aria-label="Wyśrodkuj widok" title="Wyśrodkuj widok">⌖</button>
+    <button id="ask" class="btn quiet" aria-pressed="false">Podpowiedź</button>
     <button id="undo" class="btn quiet" disabled>Cofnij</button>
     <button id="done" class="btn main">Gotowe, oceń</button>
   </div>
@@ -89,6 +101,19 @@
       <button id="another" class="btn main">Nowe drzewko</button>
     </div>
   </section>
+
+  <section id="year" class="report year" aria-label="Co przyniósł rok" hidden>
+    <div class="sum">
+      <div class="score"><b id="yCount"></b><span id="yUnit"></span></div>
+      <div><h2 id="yTitle"></h2><p id="ySummary"></p></div>
+    </div>
+    <div id="yList" class="list"></div>
+    <div class="next">
+      <button id="yBack" class="btn quiet">Cofnij czas</button>
+      <button id="yFive" class="btn quiet">5 lat bez cięcia</button>
+      <button id="yNext" class="btn main">Tnij dalej</button>
+    </div>
+  </section>
 </main>
 
 <script src="js/i18n.js"></script>
@@ -96,6 +121,8 @@
 <script src="js/tree.js"></script>
 <script src="js/judge.js"></script>
 <script src="js/lesson.js"></script>
+<script src="js/grow.js"></script>
+<script src="js/fix.js"></script>
 <script src="js/render.js"></script>
 <script src="js/main.js"></script>
 </body>

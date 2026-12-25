@@ -611,5 +611,5 @@
     t.species = Sad.SPECIES.find((s) => s.id === t.scenario.species);
     return t.finish();
   };
-  Object.assign(Sad, { pointAt, dirAt, radiusAt });
+  Object.assign(Sad, { pointAt, dirAt, radiusAt, Tree, GOLD, dirOf, norm, add3 });
 })();

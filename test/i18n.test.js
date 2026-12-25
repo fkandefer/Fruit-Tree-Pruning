@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert');
-['i18n', 'en', 'tree', 'judge', 'lesson'].forEach((f) => require(`../js/${f}.js`));
+['i18n', 'en', 'tree', 'judge', 'lesson', 'grow', 'fix'].forEach((f) => require(`../js/${f}.js`));
 const { Sad } = globalThis;
 const keys = require('./keys.js')();
 const holes = (s) => (s.match(/\{\d\}/g) || []).sort().join();

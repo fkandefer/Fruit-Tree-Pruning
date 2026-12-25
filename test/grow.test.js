@@ -1,0 +1,122 @@
+const test = require('node:test');
+const assert = require('node:assert');
+['i18n', 'en', 'tree', 'judge', 'lesson', 'grow'].forEach((f) => require(`../js/${f}.js`));
+const { Sad } = globalThis;
+const SPECIES = Object.keys(Sad.LIFE);
+const sum = (h) => h.reduce((a, x) => a + x.kg, 0);
+/* Prowadzi roślinę do podanego wieku; plan(stan) zwraca cięcia. */
+function run(sp, seed, to, plan, check) {
+  let st = Sad.growStart(sp, seed);
+  while (st.age <= to && !st.over) { st = Sad.growStep(st, plan(st)); if (check) check(st); }
+  return st;
+}
+
+test('drzewo po każdym roku jest spójne', () => {
+  SPECIES.forEach((sp) => [1, 2, 3].forEach((seed) => [Sad.yearPlan, () => []].forEach((plan) => {
+    run(sp, seed, 20, plan, (st) => {
+      st.tree.branches.forEach((b, i) => {
+        assert.strictEqual(b.id, i);
+        assert.ok(b.parent < i);
+        if (b.parent >= 0) assert.ok(st.tree.branches[b.parent].kids.includes(i));
+        assert.ok(b.len > 0 && b.r0 > 0 && b.r1 > 0 && b.pts.length > 1, `${sp} ${b.kind}`);
+        b.pts.forEach((p) => assert.ok(Number.isFinite(p.x + p.y + p.z)));
+        if (b.tag && b.tag.partner != null) assert.ok(st.tree.branches[b.tag.partner]);
+      });
+      st.events.forEach((e) => { assert.ok(Sad.EVENTS[e.id]); assert.ok(!/undefined|NaN|\{\d/.test(Sad.eventText(e)), e.id); assert.ok(e.branch == null || st.tree.branches[e.branch]); });
+      const h = st.hist[st.hist.length - 1];
+      assert.ok(h.kg >= 0 && Number.isInteger(h.count));
+    });
+  })));
+});
+
+test('ten sam start i te same cięcia dają ten sam wynik, a poprzedni rok się nie zmienia', () => {
+  const st = Sad.growStart('jablon', 4), before = JSON.stringify(st.tree.branches);
+  const a = Sad.growStep(st, Sad.yearPlan(st)), b = Sad.growStep(st, Sad.yearPlan(st));
+  assert.strictEqual(JSON.stringify(a.tree.branches), JSON.stringify(b.tree.branches));
+  assert.strictEqual(JSON.stringify(st.tree.branches), before);
+});
+
+test('wzorcowo cięte drzewo mieści się w plonach ze źródeł', () => {
+  // [gatunek, wiek od, do, kg od, do]: Cummins (jabłoń półkarłowa ok. 6 buszli, grusza od 5 buszli), UMaine (50–80 funtów), Oregon State (ok. 13 kg)
+  [['jablon', 5, 5, 6, 11], ['jablon', 12, 20, 85, 120], ['grusza', 12, 20, 85, 180], ['sliwa', 9, 16, 22, 37], ['leszczyna', 13, 20, 9, 15]].forEach(([sp, a, b, lo, hi]) => {
+    let all = 0, n = 0;
+    for (let seed = 1; seed <= 6; seed++) run(sp, seed, b, Sad.yearPlan).hist.forEach((h) => { if (h.age >= a) { all += h.kg; n++; } });
+    assert.ok(all / n >= lo && all / n <= hi, `${sp} ${a}–${b}: ${all / n}`);
+  });
+});
+
+test('coroczne skracanie gałęzi obniża plon młodej jabłoni jak w doświadczeniu (15–18%)', () => {
+  let free = 0, headed = 0;
+  for (let seed = 1; seed <= 20; seed++) {
+    free += sum(run('jablon', seed, 8, () => []).hist);
+    headed += sum(run('jablon', seed, 8, (st) => (st.age < 2 || st.age > 7 ? [] : st.tree.branches.filter((b) => b.parent === 0 && b.kind === 'limb' && !b.dead && b.len > 25).map((b) => ({ b: b.id, s: b.len * 0.88 })))).hist);
+  }
+  const loss = 1 - headed / free;
+  assert.ok(loss > 0.1 && loss < 0.22, String(loss));
+});
+
+test('niecięte rodzi szybciej, ale po latach przegrywa z ciętym', () => {
+  SPECIES.filter((s) => s !== 'leszczyna').forEach((sp) => {
+    let early = 0, late = 0;
+    for (let seed = 1; seed <= 8; seed++) {
+      const start = Sad.LIFE[sp].age, wild = run(sp, seed, 20, () => []).hist, model = run(sp, seed, 20, Sad.yearPlan).hist;
+      const part = (h, a, b) => sum(h.filter((x) => x.age >= a && x.age <= b));
+      early += part(wild, start, start + 1) - part(model, start, start + 1);
+      late += part(model, 12, 20) - part(wild, 12, 20);
+    }
+    assert.ok(early >= 0, `${sp} początek ${early}`);
+    assert.ok(late > 0, `${sp} później ${late}`);
+  });
+});
+
+test('im mocniejsze cięcie, tym więcej wilków', () => {
+  let light = 0, hard = 0;
+  for (let seed = 1; seed <= 15; seed++) {
+    const st = run('jablon', seed, 9, Sad.yearPlan);
+    const limbs = st.tree.branches.filter((b) => b.parent === 0 && b.kind === 'limb' && !b.tag && b.len > 45);
+    const water = (n) => Sad.growStep(st, limbs.slice(-n).map((b) => ({ b: b.id, s: b.collar }))).tree.branches.filter((b) => b.tag && b.tag.type === 'water' && b.age === 1).length;
+    light += water(1); hard += water(8);
+  }
+  assert.ok(hard > light * 1.5, `${light} ${hard}`);
+});
+
+test('ścięcie pnia kończy grę', () => {
+  const st = Sad.growStep(Sad.growStart('jablon', 1), [{ b: 0, s: 40 }]);
+  assert.ok(st.over);
+  assert.ok(st.events.some((e) => e.id === 'dead'));
+});
+
+test('symulacja rusza z każdego wieku do wyboru', () => {
+  Sad.SCENARIOS.forEach((s) => [1, 2, 3].forEach((seed) => {
+    let me = Sad.growStart(s.id, seed), wild = me;
+    assert.strictEqual(me.age, Sad.START[s.id]);
+    for (let i = 0; i < 8; i++) {
+      const plan = Sad.yearPlan(me);
+      assert.ok(Sad.removedFraction(me.tree, plan) <= me.tree.scenario.limit, s.id);
+      me = Sad.growStep(me, plan); wild = Sad.growStep(wild, []);
+      assert.ok(!me.over && !wild.over, s.id);
+    }
+    const kg = (st) => sum(st.hist.slice(-4));
+    assert.ok(kg(me) > 0, s.id);
+    if (Sad.START[s.id] >= 8) assert.ok(kg(me) > kg(wild) * 0.9, `${s.id}#${seed} ${kg(me)} ${kg(wild)}`);
+    if (Sad.START[s.id] > 5) assert.ok(!me.events.concat(wild.events).some((e) => e.id === 'first'));
+  }));
+});
+
+test('podpowiedzi prowadzą do dobrego cięcia i mieszczą się w granicy', () => {
+  Sad.SCENARIOS.forEach((s) => [1, 2, 3, 4].forEach((seed) => [false, true].forEach((sim) => {
+    const st = sim ? Sad.growStep(Sad.growStart(s.id, seed), []) : null;
+    const tree = sim ? st.tree : Sad.generate(s.id, seed), plan = sim ? Sad.yearPlan(st) : Sad.ideal(tree), cuts = [];
+    for (let i = 0; i < 200; i++) {
+      const a = Sad.advise(tree, plan, cuts).list[0];
+      if (!a) break;
+      a.parts.forEach((p) => assert.ok(p[1] && !/undefined|NaN|\{\d/.test(p[1])));
+      cuts.push(a.cut);
+    }
+    const r = Sad.judge(tree, cuts);
+    assert.strictEqual(Sad.advise(tree, plan, cuts).list.length, 0);
+    assert.ok(r.removed <= tree.scenario.limit, s.id);
+    assert.ok(!r.items.some((i) => i.verdict === 'bad'), `${s.id}#${seed} ${r.items.filter((i) => i.verdict === 'bad').map((i) => i.title)}`);
+    if (!sim) assert.strictEqual(r.score, 100);
+  })));
+});

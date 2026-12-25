@@ -87,7 +87,7 @@ h1 { margin: 0 0 .3em; font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1.05;
 #lNav { border-bottom: 1px solid #cfc6aa; }
 #lEnd { border-top: 1px solid #cfc6aa; }
 .lnav .btn { flex: 1; padding: 9px 6px; }
-.learning #undo, .learning #done { display: none; }
+.learning #undo, .learning #done, .learning #ask { display: none; }
 
 /* ocena */
 .report { position: absolute; top: 58px; right: 0; bottom: 0; width: min(430px, 44vw); background: var(--cream); display: flex; flex-direction: column; }
@@ -126,7 +126,9 @@ h1 { margin: 0 0 .3em; font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1.05;
   .who strong { font-size: .92rem; }
   .gauge { width: 112px; font-size: .76rem; }
   .help { left: 10px; top: 68px; width: min(270px, 74vw); }
-  .tools { width: calc(100vw - 16px); justify-content: center; gap: 4px; }
+  .tools { width: calc(100vw - 16px); justify-content: center; gap: 4px; flex-wrap: wrap; }
+  #ask, #undo, #done { flex: 1 1 28%; }
+  .hint { bottom: 126px; }
   .tools .btn { padding: 9px 8px; min-width: 32px; }
   .learning .tools { display: none; }
   .lesson { left: 0; right: 0; top: auto; bottom: 0; width: auto; height: 42%; max-height: none; border-radius: 0; }
@@ -138,3 +140,38 @@ h1 { margin: 0 0 .3em; font-size: clamp(2rem, 4.6vw, 3.4rem); line-height: 1.05;
   .modes { margin: 0 14px 6px; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* upływ czasu */
+.year .score { min-width: 92px; }
+.year .score b { font-size: 2.5rem; }
+.year .next .btn { padding: 9px 8px; }
+#advice .lnav { border-top: 1px solid #cfc6aa; }
+#ask[aria-pressed=true] { background: var(--cream); color: var(--ink); }
+.meta { display: block; font-size: .8rem !important; color: #5c5a45; }
+.chart { position: relative; margin: 4px 0 6px; }
+.chart svg { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.chart text { font-size: 11px; fill: #5c5a45; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: .85rem; margin: 0 0 4px; }
+.legend i { display: inline-block; width: 16px; height: 0; border-top: 3px solid var(--c); margin-right: 6px; vertical-align: middle; }
+.chart output { position: absolute; top: 0; pointer-events: none; background: var(--ink); color: var(--cream); font-size: .8rem; line-height: 1.35; padding: 5px 8px; border-radius: 4px; white-space: nowrap; }
+.year details { font-size: .88rem; margin: 6px 0; }
+.year summary { cursor: pointer; padding: 4px 0; }
+.year table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.year th, .year td { text-align: right; padding: 3px 6px; border-top: 1px solid #cfc6aa; }
+.year th:first-child, .year td:first-child { text-align: left; }
+.year details a { color: #1f4f80; }
+.year details ul { padding-left: 1.1em; margin: 4px 0; }
+@media (max-width: 760px) {
+  .advising .tools { display: none; }
+  .year .score b { font-size: 1.9rem; }
+  #how button { font-size: .84rem; white-space: normal; line-height: 1.15; }
+}
+
+/* co zrobić inaczej: rozwija się pod klikniętym wpisem */
+.item .more { color: #1f4f80; font-size: .85rem; }
+.item .fix { display: none; margin-top: 8px; padding: 8px 10px; background: var(--cream); border-radius: 4px; }
+.item.on .fix { display: block; }
+.item.on .more { display: none; }
+.item .fix b { font-size: .92rem; }
+.item .fix .key { font-size: .82rem; }
+.item .fix .key::before { content: ""; display: inline-block; width: 11px; height: 11px; margin-right: 6px; border-radius: 2px; background: var(--k); }

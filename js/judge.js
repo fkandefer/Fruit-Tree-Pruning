@@ -259,6 +259,7 @@
       if (pos.at === 'base') return res('soso', T('Prześwietlenie drobnym cięciem'), T('Ani błąd, ani konieczność. Ten pęd rósł płasko i za 2–3 lata by owocował. Kilka takich cięć w gęstym miejscu nie szkodzi.'), { flaw: false });
       return bad(T('Skrócony pęd jednoroczny'), T('Skracanie zdrowych przyrostów pobudza wzrost i opóźnia owocowanie. Zostaw taki pęd w całości albo wytnij go u nasady.'));
     }
+    if (tree.sim && pos.at === 'base' && b.r0 < 0.7 && b.kind === 'limb') return res('soso', T('Prześwietlenie drobnym cięciem'), T('Drobna boczna gałązka. Parę takich cięć w gęstym miejscu wpuszcza światło, ale każde zabiera też trochę pąków kwiatowych.'), { flaw: false });
     if (pos.at === 'lateral') return res('soso', T('Skrócenie na odgałęzienie'), T('Technicznie poprawne, bo boczny pęd przejmie wzrost, ale ta gałąź była zdrowa i nie wymagała skracania.'));
     if (pos.at === 'base') {
       if (b.kind === 'stem') return bad(T('Wycięty zdrowy pęd szkieletowy'), T('Był młody, mocny i rósł na zewnątrz. To takie pędy dają najwięcej orzechów, więc wycina się najstarsze, a nie te.'));
@@ -300,7 +301,9 @@
     const sumW = (l) => l.reduce((a, b) => a + PROBLEMS[b.tag.type].w, 0);
     const need = sumW(problems) - sumW(spared);
     // Oszczędzone wilki nie dają punktów za bezczynność: liczą się tylko przy realnej pracy.
-    let score = need ? (100 * (need - sumW(missed))) / need : 100;
+    // W symulacji zaległości z wielu lat nie mieszczą się w jednym cięciu: kto doszedł do granicy, resztę ma prawo zostawić.
+    const full = !!tree.sim && removed > limit - 0.12;
+    let score = need && !full ? (100 * (need - sumW(missed))) / need : 100;
     items.forEach((i) => {
       if (i.verdict === 'bad') score -= 4 + Math.min(30, i.healthy * 120);
       else if (i.verdict === 'soso' && i.flaw) score -= 2;
@@ -315,25 +318,37 @@
     score = Math.max(0, Math.min(100, Math.round(score)));
 
     return {
-      items, score, removed, limit, over, fatal, spared, short,
+      items, score, removed, limit, over, fatal, full, spared, short,
       corrected: allCuts.length - cuts.length,
       total: problems.length - spared.length, solved: problems.length - spared.length - missed.length,
       missed: missed.map((b) => ({ b: b.id, title: info(tree, b.tag.type).name, text: info(tree, b.tag.type).left })),
     };
   }
 
+  /* Właściwe miejsce cięcia dla gałęzi z problemem. */
+  function rightCut(tree, b) {
+    const t = b.tag;
+    if (t.zone) return { b: b.id, s: t.ideal };
+    if (t.type === 'droop') { const r = tree.branches[t.rep]; return { b: b.id, s: r.s0 + r.r0 + 0.5 }; }
+    return { b: b.id, s: b.collar };
+  }
   /* Wzorcowe cięcie: każdy problem usunięty we właściwym miejscu. */
   function ideal(tree) {
-    const cuts = tree.branches.filter((b) => b.tag).map((b) => {
-      const t = b.tag;
-      if (t.zone) return { b: b.id, s: t.ideal };
-      if (t.type === 'droop') { const r = tree.branches[t.rep]; return { b: b.id, s: r.s0 + r.r0 + 0.5 }; }
-      return { b: b.id, s: b.collar };
-    });
+    const cuts = tree.branches.filter((b) => b.tag).map((b) => rightCut(tree, b));
     const spareOf = tree.scenario.spare || { type: '', n: 0 };
     let spare = spareOf.n;
     return effective(tree, cuts.filter((c) => !(tree.branches[c.b].tag.type === spareOf.type && spare-- > 0)));
   }
 
-  Object.assign(Sad, { PROBLEMS, LOCAL, info, keep, effective, removedFraction, place, judge, ideal, label, cm });
+  /* Wzorzec na jeden rok: najpilniejsze cięcia, dopóki mieszczą się w bezpiecznej granicy. */
+  function plan(tree) {
+    const w = (c) => PROBLEMS[tree.branches[c.b].tag.type].w;
+    const out = [];
+    ideal(tree).sort((a, b) => w(b) - w(a)).forEach((c) => {
+      if (removedFraction(tree, out.concat(c)) < tree.scenario.limit - 0.03) out.push(c);
+    });
+    return effective(tree, out);
+  }
+
+  Object.assign(Sad, { mass, plan, rightCut, PROBLEMS, LOCAL, info, keep, effective, removedFraction, place, judge, ideal, label, cm });
 })();

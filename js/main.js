@@ -85,7 +85,7 @@
     s.append(b, m); el.append(c, s); $('row').append(el);
     const view = new Sad.View(c), seed = newSeed();
     view.setTree(Sad.generate(sc.id, seed));
-    el.onclick = () => (how === 'lesson' ? startLesson : open)(sc.id, seed);
+    el.onclick = () => ({ play: open, lesson: startLesson, life: openLife }[how](sc.id, seed));
     return { view, el, label };
   }
   function drawStart() {
@@ -104,13 +104,20 @@
   /* ---------- cięcie ---------- */
   const view = new Sad.View($('stage'));
   let tree, id, seed, cuts, hover, falling, report, mode, sel, idealCuts, lesson = null, run = 0;
+  let life = null, season = null, advice = null;
+  let fixes = {}, detail = null; // „co zrobić inaczej” dla każdego wpisu i to, co teraz widać na drzewie // tryb „Upływ czasu”
 
   function open(newId, newSeedValue) {
     id = newId; seed = newSeedValue; run++; lesson = null; spin = null;
     $('lesson').hidden = true; $('play').classList.remove('learning');
-    tree = Sad.generate(id, seed);
-    cuts = []; hover = null; falling = []; report = null; mode = 'mine'; sel = null;
-    $('start').hidden = true; $('play').hidden = false; $('report').hidden = true;
+    life = null;
+    enter(Sad.generate(id, seed));
+  }
+  function enter(newTree) {
+    tree = newTree;
+    cuts = []; hover = null; falling = []; report = null; season = null; advice = null; mode = 'mine'; sel = null; detail = null; fixes = {};
+    $('start').hidden = true; $('play').hidden = false; $('report').hidden = $('year').hidden = true;
+    $('showMe').hidden = !!life; $('advice').hidden = true; $('play').classList.remove('advising'); $('ask').setAttribute('aria-pressed', false);
     $('tools').hidden = $('help').hidden = false;
     labels();
     $('lim').style.left = tree.scenario.limit * 100 * GAUGE + '%';
@@ -128,7 +135,8 @@
   function hint(t) { hinted = t; $('hint').textContent = t && T(t); }
   function labels() {
     const sc = tree.scenario;
-    $('treeName').textContent = T(sc.name); $('treeAge').textContent = `${T(tree.species.name)}, ${T(sc.age)}`;
+    $('treeName').textContent = T(sc.name); $('treeAge').textContent = `${T(tree.species.name)}, ${life ? Sad.years(life.now.me.age) : T(sc.age)}`;
+    $('done').textContent = T(life ? 'Rok później' : 'Gotowe, oceń');
     $('brief').textContent = T(sc.brief);
     $('tips').replaceChildren(...sc.tips.map((t) => { const li = document.createElement('li'); li.textContent = T(t); return li; }));
     $('lim').title = T('Bezpieczna granica na jeden rok');
@@ -136,16 +144,18 @@
   /* Zmiana języka w trakcie gry: cięcia zostają, podmieniają się tylko teksty. */
   function relabel() {
     labels(); hint(hinted); $('tip').hidden = true;
+    if (season) showYear();
+    if (advice) showAdvice(advice.i);
     if (report) { const keepMode = mode; showReport(); setMode(keepMode); }
     if (lesson) { lesson.steps = Sad.lesson(tree); showAuto(); step(lesson.i); }
   }
 
   function inset() {
-    if (lesson && small.matches) return { t: 62, r: 10, b: view.h * 0.42 + 6, l: 10 };
-    if (report) return small.matches ? { t: 62, r: 0, b: view.h * 0.54, l: 0 } : { t: 64, r: Math.min(430, view.w * 0.44), b: 10, l: 0 };
+    if ((lesson || advice) && small.matches) return { t: 62, r: 10, b: view.h * 0.42 + 6, l: 10 };
+    if (report || season) return small.matches ? { t: 62, r: 0, b: view.h * 0.54, l: 0 } : { t: 64, r: Math.min(430, view.w * 0.44), b: 10, l: 0 };
     // równe marginesy: drzewo stoi na środku ekranu, a ściąga go nie zasłania
-    const side = small.matches ? 10 : lesson ? Math.min(324, view.w * 0.3) : Math.min(290, view.w * 0.2);
-    return { t: 66, r: side, b: 104, l: side };
+    const side = small.matches ? 10 : lesson || advice ? Math.min(324, view.w * 0.3) : Math.min(290, view.w * 0.2);
+    return { t: 66, r: side, b: small.matches ? 150 : 104, l: side };
   }
   function refresh() {
     const f = Sad.removedFraction(tree, cuts);
@@ -173,9 +183,18 @@
     v.background(); v.ground();
     const shown = report && mode === 'ideal' ? idealCuts : report ? Sad.effective(tree, cuts) : cuts;
     const keep = Sad.keep(tree, shown);
-    if (report && mode === 'mine') report.items.forEach((i, n) => v.overlay(i.cut, null, Sad.COL[i.verdict], sel === 'c' + n ? 0.85 : 0.3));
+    if (report && mode === 'mine' && !detail) report.items.forEach((i, n) => v.overlay(i.cut, null, Sad.COL[i.verdict], sel === 'c' + n ? 0.85 : 0.3));
     v.drawTree(keep, shown);
     if (report && mode === 'mine') drawReport(keep);
+    if (season) {
+      if (season.scene === 'after') v.summer(season.over ? 0 : season.harvest.count);
+      if (detail) drawFix(keep);
+    }
+    const tipCut = advice && advice.now && advice.now.cut;
+    if (tipCut) {
+      v.overlay(tipCut, keep, Sad.COL.good, calm.matches ? 0.6 : 0.5 - 0.3 * Math.cos((now - advice.lit) / 380));
+      v.blade(tree.branches[tipCut.b], tipCut.s, Sad.COL.good);
+    }
     if (lesson && lesson.glow) {
       g.save(); g.globalAlpha = 0.8; g.lineCap = 'round';
       lesson.glow.forEach((n) => { const b = tree.branches[n]; if (keep[n] > 0) v.line(v.path(b, b.collar, Math.min(keep[n], b.len)), Sad.COL.good, 0.9, 3, 0, 0); });
@@ -193,11 +212,21 @@
       g.save(); g.translate(0, t * t * v.h * 0.5);
       v.overlay(f.cut, f.keep, '#5b4334', 1 - t); g.restore();
     });
-    if (falling.length || spin || (lesson && hover && !calm.matches)) paint();
+    if (falling.length || spin || ((lesson && hover || tipCut) && !calm.matches)) paint();
+  }
+  /* Niebieskie miało zostać, zielone było do wycięcia, czerwona kreska to Twoje cięcie. */
+  function drawFix(keep) {
+    const v = view, d = detail;
+    d.mark.forEach((c) => v.overlay(c, null, Sad.COL.soso, 0.85));
+    d.stay.forEach((c) => v.overlay(c, null, Sad.COL.stay, 0.85));
+    d.cut.forEach((c) => v.overlay(c, null, Sad.COL.good, 0.8));
+    d.mine.forEach((c) => v.blade(tree.branches[c.b], c.s, Sad.COL.cut));
+    d.cut.forEach((c) => v.blade(tree.branches[c.b], c.s, Sad.COL.good));
   }
   function drawReport(keep) {
     const v = view;
-    report.missed.forEach((m, n) => {
+    if (detail) drawFix(keep);
+    else report.missed.forEach((m, n) => {
       const b = tree.branches[m.b], on = sel === 'm' + n;
       const from = b.tag.zone ? b.tag.zone[1] : b.tag.site != null ? Math.min(b.tag.site, keep[b.id]) : 0;
       v.g.save(); v.g.setLineDash([7, 6]); v.g.lineCap = 'butt'; v.g.globalAlpha = on ? 1 : 0.75; v.g.strokeStyle = '#7a2b8a'; v.g.lineWidth = on ? 5 : 3;
@@ -231,7 +260,7 @@
   function aim(p, tol) {
     if (lesson) return paint();
     view.layout(inset());
-    const h = report ? null : view.pick(p.x, p.y, Sad.keep(tree, cuts), tol);
+    const h = report || season ? null : view.pick(p.x, p.y, Sad.keep(tree, cuts), tol);
     hover = h;
     stage.classList.toggle('aim', !!h);
     const tip = $('tip');
@@ -262,6 +291,7 @@
     if (!calm.matches) falling.push({ cut: h, keep: Sad.keep(tree, cuts), t0: performance.now() });
     cuts.push(h); hover = null; touchAim = null; $('tip').hidden = true; hint('');
     refresh();
+    if (advice) showAdvice(advice.i);
   }
 
   stage.addEventListener('pointerdown', (e) => {
@@ -297,6 +327,7 @@
     pointers.delete(e.pointerId); pinch = 0;
     stage.classList.remove('pan');
     if (!tap || lesson || button !== 0) return;
+    if (season) return;
     if (report) {
       if (mode !== 'mine') return;
       const near = markers().map((m) => ({ m, d: Math.hypot(m.p.x - p.x, m.p.y - p.y) })).sort((a, b) => a.d - b.d)[0];
@@ -334,7 +365,7 @@
   $('zout').onclick = () => zoomBtn(1 / 1.4);
   $('center').onclick = () => { unaim(); spin = null; view.reset(); paint(); };
   $('undo').onclick = undo;
-  function undo() { if (report || lesson || !cuts.length) return; cuts.pop(); falling = []; hover = null; refresh(); }
+  function undo() { if (report || season || lesson || !cuts.length) return; cuts.pop(); falling = []; hover = null; refresh(); if (advice) showAdvice(0); }
   addEventListener('keydown', (e) => {
     if ($('play').hidden) return;
     if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(); }
@@ -342,6 +373,38 @@
     else if (e.key === 'ArrowLeft') turn((spin ? spin.to : view.yaw) - 0.35);
     else if (e.key === 'ArrowRight') turn((spin ? spin.to : view.yaw) + 0.35);
   });
+
+  /* ---------- podpowiedź: jedno cięcie i jego uzasadnienie ---------- */
+  $('ask').onclick = () => (advice ? closeAdvice() : openAdvice());
+  $('aClose').onclick = closeAdvice;
+  $('aNext').onclick = () => showAdvice(advice.i + 1);
+  $('aDo').onclick = () => doCut(advice.now.cut);
+  function openAdvice() {
+    advice = { plan: life ? Sad.yearPlan(life.now.me) : Sad.ideal(tree), i: 0, now: null, lit: 0 };
+    $('play').classList.add('advising'); $('ask').setAttribute('aria-pressed', true);
+    $('help').hidden = true; $('advice').hidden = false; hint('');
+    showAdvice(0);
+  }
+  function closeAdvice() {
+    advice = null;
+    $('play').classList.remove('advising'); $('ask').setAttribute('aria-pressed', false);
+    $('advice').hidden = true; $('help').hidden = false;
+    camera();
+  }
+  function showAdvice(i) {
+    const { list, full } = Sad.advise(tree, advice.plan, cuts), h = document.createElement('h2');
+    advice.i = list.length ? i % list.length : 0;
+    advice.now = list[advice.i] || null; advice.lit = performance.now();
+    const a = advice.now;
+    $('aStep').textContent = a ? T('Podpowiedź {0} z {1}', advice.i + 1, list.length) : T('Podpowiedź');
+    h.textContent = a ? a.title : full ? T('Na ten rok wystarczy') : T('Nic więcej nie trzeba');
+    const parts = a ? a.parts : [[null, full
+      ? T('Zostało jeszcze coś do zrobienia, ale następne cięcie przekroczyłoby bezpieczną granicę. Resztę odłóż na kolejną zimę, inaczej drzewo odpowie wilkami.')
+      : T('Nie widać już cięć, które wyraźnie pomogą. Każde następne zabierałoby zdrowe drewno i przyszłe owoce.')]];
+    $('aBody').replaceChildren(h, ...parts.map(para)); $('aBody').scrollTop = 0;
+    $('aDo').disabled = !a; $('aNext').disabled = list.length < 2;
+    camera(a && a.cut);
+  }
 
   /* ---------- pokaz krok po kroku ---------- */
   const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -449,7 +512,21 @@
     el.onclick = () => select(key);
     return el;
   }
-  $('done').onclick = showReport;
+  /* Wpis z odpowiedzią na pytanie „co zrobić inaczej”: rozwija się i pokazuje to na drzewie. */
+  function fixable(key, mark, color, title, text, fix) {
+    const el = item(key, mark, color, title, text), box = el.querySelector('div');
+    fixes[key] = fix;
+    const span = (cls, t) => { const s = document.createElement('span'); s.className = cls; s.textContent = t; return s; };
+    const f = span('fix', ''), h = document.createElement('b');
+    h.textContent = T('Co zrobić inaczej'); f.append(h, fix.text);
+    [['cut', 'good', T('Tu ciąć')], ['stay', 'stay', T('To powinno zostać')], ['mine', 'cut', T('Twoje cięcie')]].forEach(([k, col, name]) => {
+      if (!fix[k].length) return;
+      const s = span('key', name); s.style.setProperty('--k', Sad.COL[col]); f.append(s);
+    });
+    box.append(span('more', fix.cut.length || fix.stay.length ? T('Pokaż, co zrobić inaczej') : T('Pokaż na drzewie')), f);
+    return el;
+  }
+  $('done').onclick = () => (life ? pass(cuts, 1) : showReport());
   function showReport() {
     report = Sad.judge(tree, cuts);
     idealCuts = Sad.ideal(tree);
@@ -458,19 +535,20 @@
     $('score').textContent = r.score; $('grade').textContent = grade(r);
     $('summary').textContent = T('Rozwiązane problemy: {0} z {1}. Zdjęte {2}% korony, bezpieczna granica to ok. {3}%.', r.solved, r.total, Math.round(r.removed * 100), Math.round(r.limit * 100));
     const note = (t, bad) => { const p = document.createElement('p'); p.className = 'note' + (bad ? ' bad' : ''); p.textContent = t; out.push(p); };
-    if (r.over > 0 && !r.fatal) note(T('Za dużo naraz. Korzenie zostały te same, więc cała ich siła pójdzie w nieliczne pąki i latem wystrzeli las wilków. Resztę lepiej rozłożyć na kolejne lata.'), true);
+    fixes = {}; detail = null;
+    if (r.over > 0 && !r.fatal) out.push(fixable('o', '!', 'var(--bad)', T('Za dużo naraz'), T('Korzenie zostały te same, więc cała ich siła pójdzie w nieliczne pąki i latem wystrzeli las wilków. Resztę lepiej rozłożyć na kolejne lata.'), Sad.fix.tooMuch(tree, r)));
     const group = (v, head) => {
       const l = r.items.map((i, n) => [i, n]).filter(([i]) => i.verdict === v);
       if (!l.length) return;
       const h = document.createElement('h3'); h.textContent = `${head} (${l.length})`; out.push(h);
-      l.forEach(([i, n]) => out.push(item('c' + n, n + 1, `var(--${v})`, i.title, i.text)));
+      l.forEach(([i, n]) => out.push(fixable('c' + n, n + 1, `var(--${v})`, i.title, i.text, Sad.fix.item(tree, i))));
     };
     group('bad', T('Złe cięcia')); group('soso', T('Ujdzie')); group('good', T('Dobre cięcia'));
     if (r.missed.length) {
       const h = document.createElement('h3'); h.textContent = T('Przeoczone ({0})', r.missed.length); out.push(h);
-      r.missed.forEach((m, n) => out.push(item('m' + n, '!', '#7a2b8a', m.title, m.text)));
+      r.missed.forEach((m, n) => out.push(fixable('m' + n, '!', '#7a2b8a', m.title, m.text, Sad.fix.missed(tree, m))));
     } else if (!r.fatal) note(T('Nic nie zostało przeoczone.'));
-    if (r.short > 0 && r.items.length) note(T('Zabrakło odrostów na wymianę: powinny zostać {0}. Bez nich nie będzie czym zastąpić starzejących się pędów.', tree.scenario.spare.n));
+    if (r.short > 0 && r.items.length) out.push(fewSprouts(tree, r));
     else if (tree.isBush && r.spared.length && r.items.length) note(T('Zostawione odrosty to dobry ruch: za kilka lat zastąpią najstarsze pędy.'));
     else if (r.spared.length && r.items.length) note(T('Na drzewie: {0}. Przy odmładzaniu to w porządku: da się je przygiąć i zrobić z nich nowe gałęzie.', plural(r.spared.length, 'zostawiony wilk', 'zostawione wilki', 'zostawionych wilków')));
     if (r.corrected) note(T('{0} późniejszym, bliżej nasady: liczy się tylko efekt końcowy.', plural(r.corrected, 'cięcie poprawione', 'cięcia poprawione', 'cięć poprawionych')));
@@ -479,23 +557,29 @@
     stage.classList.remove('aim');
     view.reset(); setMode('mine');
   }
+  const fewSprouts = (t, r) => fixable('s', '!', 'var(--bad)', T('Zabrakło odrostów na wymianę'), T('Powinny zostać {0}. Bez nich nie będzie czym zastąpić starzejących się pędów.', t.scenario.spare.n), Sad.fix.tooFew(t, r));
   function setMode(m) {
     mode = m;
+    if (m !== 'mine') { sel = null; detail = null; document.querySelectorAll('.item.on').forEach((e) => e.classList.remove('on')); }
     document.querySelectorAll('.modes button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.mode === m));
     paint();
   }
   document.querySelectorAll('.modes button').forEach((b) => (b.onclick = () => setMode(b.dataset.mode)));
   /* Wybór z listy obraca drzewo tak, by miejsce cięcia było z przodu i z boku pnia. */
   function select(key, fromTree) {
-    sel = key;
+    // drugie kliknięcie zwija wpis
+    if (!fromTree && sel === key) key = null;
+    sel = key; detail = (key && fixes[key]) || null;
+    if (season) scene(detail ? detail.scene : 'after');
     document.querySelectorAll('.item').forEach((e) => {
       const on = e.dataset.key === key;
       e.classList.toggle('on', on);
       if (on && fromTree) e.scrollIntoView({ block: 'nearest', behavior: calm.matches ? 'auto' : 'smooth' });
     });
-    if (mode !== 'mine') setMode('mine');
-    if (fromTree) return paint();
-    const b = tree.branches[key[0] === 'c' ? report.items[+key.slice(1)].cut.b : report.missed[+key.slice(1)].b];
+    if (report && mode !== 'mine') setMode('mine');
+    const spot = detail && (detail.cut[0] || detail.stay[0] || detail.mine[0] || detail.mark[0]);
+    if (fromTree || !spot) return paint();
+    const b = tree.branches[spot.b];
     const a = b.pts[b.pts.length - 1];
     if (Math.hypot(a.x, a.z) < 5) return paint();
     // yaw, przy którym czubek gałęzi patrzy w prawo i lekko do widza
@@ -505,7 +589,163 @@
   }
   $('retry').onclick = () => open(id, seed);
   $('another').onclick = () => open(id, newSeed());
-  $('back').onclick = () => { run++; lesson = null; $('play').hidden = true; $('start').hidden = false; tree = null; drawStart(); };
+  $('back').onclick = () => { run++; lesson = null; life = null; season = null; $('play').hidden = true; $('start').hidden = false; tree = null; drawStart(); };
+
+  /* ---------- upływ czasu ---------- */
+  function openLife(newId, newSeedValue) {
+    id = newId; seed = newSeedValue; run++; lesson = null; spin = null;
+    $('lesson').hidden = true; $('play').classList.remove('learning');
+    const now = Sad.lifeStart(id, seed);
+    life = { now, past: [] };
+    enter(now.me.tree);
+  }
+  /* Mija n lat: pierwsza zima z podanymi cięciami, następne bez cięcia. */
+  function pass(yearCuts, n) {
+    life.past.push({ now: life.now, cuts: yearCuts });
+    const events = [];
+    let first = null;
+    for (let i = 0; i < n && !life.now.me.over; i++) {
+      life.now = Sad.lifeStep(life.now, i ? [] : yearCuts);
+      const me = life.now.me;
+      if (!i) first = me.rep;
+      // po kilku latach gałąź mogła dostać inny numer, więc wskazujemy tylko te z ostatniego roku
+      events.forEach((e) => (e.branch = null));
+      me.events.forEach((e) => { const j = events.findIndex((x) => x.id === e.id); if (j >= 0) events.splice(j, 1); events.push(Object.assign({}, e)); });
+    }
+    const me = life.now.me, yaw = view.yaw, was = life.past[life.past.length - 1].now.me;
+    enter(me.tree); view.yaw = yaw;
+    const rank = { bad: 0, soso: 1, good: 2 };
+    events.sort((a, b) => rank[Sad.EVENTS[a.id][0]] - rank[Sad.EVENTS[b.id][0]]);
+    season = { scene: 'after', before: { tree: was.tree, rep: first, cuts: yearCuts, age: was.age }, events, rep: first, n, harvest: me.hist[me.hist.length - 1], over: events.some((e) => e.id === 'dead') };
+    showYear();
+  }
+  /* Panel roku pokazuje albo drzewo po roku, albo to z chwili cięcia. */
+  function scene(name) {
+    if (season.scene === name) return;
+    season.scene = name;
+    const old = name === 'before', yaw = view.yaw;
+    tree = old ? season.before.tree : life.now.me.tree;
+    cuts = old ? season.before.cuts : [];
+    spin = null; view.setTree(tree); view.yaw = yaw;
+    $('treeAge').textContent = `${T(tree.species.name)}, ${Sad.years(old ? season.before.age : life.now.me.age)}`;
+    hint(old ? HINT_BEFORE : '');
+    refresh();
+  }
+  const HINT_BEFORE = 'Drzewo z poprzedniej zimy, tuż po Twoim cięciu.';
+  const num = (x, d) => x.toLocaleString(Sad.lang === 'pl' ? 'pl-PL' : 'en-GB', { maximumFractionDigits: d == null ? (x < 10 ? 1 : 0) : d });
+  const kg = (x) => num(x) + ' kg';
+  const SERIES = [['me', '#b8331f', 'Twoje'], ['model', '#2a6fb0', 'Cięte wzorcowo'], ['wild', '#9a6a00', 'Nigdy niecięte']];
+  function showYear() {
+    if (sel) { sel = null; detail = null; scene('after'); }
+    fixes = {};
+    const me = life.now.me, h = season.harvest, out = [], none = T('jeszcze bez owoców');
+    hint(''); $('tip').hidden = true;
+    const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
+    $('yCount').textContent = num(h.count, 0); $('yUnit').textContent = T(tree.species.fruit);
+    $('yTitle').textContent = T('Sezon {0}: {1}', h.age, h.kg < 0.05 ? none : kg(h.kg));
+    $('ySummary').textContent = (h.count ? T('Średnio {0} g sztuka.', num(h.grams)) + ' ' : '')
+      + T('Razem od początku: Twoje {0}, cięte wzorcowo {1}, nigdy niecięte {2}.', kg(me.total), kg(life.now.model.total), kg(life.now.wild.total));
+    const head = (t) => out.push(el('h3', t));
+    if (me.over) { const p = el('p', season.over ? T('Cofnij rok i spróbuj inaczej.') : T('Drzewo doszło do końca symulacji. Możesz cofnąć rok albo wrócić do sadu i zacząć od nowej sadzonki.'), 'note' + (season.over ? ' bad' : '')); out.push(p); }
+
+    head(T('Do czego to doprowadziło'));
+    season.events.forEach((e, n) => {
+      const [tone, title, , src] = Sad.EVENTS[e.id];
+      const it = fixable('e' + n, tone === 'good' ? '✓' : tone === 'bad' ? '!' : '•', `var(--${tone})`, T(title), Sad.eventText(e), Sad.fix.event(e, season.before, me));
+      const meta = [season.n > 1 ? T('Sezon {0}', e.year) : '', src ? T('Źródło: {0}', Sad.SOURCES[src][0]) : ''].filter(Boolean).join(' · ');
+      if (meta) it.querySelector('.more').before(el('span', meta, 'meta'));
+      out.push(it);
+    });
+    if (!season.events.length) out.push(el('p', T('Spokojny rok: nic się nie zepsuło i nic nagle nie wyrosło.'), 'note'));
+
+    if (me.hist.length > 1) {
+      head(T('Plon rok po roku (kg)'));
+      out.push(chart(el), table(el));
+    }
+    const r = season.rep, old = season.before.tree;
+    // takie same wpisy łączymy w jeden, a na drzewie pokazujemy wszystkie naraz
+    const groups = (list, fixOf) => {
+      const map = new Map();
+      list.forEach((x) => {
+        const f = fixOf(x), k = x.title + x.text + f.text, g = map.get(k);
+        if (!g) map.set(k, { x, f, n: 1 });
+        else { g.n++; ['mine', 'cut', 'stay'].forEach((p) => g.f[p].push(...f[p])); }
+      });
+      return [...map.values()];
+    };
+    if (r.items.length) {
+      head(T('Twoje cięcia ({0})', r.items.length));
+      if (r.over > 0 && !r.fatal) out.push(fixable('o', '!', 'var(--bad)', T('Za dużo naraz'), T('Zdjęte {0}% korony, a bezpieczna granica to ok. {1}%.', Math.round(r.removed * 100), Math.round(r.limit * 100)), Sad.fix.tooMuch(old, r)));
+      if (r.short > 0) out.push(fewSprouts(old, r));
+      const rank = { bad: 0, soso: 1, good: 2 };
+      groups(r.items, (i) => Sad.fix.item(old, i)).sort((a, b) => rank[a.x.verdict] - rank[b.x.verdict])
+        .forEach(({ x, f, n }, j) => out.push(fixable('g' + j, x.verdict === 'good' ? '✓' : x.verdict === 'bad' ? '!' : '•', `var(--${x.verdict})`, x.title + (n > 1 ? ` (${n})` : ''), x.text, f)));
+    }
+    if (r.missed.length) {
+      head(T('Zostawione kłopoty ({0})', r.missed.length));
+      groups(r.missed, (m) => Sad.fix.missed(old, m)).forEach(({ x, f, n }, j) => out.push(fixable('m' + j, '!', '#7a2b8a', x.title + (n > 1 ? ` (${n})` : ''), x.text, f)));
+    }
+    const d = el('details'); d.append(el('summary', T('Skąd te liczby')));
+    d.append(el('p', T('Krzywe plonu oraz główne skutki cięcia i światła pochodzą ze źródeł poniżej. Siła niektórych efektów to przybliżenie, a pogoda, odmiana i gleba nie są uwzględnione, więc porównuj drzewa między sobą, zamiast traktować kilogramy jak prognozę.')));
+    const ul = el('ul');
+    Object.values(Sad.SOURCES).forEach(([name, url]) => { const li = el('li'), a = el('a', name); a.href = url; a.target = '_blank'; a.rel = 'noopener'; li.append(a); ul.append(li); });
+    d.append(ul); out.push(d);
+
+    $('yList').replaceChildren(...out); $('yList').scrollTop = 0;
+    $('tools').hidden = $('help').hidden = true; $('year').hidden = false;
+    $('yNext').disabled = $('yFive').disabled = me.over;
+    stage.classList.remove('aim');
+    view.reset(); paint();
+  }
+  function table(el) {
+    const d = el('details'), t = el('table'), tr = (cells, tag) => { const r = el('tr'); cells.forEach((c) => r.append(el(tag, c))); t.append(r); };
+    tr([T('Sezon'), ...SERIES.map((s) => T(s[2]))], 'th');
+    life.now.me.hist.forEach((h, i) => tr([h.age, ...SERIES.map(([k]) => num(life.now[k].hist[i].kg))], 'td'));
+    d.append(el('summary', T('Pokaż tabelę')), t);
+    return d;
+  }
+  function chart(el) {
+    const NS = 'http://www.w3.org/2000/svg', W = 380, H = 150, l = 30, r = 10, t = 10, b = 20;
+    const node = (tag, at, text) => { const e = document.createElementNS(NS, tag); Object.entries(at).forEach(([k, v]) => e.setAttribute(k, v)); if (text != null) e.textContent = text; return e; };
+    const hist = SERIES.map(([k]) => life.now[k].hist), n = hist[0].length;
+    const top = Math.max(1, ...hist.flat().map((h) => h.kg)), raw = top / 3, p10 = Math.pow(10, Math.floor(Math.log10(raw)));
+    const tick = [1, 2, 5, 10].map((m) => m * p10).find((m) => m >= raw), max = Math.ceil(top / tick) * tick;
+    const X = (i) => l + ((W - l - r) * i) / (n - 1), Y = (v) => H - b - ((H - t - b) * v) / max;
+    const box = el('div', null, 'chart'), legend = el('div', null, 'legend'), wrap = el('div');
+    SERIES.forEach(([, c, name]) => { const s = el('span'), i = el('i'); i.style.setProperty('--c', c); s.append(i, T(name)); legend.append(s); });
+    const svg = node('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': T('Plon rok po roku (kg)') });
+    for (let v = 0; v <= max + 1e-9; v += tick) svg.append(node('line', { x1: l, x2: W - r, y1: Y(v), y2: Y(v), stroke: '#d6ccae' }), node('text', { x: l - 6, y: Y(v) + 4, 'text-anchor': 'end' }, num(v)));
+    const every = Math.ceil(n / 8);
+    hist[0].forEach((h, i) => { if (i % every === 0) svg.append(node('text', { x: X(i), y: H - 5, 'text-anchor': 'middle' }, h.age)); });
+    const cross = node('line', { y1: t, y2: H - b, stroke: '#5c5a45', visibility: 'hidden' });
+    svg.append(cross);
+    // Twoje drzewo rysujemy na wierzchu
+    [2, 1, 0].forEach((s) => {
+      svg.append(node('polyline', { points: hist[s].map((h, i) => `${X(i)},${Y(h.kg)}`).join(' '), fill: 'none', stroke: SERIES[s][1], 'stroke-width': 2, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
+      svg.append(node('circle', { cx: X(n - 1), cy: Y(hist[s][n - 1].kg), r: 4, fill: SERIES[s][1], stroke: '#f1ead6', 'stroke-width': 2 }));
+    });
+    const tip = el('output'); tip.hidden = true;
+    wrap.append(svg); wrap.style.position = 'relative'; wrap.append(tip); box.append(legend, wrap);
+    svg.onpointermove = (e) => {
+      const q = svg.getBoundingClientRect(), i = Math.max(0, Math.min(n - 1, Math.round((((e.clientX - q.left) / q.width) * W - l) / ((W - l - r) / (n - 1)))));
+      cross.setAttribute('x1', X(i)); cross.setAttribute('x2', X(i)); cross.setAttribute('visibility', 'visible');
+      tip.hidden = false;
+      tip.replaceChildren(T('Sezon {0}', hist[0][i].age), ...SERIES.flatMap(([, , name], s) => [document.createElement('br'), `${T(name)}: ${kg(hist[s][i].kg)}`]));
+      const px = (X(i) / W) * q.width;
+      tip.style.left = (px > q.width / 2 ? Math.max(0, px - tip.offsetWidth - 8) : px + 8) + 'px';
+    };
+    svg.onpointerleave = () => { tip.hidden = true; cross.setAttribute('visibility', 'hidden'); };
+    return box;
+  }
+  $('yNext').onclick = () => { const yaw = view.yaw; enter(life.now.me.tree); view.yaw = yaw; paint(); };
+  $('yFive').onclick = () => pass([], 5);
+  $('yBack').onclick = () => {
+    const p = life.past.pop(), yaw = view.yaw;
+    life.now = p.now;
+    enter(life.now.me.tree); view.yaw = yaw;
+    cuts = p.cuts.slice(); // cięcia wracają, można je cofnąć i wybrać inaczej
+    refresh();
+  };
 
   addEventListener('resize', () => {
     if ($('play').hidden) return drawStart();
@@ -515,5 +755,5 @@
   setLang(readLang());
   drawStart();
   /* Do podglądu w konsoli i testów w przeglądarce. */
-  Sad.debug = () => ({ view, tree, cuts, report, lesson });
+  Sad.debug = () => ({ view, tree, cuts, report, lesson, life, season, advice });
 })();
