@@ -2,14 +2,14 @@
 
 # Fruit Tree Pruning
 
-[![Play in your browser](https://img.shields.io/badge/%E2%96%B6%20Play%20in%20your%20browser-2f7d4a?style=for-the-badge)](https://fkandefer.github.io/przycinanie-jabloni/?lang=en)
+[![Play in your browser](https://img.shields.io/badge/%E2%96%B6%20Play%20in%20your%20browser-2f7d4a?style=for-the-badge)](https://fkandefer.github.io/Fruit-Tree-Pruning/?lang=en)
 
 A browser game: pick an apple, pear, plum or hazel of a given age, prune it, and find out
 which cuts were good, which were bad, and why.
 
 ## Running it
 
-Play [online](https://fkandefer.github.io/przycinanie-jabloni/?lang=en), or download the repo and open `index.html` in a browser. No installation, no build step, no external dependencies.
+Play [online](https://fkandefer.github.io/Fruit-Tree-Pruning/?lang=en), or download the repo and open `index.html` in a browser. No installation, no build step, no external dependencies.
 
 The interface comes in English and Polish. Switch with the PL/EN toggle.
 

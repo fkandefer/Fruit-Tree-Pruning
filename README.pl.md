@@ -2,14 +2,14 @@
 
 # Przycinanie drzew owocowych
 
-[![Zagraj w przeglądarce](https://img.shields.io/badge/%E2%96%B6%20Zagraj%20w%20przegl%C4%85darce-2f7d4a?style=for-the-badge)](https://fkandefer.github.io/przycinanie-jabloni/?lang=pl)
+[![Zagraj w przeglądarce](https://img.shields.io/badge/%E2%96%B6%20Zagraj%20w%20przegl%C4%85darce-2f7d4a?style=for-the-badge)](https://fkandefer.github.io/Fruit-Tree-Pruning/?lang=pl)
 
 Gra przeglądarkowa: wybierasz jabłoń, gruszę, śliwę albo leszczynę w różnym wieku, przycinasz ją,
 a na koniec dowiadujesz się, które cięcia były dobre, które złe i dlaczego.
 
 ## Uruchomienie
 
-Zagraj [online](https://fkandefer.github.io/przycinanie-jabloni/?lang=pl) albo pobierz repo i otwórz `index.html` w przeglądarce. Bez instalacji, budowania i zewnętrznych zależności.
+Zagraj [online](https://fkandefer.github.io/Fruit-Tree-Pruning/?lang=pl) albo pobierz repo i otwórz `index.html` w przeglądarce. Bez instalacji, budowania i zewnętrznych zależności.
 
 Interfejs jest po polsku i po angielsku. Język zmienisz przełącznikiem PL/EN.
 
