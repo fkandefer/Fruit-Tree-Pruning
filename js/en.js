@@ -694,8 +694,8 @@ globalThis.Sad.EN = {
     '{0} by a later one closer to the base: only the final result counts.',
   'Dotknij gałęzi, żeby zaznaczyć cięcie. Potem przeciągnij je wzdłuż gałęzi albo utnij. Jeden palec obraca, dwa przesuwają i przybliżają.':
     'Tap a branch to mark a cut. Then drag it along the branch, or make it. One finger rotates, two fingers pan and zoom.',
-  'Przeciągnij zaznaczone cięcie wzdłuż gałęzi. Potem kliknij je jeszcze raz albo wybierz „Tnij tutaj”.':
-    'Drag the marked cut along the branch. Then click it again or choose “Cut here”.',
+  'Przesuwaj cięcie wzdłuż tej gałęzi, potem kliknij je albo wybierz „Tnij tutaj”. Kliknięcie poza gałęzią kasuje zaznaczenie.':
+    'Slide the cut along this branch, then click it or choose “Cut here”. Clicking off the branch clears the mark.',
   'Kliknij gałąź, żeby zaznaczyć cięcie. Lewy przycisk obraca, prawy przesuwa widok, kółko przybliża.':
     'Click a branch to mark a cut. Left button rotates, right button pans, wheel zooms.',
   'zostawiony wilk':

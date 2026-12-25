@@ -145,7 +145,7 @@
   const HINT_TOUCH = 'Dotknij gałęzi, żeby zaznaczyć cięcie. Potem przeciągnij je wzdłuż gałęzi albo utnij. Jeden palec obraca, dwa przesuwają i przybliżają.';
   const HINT_MOUSE = 'Kliknij gałąź, żeby zaznaczyć cięcie. Lewy przycisk obraca, prawy przesuwa widok, kółko przybliża.';
   const HINT_ONE = 'Został jeden pęd, więc prowadzisz leszczynę na jeden pień. Usunięte pędy z ziemi nie liczą się do granicy.';
-  const HINT_AIM = 'Przeciągnij zaznaczone cięcie wzdłuż gałęzi. Potem kliknij je jeszcze raz albo wybierz „Tnij tutaj”.';
+  const HINT_AIM = 'Przesuwaj cięcie wzdłuż tej gałęzi, potem kliknij je albo wybierz „Tnij tutaj”. Kliknięcie poza gałęzią kasuje zaznaczenie.';
   let hinted = '';
   /* Wskazówki o sterowaniu można wyłączyć na stałe (zostaje „?”), a pozostałe komunikaty tylko zamknąć. */
   const basic = (t) => [HINT_TOUCH, HINT_MOUSE, HINT_AIM].includes(t);
@@ -291,9 +291,8 @@
     if (lesson) return paint();
     view.layout(inset());
     if (aimed) {
-      const near = grabs(p, 16);
-      stage.classList.toggle('grab', near);
-      stage.classList.toggle('aim', !near && !!view.pick(p.x, p.y, Sad.keep(tree, cuts), tol));
+      stage.classList.remove('aim');
+      stage.classList.toggle('grab', grabs(p, 28) || along(p, 12));
       return paint();
     }
     const h = report || season ? null : view.pick(p.x, p.y, Sad.keep(tree, cuts), tol);
@@ -311,6 +310,8 @@
   /* Zaznaczone cięcie: opis i przycisk trzymają się go także przy obrocie i zbliżeniu. */
   const spotOf = (c) => view.project(Sad.pointAt(tree.branches[c.b], c.s));
   const grabs = (p, tol) => { if (!aimed) return false; view.layout(inset()); const q = spotOf(aimed); return Math.hypot(p.x - q.x, p.y - q.y) < tol; };
+  /* Czy wskaźnik jest przy gałęzi z zaznaczonym cięciem, w dowolnym jej miejscu. */
+  const along = (p, tol) => { const q = spotOf(view.slide(aimed, p.x, p.y, Sad.keep(tree, cuts))); return Math.hypot(p.x - q.x, p.y - q.y) < tol; };
   function mark(h) {
     aimed = h; hover = null; stage.classList.remove('aim', 'grab');
     if (h) hint(HINT_AIM); else $('tip').hidden = true;
@@ -357,10 +358,12 @@
     button = e.button;
     if (pointers.size === 1) moved = 0; else { moved = 99; pinch = 0; }
     slide = null;
-    if (pointers.size === 1 && button === 0 && !e.shiftKey && !lesson && !report && !season) {
-      const p = pos(e);
+    if (aimed && pointers.size === 1 && button === 0 && !e.shiftKey && !lesson && !report && !season) {
+      const p = pos(e), mouse = e.pointerType === 'mouse';
       // przesunięcie względem środka cięcia, żeby po złapaniu nie skakało pod wskaźnik
-      if (grabs(p, e.pointerType === 'mouse' ? 16 : 30)) { const q = spotOf(aimed); slide = { x: q.x - p.x, y: q.y - p.y, on: false }; spin = null; }
+      if (grabs(p, mouse ? 28 : 38)) { const q = spotOf(aimed); slide = { x: q.x - p.x, y: q.y - p.y, on: false, hit: grabs(p, mouse ? 16 : 30) }; spin = null; }
+      // złapana w innym miejscu ta sama gałąź: cięcie przychodzi pod wskaźnik
+      else if (along(p, mouse ? 12 : 24)) { slide = { x: 0, y: 0, on: false, hit: false }; spin = null; }
     }
   });
   stage.addEventListener('pointermove', (e) => {
@@ -405,9 +408,12 @@
       if (near && near.d < 22) select(near.m.key, true);
       return;
     }
-    // pierwsze kliknięcie zaznacza cięcie, kliknięcie w zaznaczone tnie, a obok gałęzi kasuje zaznaczenie
-    if (held) return doCut(aimed);
+    // pierwsze kliknięcie zaznacza cięcie, kliknięcie w zaznaczone tnie, a w inne miejsce tej samej gałęzi przenosi
     view.layout(inset());
+    if (held && held.hit) return doCut(aimed);
+    if (held) { aimed = view.slide(aimed, p.x, p.y, Sad.keep(tree, cuts)); return paint(); }
+    // cięcie trzyma się swojej gałęzi: kliknięcie poza nią tylko je kasuje, nigdy nie przenosi na inną
+    if (aimed) return mark(null);
     mark(view.pick(p.x, p.y, Sad.keep(tree, cuts), e.pointerType === 'mouse' ? 9 : 20));
   });
   stage.addEventListener('pointercancel', (e) => { pointers.delete(e.pointerId); pinch = 0; slide = null; stage.classList.remove('pan'); paint(); });

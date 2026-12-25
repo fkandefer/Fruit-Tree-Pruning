@@ -66,7 +66,7 @@ Switch languages with the PL/EN toggle.
 ## Controls
 
 - click or tap a branch: mark a cut
-- drag the marked cut: slide it along the branch (up/down arrows: 1 cm at a time)
+- drag the marked cut: slide it along the same branch, never onto another (up/down arrows: 1 cm at a time)
 - click the marked cut, "Cut here" or Enter: make the cut; click elsewhere or Esc: cancel
 - "Cheat sheet" and × on the hint at the bottom: close the help (the game remembers); "?" brings the hints back
 - drag or arrow keys: rotate the tree

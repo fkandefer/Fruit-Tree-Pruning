@@ -66,7 +66,7 @@ Język zmienisz przełącznikiem PL/EN.
 ## Sterowanie
 
 - klik albo dotknięcie gałęzi: zaznaczenie cięcia
-- przeciągnięcie zaznaczonego cięcia: przesunięcie wzdłuż gałęzi (strzałki góra/dół: co 1 cm)
+- przeciągnięcie zaznaczonego cięcia: przesunięcie wzdłuż tej samej gałęzi, nigdy na inną (strzałki góra/dół: co 1 cm)
 - klik w zaznaczone cięcie, „Tnij tutaj” albo Enter: ucięcie; klik obok albo Esc: rezygnacja
 - „Ściąga” i × przy wskazówce na dole: zamknięcie podpowiedzi (gra to zapamięta); „?” przywraca wskazówki
 - przeciągnięcie albo strzałki: obrót drzewa
