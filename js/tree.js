@@ -72,6 +72,23 @@
     return c > 0.5 ? 1 : c < -0.5 ? -1 : 0;
   }
 
+  /* Charakter drzewa: stałe cechy z jego numeru, te same przez całe życie. Dzięki nim każde rośnie po swojemu.
+     lean: pochylenie pnia, bend: jego wygięcie, side(az): z której strony korona jest mocniejsza, fade: wiek, w którym przewodnik bez cięcia
+     zaczyna przegrywać z konarami, tops: ile konarów go zastąpi, year(age): lepsze i gorsze lata. */
+  const mix = (n) => { const x = Math.sin(n * 78.233 + 37.719) * 43758.5453; return x - Math.floor(x); };
+  const bell = (n) => (mix(n) + mix(n + 0.37) + mix(n + 0.71) - 1.5) * 2; // z grubsza rozkład normalny
+  const FADE = { jablon: [5, 9], grusza: [9, 15], sliwa: [4, 8], leszczyna: [99, 99] };
+  function nature(seed, species) {
+    const h = (k) => mix(seed * 3.17 + k * 11.3), az = h(1) * 6.283, tilt = (1 + 6 * h(2) * h(2)) * DEG, strong = h(3) * 6.283, [a, b] = FADE[species];
+    return {
+      lean: { x: Math.cos(az) * tilt, z: Math.sin(az) * tilt }, bend: 0.012 + 0.03 * h(4), turn: h(5) * 6.283,
+      side: (x) => 1 + (0.1 + 0.2 * h(6)) * Math.cos(x - strong), fade: a + (b - a) * h(7), tops: 2 + Math.floor(h(8) * 2.99), year: (age) => Math.exp(0.13 * bell(seed + age * 5.3)),
+    };
+  }
+  /* Siła gałęzi względem sąsiadek i to, jak bardzo jest pokrętna. */
+  const vigor = (b) => Math.exp(0.27 * bell(b.shape * 97));
+  const twisty = (b) => 0.7 + 1.1 * mix(b.shape * 53);
+
   /* Miejsce prawidłowego cięcia u nasady: tuż za obrączką, poza grubością rodzica. */
   function collar(tree, b) {
     if (b.parent < 0) return 0;
@@ -99,14 +116,16 @@
       let pos = o.at ? o.at : p ? pointAt(p, s0) : { x: 0, y: 0, z: 0 };
       let dir = o.dir || dirOf(o.az || 0, o.angle || 0);
       const pts = [pos];
-      const w = o.wobble == null ? 0.1 : o.wobble;
+      const w = o.wobble == null ? 0.1 : o.wobble, k = { x: 0, y: 0, z: 0 };
+      // odchylenia ciągną się przez kilka odcinków: gałąź wygina się łagodnymi łukami, a nie drży
+      const drift = (c, m) => (k[c] = 0.65 * k[c] + R.r(-w, w) * 0.75 * m);
       for (let i = 0; i < n; i++) {
         pos = add3(pos, dir, len / n);
         pts.push(pos);
         dir = norm({
-          x: dir.x + R.r(-w, w),
-          y: dir.y + (o.up || 0) / n + R.r(-w, w) * 0.7,
-          z: dir.z + R.r(-w, w),
+          x: dir.x + drift('x', 1),
+          y: dir.y + (o.up || 0) / n + drift('y', 0.7),
+          z: dir.z + drift('z', 1),
         });
       }
       const b = {
@@ -121,6 +140,12 @@
 
     trunk(o) {
       this.top = this.add(null, 0, Object.assign({ kind: 'trunk', n: 48, wobble: 0.012, az: 0, angle: 0 }, o));
+      // żaden pień nie jest idealnie prosty; młody, przywiązany do palika, prawie
+      const N = nature(this.seed, Sad.SCENARIOS.find((s) => s.id === this.id).species), k = Math.min(1, 0.3 + (o.age || 1) * 0.06), H = this.top.len;
+      this.top.pts.forEach((p) => {
+        const sway = H * N.bend * k * (Math.sin((p.y / H) * 4.2 + N.turn) - Math.sin(N.turn));
+        p.x += p.y * N.lean.x * k + sway * Math.cos(N.turn * 2.3); p.z += p.y * N.lean.z * k + sway * Math.sin(N.turn * 2.3);
+      });
       return this.top;
     }
 
@@ -137,10 +162,10 @@
       const shoots = o.shoots || 0, spurs = o.spurs || 0;
       const from = o.from || 0.25;
       for (let i = 0; i < shoots; i++) {
-        const f = from + (0.92 - from) * ((i + R.r(0.2, 0.8)) / shoots);
+        const f = from + (0.95 - from) * Math.pow((i + R.r(0.1, 0.9)) / shoots, 0.75); // gęściej ku końcowi
         side = -side;
         this.add(b, b.len * f, {
-          kind: 'shoot', az: b.az + side * R.r(0.7, 1.15), angle: R.r(...(o.fork || [62, 92])), len: R.r(14, 30) * (o.long || 1) * (1.1 - f * 0.5),
+          kind: 'shoot', az: b.az + side * R.r(0.7, 1.15), angle: R.r(...(o.fork || [62, 92])), len: R.r(11, 34) * (o.long || 1) * (1.1 - f * 0.5),
           r: Math.min(0.32, radiusAt(b, b.len * f) * 0.7), up: 0.2, age: 1,
         });
       }
@@ -298,18 +323,19 @@
   const GOLD = 2.39996;
   /* Równomiernie rozłożone zdrowe gałęzie: na dole długie, u góry krótkie. */
   function whorl(t, n, lo, hi, o) {
-    const R = t.rand, out = [];
+    const R = t.rand, out = [], N = nature(t.seed, Sad.SCENARIOS.find((x) => x.id === t.id).species), gap = n > 1 ? (hi - lo) / (n - 1) : 0;
     let az = R.r(0, 6.28);
     for (let i = 0; i < n; i++) {
       const f = n > 1 ? i / (n - 1) : 0;
-      const s = lo + (hi - lo) * f + (i ? R.r(-2.5, 2.5) : 0);
-      const len = (o.len[0] + (o.len[1] - o.len[0]) * f) * R.r(0.92, 1.08);
+      // gałęzie wyrastają grupkami, z nierównymi przerwami, a silniejsze sąsiadują ze słabszymi
+      const s = lo + (hi - lo) * f + (i && i < n - 1 ? R.r(-0.75, 0.75) * gap : 0), strong = R.r(0.74, 1.2);
+      const len = (o.len[0] + (o.len[1] - o.len[0]) * f) * strong * N.side(az);
       out.push(t.limb(t.top, s, {
         az, angle: R.r(o.angle[0], o.angle[1]), len, age: Math.max(1, Math.round(o.age * (1 - f * 0.6))),
-        r: Math.min(o.r[0] + (o.r[1] - o.r[0]) * f, radiusAt(t.top, s) * (o.cap || 0.42)),
-        shoots: Math.round(o.shoots * (1 - f * 0.4)), spurs: Math.round(o.spurs * (1 - f * 0.5)), up: (o.up == null ? 0.15 : o.up) + 0.35, // końce ciągną do światła
+        r: Math.min((o.r[0] + (o.r[1] - o.r[0]) * f) * (0.4 + 0.6 * strong), radiusAt(t.top, s) * (o.cap || 0.42)),
+        shoots: Math.round(o.shoots * (1 - f * 0.4)), spurs: Math.round(o.spurs * (1 - f * 0.5)), up: (o.up == null ? 0.15 : o.up) + R.r(-0.05, 0.6), // końce ciągną do światła
       }));
-      az += GOLD + R.r(-0.2, 0.2);
+      az += GOLD + R.r(-0.6, 0.6);
     }
     return out;
   }
@@ -600,7 +626,7 @@
     { id: 'trzylatek', species: 'jablon', wide: 0.9, stake: 180, name: 'Młode drzewko', age: '3 lata', limit: 0.35,
       brief: 'Korona dopiero się układa. Im mniej cięcia, tym szybciej pojawią się jabłka.',
       tips: ['Wytnij to, co psuje kształt, i na tym koniec.', 'Ostre rozwidlenia łamią się pod owocami.', 'Płaskie gałęzie zawiązują pąki kwiatowe, strome idą w drewno.', 'Zdrowych pędów jednorocznych nie skracaj.'] },
-    { id: 'szesciolatek', species: 'jablon', wide: 1.05, name: 'Wrzeciono wchodzące w owocowanie', age: '6 lat', limit: 0.3,
+    { id: 'szesciolatek', species: 'jablon', wide: 1.05, name: 'Wrzeciono wchodzące w owocowanie', age: '6 lat', limit: 0.32,
       brief: 'Drzewo ma już swoją formę. Teraz chodzi o światło i o to, by góra nie przerosła dołu.',
       tips: ['Gałąź grubsza niż połowa przewodnika w tym miejscu: do wycięcia.', 'Korona ma być stożkiem, z najdłuższymi gałęziami na dole.', 'Wilki wycinaj u nasady, nigdy w połowie.', 'Zapadnięta, brunatna kora z wałkiem dookoła to rak.'] },
     { id: 'pietnastolatek', species: 'jablon', wide: 1.2, name: 'Drzewo w pełni owocowania', age: '15 lat', limit: 0.33,
@@ -651,5 +677,5 @@
     t.species = Sad.SPECIES.find((s) => s.id === t.scenario.species);
     return t.finish();
   };
-  Object.assign(Sad, { BUD, budAt, lastBud, budDir, budSide, pointAt, dirAt, radiusAt, Tree, GOLD, dirOf, norm, add3 });
+  Object.assign(Sad, { nature, vigor, twisty, BUD, budAt, lastBud, budDir, budSide, pointAt, dirAt, radiusAt, Tree, GOLD, dirOf, norm, add3 });
 })();

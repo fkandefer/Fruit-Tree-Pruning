@@ -36,6 +36,7 @@ Click any entry and the tree shows what to do differently: green should be cut, 
 In the "Passing years" mode you move on by one year or five. You see the number of fruits and kilograms, what your decisions led to,
 and how your tree compares with two twins grown from the same sapling: one pruned by the book, one never pruned.
 A tree you never prune runs wild: water sprouts and small twigs multiply, the inside darkens and dies, and the harvest drops.
+Every tree grows its own way: its own lean, a stronger and a weaker side, strong and weak branches. Tips seek the light, limbs bend under fruit, and without pruning the leader gives way to a few limbs and the crown spreads.
 A shortened branch regrows from the last bud below the cut, the way that bud faces. An arrow on the marked cut shows it in advance.
 While you cut, crates with last year's harvest stand next to the tree, so you can see how much fruit there was.
 You can start a hazel in its first year after planting. Keep one stem and it grows as a small tree: the trunk straightens year by year, and suckers from the ground have to be removed.
@@ -125,7 +126,10 @@ The game simplifies real pruning, and its numeric thresholds are approximate. Ma
 - [Murator: hazel on a trunk](https://muratordom.pl/zakladanie-ogrodu/owoce-i-warzywa-w-ogrodzie/leszczyna-krzew-adny-i-pozyteczny,29_613.html) (one main stem, suckers removed every year) and [varieties and training](https://muratordom.pl/ogrod/rosliny/orzechy-laskowe-z-ogrodu-jakie-wybrac-odmiany-leszczyny-na-orzechy-laskowe-aa-cHLw-Y5po-XCwu.html) (clear trunk up to 50–60 cm), both in Polish
 - [Annals of Forest Science 2019](https://annforsci.biomedcentral.com/articles/10.1007/s13595-019-0899-7): how tilted young trees return to vertical (tropical species, not hazel)
 - [UConn: Apple Trees, Pruning Techniques](https://homegarden.cahnr.uconn.edu/?p=336): a neglected crown fills with small branches crowding one another
+- [MAppleT (Costes et al. 2008)](https://www.algorithmicbotany.org/papers/mapplet.fpb2008.pdf): a growth model of apple: buds every 144°, bending of branches and wood stiffness, types of shoots
+- [Palubicki et al. 2009](https://www.algorithmicbotany.org/papers/selforg.sig2009.small.pdf): self-organizing trees: buds compete for light and shaded branches are shed
+- [Natural England](https://publications.naturalengland.org.uk/file/84036): what an unpruned fruit tree looks like (an umbrella of live branches outside, bare below)
 - [RHS: Renovation pruning](https://www.rhs.org.uk/fruit/apples/renovating-old-trees): cutting hard in one year provokes vigorous, fruitless regrowth
 
-Approximations of mine, not taken from a source: how strongly crops alternate, the odds of disease and breakage, the change in fruit size, how fast a hazel trunk straightens, how strongly branch tips turn upwards and how fast an unpruned tree runs wild, the spacing of buds and the angle at which shoots leave them,
+Approximations of mine, not taken from a source: how strongly crops alternate, the odds of disease and breakage, the change in fruit size, how fast a hazel trunk straightens, how strongly branch tips turn upwards and how fast an unpruned tree runs wild, differences between trees and branches, how much of a bend stays for good, the age at which the leader is lost, the spacing of buds and the angle at which shoots leave them,
 how much light foliage absorbs, and the decline in old age. Weather, variety and soil are not modelled. Compare the trees with each other; do not read the kilograms as a forecast.

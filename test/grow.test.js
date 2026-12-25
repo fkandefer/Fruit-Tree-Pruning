@@ -145,3 +145,29 @@ test('nigdy niecięte drzewo dziczeje: wilki, tłok i ciemny środek', () => {
     assert.ok(kg[0] < kg[1] * 0.75, `${sp} plon ${kg}`);
   });
 });
+
+test('każde drzewo rośnie po swojemu, a to samo zawsze tak samo', () => {
+  const sd = (a) => { const m = a.reduce((x, y) => x + y, 0) / a.length; return Math.sqrt(a.reduce((x, y) => x + (y - m) ** 2, 0) / a.length) / m; };
+  SPECIES.filter((s) => s !== 'leszczyna').forEach((sp) => {
+    const tilts = [];
+    let uneven = 0;
+    for (let seed = 1; seed <= 5; seed++) {
+      const t = run(sp, seed, 12, Sad.yearPlan).tree, limbs = t.branches.filter((b) => b.parent === 0 && b.kind === 'limb' && !b.tag && !b.dead && b.len > 30);
+      const at = limbs.map((b) => b.s0).sort((a, b) => a - b), gaps = at.slice(1).map((x, i) => x - at[i]);
+      assert.ok(sd(limbs.map((b) => b.len)) > 0.2, `${sp}#${seed} długości ${sd(limbs.map((b) => b.len))}`);
+      uneven += sd(gaps) / 5;
+      tilts.push(Sad.lean(t.top).toFixed(1));
+    }
+    assert.ok(uneven > 0.42, `${sp} odstępy ${uneven}`);
+    assert.ok(new Set(tilts).size > 3, `${sp} pnie ${tilts}`);
+  });
+});
+
+test('stare drzewo bez cięcia robi się szersze niż cięte', () => {
+  const half = (t) => { const x = t.branches.filter((b) => !b.dead).flatMap((b) => b.pts.map((p) => Math.hypot(p.x, p.z))).sort((a, b) => a - b); return x[Math.floor(x.length * 0.95)]; };
+  SPECIES.filter((s) => s !== 'leszczyna').forEach((sp) => {
+    let wild = 0, model = 0;
+    for (let seed = 1; seed <= 4; seed++) { wild += half(run(sp, seed, 15, () => []).tree); model += half(run(sp, seed, 15, Sad.yearPlan).tree); }
+    assert.ok(wild > model * 1.15, `${sp} ${wild} ${model}`);
+  });
+});

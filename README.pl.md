@@ -36,6 +36,7 @@ Kliknij dowolny wpis, a drzewo pokaże, co zrobić inaczej: zielone było do wyc
 W trybie „Upływ czasu” przechodzisz o rok albo o pięć lat dalej. Widzisz liczbę owoców i kilogramy, skutki swoich decyzji
 oraz porównanie z dwoma bliźniakami z tej samej sadzonki: ciętym wzorcowo i nigdy nieciętym.
 Drzewo, którego nie tniesz, dziczeje: przybywa wilków i drobnych gałązek, środek ciemnieje i zamiera, a plon spada.
+Każde drzewo rośnie po swojemu: ma inne pochylenie pnia, mocniejszą i słabszą stronę, silne i słabe gałęzie. Końce szukają światła, konary uginają się pod owocami, a bez cięcia przewodnik ustępuje kilku konarom i korona robi się szeroka.
 Skrócona gałąź rusza z ostatniego pąka pod cięciem i w stronę, w którą ten pąk patrzy. Strzałka przy zaznaczonym cięciu pokazuje to z góry.
 Podczas cięcia obok drzewa stoją skrzynki z zeszłorocznymi zbiorami, więc widać, ile owoców było.
 Leszczynę możesz zacząć w pierwszym roku po posadzeniu. Gdy zostawisz jeden pęd, rośnie jak drzewko: pień z roku na rok się prostuje, a odrosty z ziemi trzeba wycinać.
@@ -125,7 +126,10 @@ Gra upraszcza prawdziwe cięcie zimowe; progi liczbowe są przybliżone. Główn
 - [Murator: leszczyna w formie piennej](https://muratordom.pl/zakladanie-ogrodu/owoce-i-warzywa-w-ogrodzie/leszczyna-krzew-adny-i-pozyteczny,29_613.html) (jeden pęd główny, coroczne wycinanie odrostów) i [odmiany i formowanie](https://muratordom.pl/ogrod/rosliny/orzechy-laskowe-z-ogrodu-jakie-wybrac-odmiany-leszczyny-na-orzechy-laskowe-aa-cHLw-Y5po-XCwu.html) (czysty pień do 50–60 cm)
 - [Annals of Forest Science 2019](https://annforsci.biomedcentral.com/articles/10.1007/s13595-019-0899-7): jak pochylone młode drzewa wracają do pionu (gatunki tropikalne, nie leszczyna)
 - [UConn: Apple Trees, Pruning Techniques](https://homegarden.cahnr.uconn.edu/?p=336): zaniedbana korona wypełnia się tłoczącymi się drobnymi gałązkami
+- [MAppleT (Costes i in. 2008)](https://www.algorithmicbotany.org/papers/mapplet.fpb2008.pdf): model wzrostu jabłoni: układ pąków co 144°, uginanie się gałęzi i sztywność drewna, rodzaje przyrostów
+- [Palubicki i in. 2009](https://www.algorithmicbotany.org/papers/selforg.sig2009.small.pdf): samoorganizujące się drzewa: pąki konkurują o światło, a zacienione gałęzie odpadają
+- [Natural England](https://publications.naturalengland.org.uk/file/84036): jak wygląda niecięte drzewo owocowe (parasol żywych gałęzi na obrzeżu, ogołocony dół)
 - [RHS: Renovation pruning](https://www.rhs.org.uk/fruit/apples/renovating-old-trees): mocne cięcie w jednym roku wywołuje bujny, bezowocny odrost
 
-Przybliżenia własne, bez źródła: siła wahań plonu co drugi rok, prawdopodobieństwo chorób i złamań, zmiana wielkości owoców, tempo prostowania się pnia leszczyny, to, jak mocno końce gałęzi skręcają ku górze i jak szybko dziczeje niecięte drzewo, odstępy między pąkami i kąt, pod jakim rusza z nich pęd,
+Przybliżenia własne, bez źródła: siła wahań plonu co drugi rok, prawdopodobieństwo chorób i złamań, zmiana wielkości owoców, tempo prostowania się pnia leszczyny, to, jak mocno końce gałęzi skręcają ku górze i jak szybko dziczeje niecięte drzewo, różnice między drzewami i gałęziami, to, ile z ugięcia gałęzi zostaje na stałe, wiek utraty przewodnika, odstępy między pąkami i kąt, pod jakim rusza z nich pęd,
 pochłanianie światła przez liście i spadek plonu na starość. Pogoda, odmiana i gleba nie są uwzględnione. Porównuj drzewa między sobą i nie traktuj kilogramów jak prognozy.
