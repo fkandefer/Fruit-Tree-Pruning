@@ -19,7 +19,7 @@ and the game explains which cuts helped, which did harm, and what will grow from
 
 ### Cut, and take a hint when you are unsure
 
-Rotate the tree, click a branch, done. The bar at the top tracks how much of the crown can safely go in one year.
+Rotate the tree, click a branch, slide the marked cut if needed, and cut. The bar at the top tracks how much of the crown can safely go in one year.
 The "Hint" button suggests one cut at a time: how to spot the problem, where to cut, why, and what happens if you leave it.
 The "Show me how" mode performs the whole model pruning step by step.
 
@@ -65,7 +65,10 @@ Switch languages with the PL/EN toggle.
 
 ## Controls
 
-- click a branch: cut (on a phone, the first tap previews the cut and the second makes it)
+- click or tap a branch: mark a cut
+- drag the marked cut: slide it along the branch (up/down arrows: 1 cm at a time)
+- click the marked cut, "Cut here" or Enter: make the cut; click elsewhere or Esc: cancel
+- "Cheat sheet" and × on the hint at the bottom: close the help (the game remembers); "?" brings the hints back
 - drag or arrow keys: rotate the tree
 - wheel or two fingers: zoom (the trunk stays centred)
 - drag with the right button or the pressed wheel, Shift + drag, or two fingers: pan the view

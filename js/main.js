@@ -107,6 +107,7 @@
   view.label = true;
   let tree, id, seed, cuts, hover, falling, report, mode, sel, idealCuts, lesson = null, run = 0;
   let life = null, season = null, advice = null, own = null; // own: dane drzewa ze zdjęć (js/shots.js)
+  let aimed = null; // zaznaczone cięcie, które czeka na przesunięcie albo potwierdzenie
   let fixes = {}, detail = null; // „co zrobić inaczej” dla każdego wpisu i to, co teraz widać na drzewie // tryb „Upływ czasu”
 
   Sad.openMine = (my) => { $('mine').hidden = true; open('photo', 1, my); };
@@ -119,26 +120,44 @@
   }
   function enter(newTree) {
     tree = newTree; spin = null;
-    cuts = []; hover = null; falling = []; report = null; season = null; advice = null; mode = 'mine'; sel = null; detail = null; fixes = {};
+    cuts = []; hover = null; aimed = null; falling = []; report = null; season = null; advice = null; mode = 'mine'; sel = null; detail = null; fixes = {};
     $('start').hidden = true; $('play').hidden = false; $('report').hidden = $('year').hidden = true;
     $('showMe').hidden = !!life; $('advice').hidden = true; $('play').classList.remove('advising'); $('ask').setAttribute('aria-pressed', false);
     $('tools').hidden = $('help').hidden = false;
     $('goLife').hidden = !own || !!life; $('lOther').hidden = !!own; $('another').textContent = T(own ? 'Popraw gałęzie' : 'Nowe drzewko');
     labels();
     $('lim').style.left = tree.scenario.limit * 100 * GAUGE + '%';
-    setHelp(!small.matches || !!(own && !life));
+    setHelp(!closed('help') && (!small.matches || !!(own && !life)));
     hint(matchMedia('(pointer: coarse)').matches ? HINT_TOUCH : HINT_MOUSE);
     view.setTree(tree); view.yaw = 0.4; view.resize();
     refresh();
   }
   const GAUGE = 1.6; // cały pasek = 62% korony
-  function setHelp(on) { $('helpToggle').setAttribute('aria-expanded', on); $('helpBody').hidden = !on; }
-  $('helpToggle').onclick = () => setHelp($('helpBody').hidden);
-  const HINT_TOUCH = 'Dotknij gałęzi, żeby zobaczyć cięcie, i jeszcze raz, żeby ciąć. Jeden palec obraca, dwa przesuwają i przybliżają.';
-  const HINT_MOUSE = 'Kliknij gałąź, żeby ciąć. Lewy przycisk obraca, prawy przesuwa widok, kółko przybliża.';
+  /* Zamknięta ściąga i wskazówki zostają zamknięte także przy następnych drzewach i po powrocie do gry. */
+  const shut = {};
+  function closed(key, set) {
+    if (set != null) { shut[key] = set; try { if (set) localStorage.setItem('shut-' + key, 1); else localStorage.removeItem('shut-' + key); } catch (e) { /* tryb prywatny: działa do zamknięcia karty */ } }
+    if (shut[key] == null) try { shut[key] = !!localStorage.getItem('shut-' + key); } catch (e) { shut[key] = false; }
+    return shut[key];
+  }
+  function setHelp(on) { $('help').classList.toggle('shut', !on); $('helpToggle').setAttribute('aria-expanded', on); $('helpBody').hidden = !on; }
+  $('helpToggle').onclick = () => { const on = $('helpBody').hidden; closed('help', !on); setHelp(on); };
+  const HINT_TOUCH = 'Dotknij gałęzi, żeby zaznaczyć cięcie. Potem przeciągnij je wzdłuż gałęzi albo utnij. Jeden palec obraca, dwa przesuwają i przybliżają.';
+  const HINT_MOUSE = 'Kliknij gałąź, żeby zaznaczyć cięcie. Lewy przycisk obraca, prawy przesuwa widok, kółko przybliża.';
   const HINT_ONE = 'Został jeden pęd, więc prowadzisz leszczynę na jeden pień. Usunięte pędy z ziemi nie liczą się do granicy.';
+  const HINT_AIM = 'Przeciągnij zaznaczone cięcie wzdłuż gałęzi. Potem kliknij je jeszcze raz albo wybierz „Tnij tutaj”.';
   let hinted = '';
-  function hint(t) { hinted = t; $('hint').textContent = t && T(t); }
+  /* Wskazówki o sterowaniu można wyłączyć na stałe (zostaje „?”), a pozostałe komunikaty tylko zamknąć. */
+  const basic = (t) => [HINT_TOUCH, HINT_MOUSE, HINT_AIM].includes(t);
+  function hint(t) {
+    hinted = t;
+    const off = basic(t) && closed('hint');
+    $('hint').textContent = t && !off ? T(t) : '';
+    $('hintBox').hidden = !t; $('hintBox').classList.toggle('shut', off);
+    $('hintOff').hidden = off; $('hintOn').hidden = !off;
+  }
+  $('hintOff').onclick = () => { if (basic(hinted)) { closed('hint', true); hint(hinted); } else hint(''); };
+  $('hintOn').onclick = () => { closed('hint', false); hint(hinted); };
   function labels() {
     const sc = tree.scenario;
     $('treeName').textContent = T(sc.name); $('treeAge').textContent = `${T(tree.species.name)}, ${life ? Sad.years(life.now.me.age) : own ? Sad.years(sc.years) : T(sc.age)}`;
@@ -216,6 +235,7 @@
       v.overlay(hover, keep, Sad.COL.cut, a);
       v.blade(tree.branches[hover.b], hover.s, Sad.COL.cut);
     }
+    pinTip(keep);
     falling = falling.filter((f) => now - f.t0 < 650);
     falling.forEach((f) => {
       const t = Math.max(0, now - f.t0) / 650;
@@ -262,26 +282,53 @@
 
   /* ---------- wskaźnik: celowanie, obrót, zoom ---------- */
   const stage = $('stage'), pointers = new Map();
-  let button = 0, moved = 0, pinch = 0, touchAim = null;
+  let button = 0, moved = 0, pinch = 0, slide = null;
   const pos = (e) => { const r = stage.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
 
   /* W trybie pokazowym cięcie wskazuje lekcja, więc obrót i zoom go nie gaszą. */
-  function unaim() { if (!lesson) hover = null; touchAim = null; $('tip').hidden = true; }
+  function unaim() { if (!lesson) hover = null; if (!aimed) $('tip').hidden = true; }
   function aim(p, tol) {
     if (lesson) return paint();
     view.layout(inset());
+    if (aimed) {
+      const near = grabs(p, 16);
+      stage.classList.toggle('grab', near);
+      stage.classList.toggle('aim', !near && !!view.pick(p.x, p.y, Sad.keep(tree, cuts), tol));
+      return paint();
+    }
     const h = report || season ? null : view.pick(p.x, p.y, Sad.keep(tree, cuts), tol);
     hover = h;
     stage.classList.toggle('aim', !!h);
     const tip = $('tip');
     tip.hidden = !h;
-    if (h) {
-      describe(h, tip);
-      const w = tip.offsetWidth, hh = tip.offsetHeight;
-      tip.style.transform = `translate(${p.x + 18 + w > view.w ? Math.max(4, p.x - w - 18) : p.x + 18}px, ${Math.max(62, Math.min(view.h - hh - 8, p.y - hh - 14))}px)`;
-    }
+    if (h) { describe(h, tip); placeTip(p); }
     paint();
   }
+  function placeTip(p, up) {
+    const tip = $('tip'), w = tip.offsetWidth, hh = tip.offsetHeight;
+    tip.style.transform = `translate(${p.x + 18 + w > view.w ? Math.max(4, p.x - w - 18) : p.x + 18}px, ${Math.max(62, Math.min(view.h - hh - 8, p.y - hh - (up || 14)))}px)`;
+  }
+  /* Zaznaczone cięcie: opis i przycisk trzymają się go także przy obrocie i zbliżeniu. */
+  const spotOf = (c) => view.project(Sad.pointAt(tree.branches[c.b], c.s));
+  const grabs = (p, tol) => { if (!aimed) return false; view.layout(inset()); const q = spotOf(aimed); return Math.hypot(p.x - q.x, p.y - q.y) < tol; };
+  function mark(h) {
+    aimed = h; hover = null; stage.classList.remove('aim', 'grab');
+    if (h) hint(HINT_AIM); else $('tip').hidden = true;
+    paint();
+  }
+  function pinTip(keep) {
+    const on = !!aimed && !report && !season && !lesson, go = $('cutNow');
+    if (on) {
+      const b = tree.branches[aimed.b], p = spotOf(aimed);
+      view.overlay(aimed, keep, Sad.COL.cut, 0.72);
+      view.blade(b, aimed.s, Sad.COL.cut); view.grip(b, aimed.s, Sad.COL.cut);
+      $('tip').hidden = false; describe(aimed, $('tip')); placeTip(p, 60); // wyżej, żeby nie zasłaniał gałęzi, po której się przesuwa
+      go.hidden = !!(slide && slide.on);
+      const w = go.offsetWidth, x = p.x + 30 + w > view.w ? p.x - w - 30 : p.x + 30;
+      go.style.transform = `translate(${Math.max(4, Math.min(view.w - w - 4, x))}px, ${Math.max(62, Math.min(view.h - go.offsetHeight - 8, p.y + 14))}px)`;
+    } else go.hidden = true;
+  }
+  $('cutNow').onclick = () => { if (aimed) doCut(aimed); };
   /* Tylko fakty, które widać przy drzewie: ocena przychodzi dopiero na końcu. */
   function describe(h, tip) {
     const b = tree.branches[h.b], d = 2 * Sad.radiusAt(b, h.s);
@@ -299,7 +346,7 @@
   }
   function doCut(h) {
     if (!calm.matches) falling.push({ cut: h, keep: Sad.keep(tree, cuts), t0: performance.now() });
-    cuts.push(h); hover = null; touchAim = null; $('tip').hidden = true; hint('');
+    cuts.push(h); hover = null; aimed = null; slide = null; stage.classList.remove('grab'); $('tip').hidden = true; hint('');
     refresh();
     if (advice) showAdvice(advice.i);
   }
@@ -309,6 +356,12 @@
     pointers.set(e.pointerId, pos(e));
     button = e.button;
     if (pointers.size === 1) moved = 0; else { moved = 99; pinch = 0; }
+    slide = null;
+    if (pointers.size === 1 && button === 0 && !e.shiftKey && !lesson && !report && !season) {
+      const p = pos(e);
+      // przesunięcie względem środka cięcia, żeby po złapaniu nie skakało pod wskaźnik
+      if (grabs(p, e.pointerType === 'mouse' ? 16 : 30)) { const q = spotOf(aimed); slide = { x: q.x - p.x, y: q.y - p.y, on: false }; spin = null; }
+    }
   });
   stage.addEventListener('pointermove', (e) => {
     const p = pos(e), old = pointers.get(e.pointerId);
@@ -316,6 +369,13 @@
     const dx = p.x - old.x, dy = p.y - old.y;
     if (pointers.size === 1) {
       moved += Math.hypot(dx, dy);
+      if (slide) {
+        if (moved < 4) return;
+        slide.on = true; moved = 99;
+        aimed = view.slide(aimed, p.x + slide.x, p.y + slide.y, Sad.keep(tree, cuts));
+        pointers.set(e.pointerId, p);
+        return paint();
+      }
       if (moved < 6) return;
       unaim(); spin = null;
       // prawy przycisk, wciśnięte kółko albo Shift: przesuwanie; lewy: obrót
@@ -333,7 +393,8 @@
     paint();
   });
   stage.addEventListener('pointerup', (e) => {
-    const p = pos(e), tap = pointers.size === 1 && moved < 6;
+    const p = pos(e), tap = pointers.size === 1 && moved < 6, held = slide;
+    slide = null; if (held) paint();
     pointers.delete(e.pointerId); pinch = 0;
     stage.classList.remove('pan');
     if (!tap || lesson || button !== 0) return;
@@ -344,16 +405,16 @@
       if (near && near.d < 22) select(near.m.key, true);
       return;
     }
-    if (e.pointerType === 'mouse') { aim(p, 9); if (hover) doCut(hover); return; }
-    // dotyk: pierwsze dotknięcie pokazuje, drugie w pobliżu tnie
-    if (touchAim && hover && Math.hypot(p.x - touchAim.x, p.y - touchAim.y) < 32) { doCut(hover); return; }
-    aim(p, 20); touchAim = hover ? p : null;
+    // pierwsze kliknięcie zaznacza cięcie, kliknięcie w zaznaczone tnie, a obok gałęzi kasuje zaznaczenie
+    if (held) return doCut(aimed);
+    view.layout(inset());
+    mark(view.pick(p.x, p.y, Sad.keep(tree, cuts), e.pointerType === 'mouse' ? 9 : 20));
   });
-  stage.addEventListener('pointercancel', (e) => { pointers.delete(e.pointerId); pinch = 0; stage.classList.remove('pan'); });
+  stage.addEventListener('pointercancel', (e) => { pointers.delete(e.pointerId); pinch = 0; slide = null; stage.classList.remove('pan'); paint(); });
   stage.addEventListener('contextmenu', (e) => e.preventDefault());
   // bez tego wciśnięte kółko włącza w przeglądarce autoprzewijanie
   stage.addEventListener('mousedown', (e) => { if (e.button === 1) e.preventDefault(); });
-  stage.addEventListener('pointerleave', () => { if (!touchAim) { unaim(); paint(); } });
+  stage.addEventListener('pointerleave', () => { unaim(); paint(); });
   stage.addEventListener('wheel', (e) => {
     e.preventDefault(); spin = null;
     const p = pos(e);
@@ -375,9 +436,19 @@
   $('zout').onclick = () => zoomBtn(1 / 1.4);
   $('center').onclick = () => { unaim(); spin = null; view.reset(); paint(); };
   $('undo').onclick = undo;
-  function undo() { if (report || season || lesson || !cuts.length) return; cuts.pop(); falling = []; hover = null; refresh(); if (advice) showAdvice(0); }
+  function undo() { if (report || season || lesson || !cuts.length) return; cuts.pop(); falling = []; hover = null; mark(null); refresh(); if (advice) showAdvice(0); }
   addEventListener('keydown', (e) => {
     if ($('play').hidden) return;
+    if (aimed && !report && !season && !lesson) {
+      if (e.key === 'Escape') return mark(null);
+      if (e.key === 'Enter' && !(e.target.closest && e.target.closest('button'))) { e.preventDefault(); return doCut(aimed); }
+      if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+        const b = tree.branches[aimed.b], hi = Math.min(Sad.keep(tree, cuts)[b.id], b.len) - 0.5;
+        e.preventDefault();
+        aimed = { b: b.id, s: Math.max(b.parent < 0 ? 4 : b.collar, Math.min(hi, aimed.s + (e.key === 'ArrowUp' ? 1 : -1))) };
+        return paint();
+      }
+    }
     if ((e.ctrlKey || e.metaKey) && e.key === 'z') { e.preventDefault(); undo(); }
     else if (e.shiftKey && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { unaim(); spin = null; view.px += e.key === 'ArrowLeft' ? 60 : -60; paint(); }
     else if (e.key === 'ArrowLeft') turn((spin ? spin.to : view.yaw) - 0.35);
@@ -546,7 +617,7 @@
     report = Sad.judge(tree, cuts);
     idealCuts = Sad.ideal(tree);
     const r = report, out = [];
-    hover = null; falling = []; sel = null; $('tip').hidden = true; hint('');
+    hover = null; aimed = null; falling = []; sel = null; $('tip').hidden = true; hint('');
     $('score').textContent = r.score; $('grade').textContent = grade(r);
     $('summary').textContent = T('Rozwiązane problemy: {0} z {1}. Zdjęte {2}% korony, bezpieczna granica to ok. {3}%.', r.solved, r.total, Math.round(r.removed * 100), Math.round(r.limit * 100));
     const note = (t, bad) => { const p = document.createElement('p'); p.className = 'note' + (bad ? ' bad' : ''); p.textContent = t; out.push(p); };
@@ -775,5 +846,5 @@
   setLang(readLang());
   drawStart();
   /* Do podglądu w konsoli i testów w przeglądarce. */
-  Sad.debug = () => ({ view, tree, cuts, report, lesson, life, season, advice });
+  Sad.debug = () => ({ view, tree, cuts, report, lesson, life, season, advice, aimed });
 })();

@@ -692,10 +692,12 @@ globalThis.Sad.EN = {
     'Still on the tree: {0}. That is fine during renovation: they can be bent down and turned into new branches.',
   '{0} późniejszym, bliżej nasady: liczy się tylko efekt końcowy.':
     '{0} by a later one closer to the base: only the final result counts.',
-  'Dotknij gałęzi, żeby zobaczyć cięcie, i jeszcze raz, żeby ciąć. Jeden palec obraca, dwa przesuwają i przybliżają.':
-    'Tap a branch to preview the cut, tap again to make it. One finger rotates, two fingers pan and zoom.',
-  'Kliknij gałąź, żeby ciąć. Lewy przycisk obraca, prawy przesuwa widok, kółko przybliża.':
-    'Click a branch to cut it. Left button rotates, right button pans, wheel zooms.',
+  'Dotknij gałęzi, żeby zaznaczyć cięcie. Potem przeciągnij je wzdłuż gałęzi albo utnij. Jeden palec obraca, dwa przesuwają i przybliżają.':
+    'Tap a branch to mark a cut. Then drag it along the branch, or make it. One finger rotates, two fingers pan and zoom.',
+  'Przeciągnij zaznaczone cięcie wzdłuż gałęzi. Potem kliknij je jeszcze raz albo wybierz „Tnij tutaj”.':
+    'Drag the marked cut along the branch. Then click it again or choose “Cut here”.',
+  'Kliknij gałąź, żeby zaznaczyć cięcie. Lewy przycisk obraca, prawy przesuwa widok, kółko przybliża.':
+    'Click a branch to mark a cut. Left button rotates, right button pans, wheel zooms.',
   'zostawiony wilk':
     'water sprout',
   'cięcie poprawione':
@@ -720,6 +722,10 @@ globalThis.Sad.EN = {
     '← Orchard',
   'Zdjęte z korony':
     'Crown removed',
+  'Zamknij wskazówki':
+    'Close hints',
+  'Pokaż wskazówki':
+    'Show hints',
   'Ściąga':
     'Cheat sheet',
   'Pokaż krok po kroku':

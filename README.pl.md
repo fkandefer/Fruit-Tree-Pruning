@@ -19,7 +19,7 @@ a gra tłumaczy, które cięcia pomogły, które zaszkodziły i co z nich wyroś
 
 ### Tniesz, a gdy nie wiesz co, bierzesz podpowiedź
 
-Obracasz drzewo, klikasz gałąź i już. Pasek u góry pilnuje, ile korony można bezpiecznie zdjąć w jednym roku.
+Obracasz drzewo, klikasz gałąź, w razie potrzeby przesuwasz zaznaczone cięcie i tniesz. Pasek u góry pilnuje, ile korony można bezpiecznie zdjąć w jednym roku.
 Przycisk „Podpowiedź” proponuje po jednym cięciu: po czym poznać kłopot, gdzie ciąć, dlaczego i co się stanie, jeśli go zostawisz.
 Tryb „Pokaż mi, jak ciąć” wykonuje całe wzorcowe cięcie krok po kroku.
 
@@ -65,7 +65,10 @@ Język zmienisz przełącznikiem PL/EN.
 
 ## Sterowanie
 
-- klik w gałąź: cięcie (na telefonie pierwsze dotknięcie pokazuje cięcie, drugie tnie)
+- klik albo dotknięcie gałęzi: zaznaczenie cięcia
+- przeciągnięcie zaznaczonego cięcia: przesunięcie wzdłuż gałęzi (strzałki góra/dół: co 1 cm)
+- klik w zaznaczone cięcie, „Tnij tutaj” albo Enter: ucięcie; klik obok albo Esc: rezygnacja
+- „Ściąga” i × przy wskazówce na dole: zamknięcie podpowiedzi (gra to zapamięta); „?” przywraca wskazówki
 - przeciągnięcie albo strzałki: obrót drzewa
 - kółko albo dwa palce: przybliżenie (pień zostaje na środku)
 - przeciągnięcie prawym przyciskiem albo wciśniętym kółkiem, Shift + przeciągnięcie, dwa palce: przesunięcie widoku

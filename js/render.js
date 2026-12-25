@@ -390,6 +390,16 @@
         g.beginPath(); g.moveTo(p.x - nx * r, p.y - ny * r); g.lineTo(p.x + nx * r, p.y + ny * r); g.stroke();
       });
     }
+    /* Strzałki po obu stronach zaznaczonego cięcia: można je przesunąć wzdłuż gałęzi. */
+    grip(b, s, color) {
+      const { g } = this, p = this.project(pointAt(b, s)), q = this.project(pointAt(b, Math.max(0, s - 2))), e = this.project(pointAt(b, Math.min(b.len, s + 2)));
+      const L = Math.hypot(e.x - q.x, e.y - q.y) || 1, x = (e.x - q.x) / L, y = (e.y - q.y) / L;
+      [1, -1].forEach((k) => {
+        g.beginPath(); g.moveTo(p.x + x * k * 22, p.y + y * k * 22);
+        g.lineTo(p.x + x * k * 11 - y * 8, p.y + y * k * 11 + x * 8); g.lineTo(p.x + x * k * 11 + y * 8, p.y + y * k * 11 - x * 8); g.closePath();
+        g.fillStyle = color; g.fill(); g.lineWidth = 2; g.lineJoin = 'round'; g.strokeStyle = '#fffaf0'; g.stroke();
+      });
+    }
     marker(p, text, color, on) {
       const { g } = this, r = on ? 15 : 11;
       g.beginPath(); g.arc(p.x, p.y, r, 0, TAU); g.fillStyle = color; g.fill();
@@ -417,8 +427,22 @@
         }
       });
       if (!best) return null;
-      const b = best.b;
-      let s = Math.max(b.parent < 0 ? 4 : b.collar, best.s), near = 11;
+      return this.snap(best.b, best.s, keep, 11);
+    }
+    /* Przesuwa zaznaczone cięcie do punktu tej samej gałęzi najbliższego wskaźnikowi. */
+    slide(cut, x, y, keep) {
+      const b = this.tree.branches[cut.b], lo = b.parent < 0 ? 4 : b.collar, hi = Math.min(keep[b.id], b.len) - 0.5;
+      const n = Math.max(8, Math.ceil((hi - lo) / 0.5));
+      let best = cut.s, near = Infinity;
+      for (let i = 0; i <= n; i++) {
+        const s = lo + ((hi - lo) * i) / n, p = this.project(pointAt(b, s)), d = Math.hypot(p.x - x, p.y - y);
+        if (d < near) { near = d; best = s; }
+      }
+      return this.snap(b, best, keep, 6) || cut;
+    }
+    /* Przyciąga cięcie do obrączki albo miejsca tuż za odgałęzieniem, jeśli leżą bliżej niż near pikseli. */
+    snap(b, at, keep, near) {
+      let s = Math.max(b.parent < 0 ? 4 : b.collar, at);
       const here = this.project(pointAt(b, s));
       const snaps = b.parent < 0 ? [] : [b.collar];
       b.kids.forEach((id) => {
